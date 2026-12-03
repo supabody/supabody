@@ -26,7 +26,7 @@
     "drizzle-orm": "^0.45.4",
     "fast-xml-parser": "^5.12.1",
     "hono": "^4.13.23",
-    "nodemailer": "^7.0.0",
+    "nodemailer": "^10.6.3",
     "pg": "^8.23.1",
     "pg-boss": "12.39.0",
     "yauzl": "^3.4.0",
@@ -35,7 +35,6 @@
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "^24.0.0",
-    "@types/nodemailer": "^7.0.0",
     "@types/pg": "^8.11.0",
     "@types/yauzl": "^3.4.0",
     "@typescript/native": "npm:typescript@^7.0.2",

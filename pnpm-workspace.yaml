@@ -12,3 +12,6 @@ minimumReleaseAgeExclude:
   - playwright-core@1.65.2
   - playwright@1.65.2
   - '@garmin/fitsdk@21.223.0'
+overrides:
+  # drizzle-kit still loads the retired @esbuild-kit packages, which pin esbuild 0.18 (GHSA-67mh-4wv8-2f99).
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12
