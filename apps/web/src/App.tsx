@@ -9,7 +9,7 @@ import { AssistantPage } from "./pages/AssistantPage.js";
 import { AppShell } from "./components/AppShell.js";
 import { ConnectionsPage } from "./pages/ConnectionsPage.js";
 import { ConsentPage } from "./pages/ConsentPage.js";
-import { DashboardPage } from "./pages/DashboardPage.js";
+import { TodayPage } from "./pages/TodayPage.js";
 import { NutritionDayPage, NutritionHistoryPage } from "./pages/NutritionHistoryPage.js";
 import { NutritionPage } from "./pages/NutritionPage.js";
 import { PlanPage } from "./pages/PlanPage.js";
@@ -89,7 +89,7 @@ const moved = (path: string, to: string, hash?: string) =>
   });
 
 const routeTree = rootRoute.addChildren([
-  createRoute({ getParentRoute, path: "/", component: DashboardPage }),
+  createRoute({ getParentRoute, path: "/", component: TodayPage }),
   createRoute({ getParentRoute, path: "/activities", component: ActivitiesPage }),
   createRoute({ getParentRoute, path: "/activities/$id", component: ActivityPage }),
   createRoute({ getParentRoute, path: "/plan", component: PlanPage }),

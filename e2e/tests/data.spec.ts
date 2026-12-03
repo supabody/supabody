@@ -175,10 +175,18 @@ test("charts: training load and health trends", async ({ page }, testInfo) => {
   );
 
   await page.reload();
-  await expect(page.getByRole("img", { name: /Training load/ })).toBeVisible();
-  await expect(page.locator(".chart-legend")).toContainText("FitnessFatigueForm");
-  await expect(page.locator(".recharts-line-curve")).toHaveCount(3);
+  // Today: the three numbers in words, the week so far, and the latest activities.
+  const fitnessCard = page.getByRole("region", { name: "Fitness" });
+  for (const label of ["Fitness", "Tiredness", "Freshness"]) await expect(fitnessCard.locator(".stat-label").getByText(label, { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "This week" }).locator(".stat").filter({ hasText: "Sessions" })).toContainText("6");
   await expect(page.getByText("All 61 activities")).toBeVisible();
+  await expect(page.getByRole("region", { name: "How you are today" })).toContainText("Not enough data yet");
+  // The chart is under Progress.
+  await fitnessCard.getByRole("link", { name: "See how it changed" }).click();
+  await expect(page).toHaveURL(/\/progress#fitness$/);
+  await expect(page.getByRole("img", { name: /Training load/ })).toBeVisible();
+  await expect(page.locator(".chart-legend").first()).toContainText("FitnessTirednessFreshness");
+  await expect(page.getByRole("region", { name: "Fitness" }).locator(".recharts-line-curve")).toHaveCount(3);
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-load.png`, fullPage: true });
 
@@ -194,7 +202,7 @@ test("charts: training load and health trends", async ({ page }, testInfo) => {
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-health.png`, fullPage: true });
   await openMenu(page, "Today");
-  await expect(page.getByText(/25\.6 mi/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "This week" })).toContainText("84.6 mi");
 });
 
 test("data sources: the real server offers Garmin and Intervals.icu with a personal key", async ({ page }, testInfo) => {

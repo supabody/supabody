@@ -111,6 +111,15 @@ test("calendar, plan and planned workout show the assistant's plan, read-only", 
   await expect(calendar.getByRole("link", { name: /Endurance ride/ })).toBeVisible();
   expect(await page.locator("main input, main textarea, main select").count()).toBe(0);
 
+  // Today: what is planned for the day, and what comes next.
+  await openMenu(page, "Today");
+  const todays = page.getByRole("region", { name: "Today's plan" });
+  await expect(todays.getByRole("listitem")).toHaveCount(1);
+  await expect(todays.getByRole("listitem")).toContainText("Endurance ride");
+  await expect(todays.getByRole("listitem")).toContainText("Done");
+  await expect(todays).toContainText("Next: VO2 intervals");
+  await expect(page.getByRole("region", { name: "This week" })).toContainText(/planned/);
+
   // Plan: the goal and weeks with planned against done, above the calendar.
   await openMenu(page, "Plan");
   await expect(page.getByRole("heading", { level: 1, name: "Fondo build" })).toBeVisible();

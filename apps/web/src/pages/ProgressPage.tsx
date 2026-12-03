@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { SERIES, TrendChart } from "../charts.js";
 import { dateLabel } from "../format.js";
+import { LOAD_LABELS } from "../labels.js";
 import { BodySections } from "./BodyPage.js";
 import { RecoverySection } from "./HealthPage.js";
 import { StrengthProgressSection } from "./StrengthSection.js";
@@ -10,9 +11,9 @@ import { TrainingSections } from "./TrainingPage.js";
 import { GetStarted } from "./parts.js";
 
 const LOAD_SERIES = [
-  { key: "fitness", label: "Fitness", color: SERIES[0], digits: 1 },
-  { key: "fatigue", label: "Fatigue", color: SERIES[1], digits: 1 },
-  { key: "form", label: "Form", color: SERIES[2], digits: 1 },
+  { key: "fitness", label: LOAD_LABELS.fitness.label, color: SERIES[0], digits: 1 },
+  { key: "fatigue", label: LOAD_LABELS.fatigue.label, color: SERIES[1], digits: 1 },
+  { key: "form", label: LOAD_LABELS.form.label, color: SERIES[2], digits: 1 },
 ];
 
 /** Fitness, fatigue and form over the last months. Nothing at all before the first scored workout. */
@@ -25,7 +26,7 @@ function FitnessSection() {
     <section id="fitness" data-progress-section="Fitness" aria-label="Fitness" className="card">
       <TrendChart
         title="Training load"
-        subtitle={`${dateLabel(days[0]!.date, "short")} to ${dateLabel(load.data.to, "short")}, training stress per day`}
+        subtitle={`${dateLabel(days[0]!.date, "short")} to ${dateLabel(load.data.to, "short")}, training load per day`}
         data={days as never}
         xKey="date"
         xFormat={(date) => dateLabel(String(date), "short")}
@@ -33,7 +34,9 @@ function FitnessSection() {
         height={260}
         zeroLine
       >
-        <p className="hint small">Fitness and fatigue are running averages of daily training stress (42 and 7 days). Form is fitness minus fatigue: below zero means you are carrying fatigue.</p>
+        <p className="hint small">
+          Fitness and tiredness are running averages of your daily training load, over 6 weeks and over 1 week. Freshness is fitness minus tiredness: below zero means you are carrying fatigue. {LOAD_LABELS.load.hint}.
+        </p>
       </TrendChart>
     </section>
   );
