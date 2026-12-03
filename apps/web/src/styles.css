@@ -1,18 +1,37 @@
+/*
+ * Palette: the Citrus theme (shadcnblocks.com/theme/citrus, by styleglide): near-white or near-black
+ * surfaces, a lime primary with black text and a deep teal secondary. Values are the theme's own
+ * except where it would fail contrast: links and the focus ring use teal in light mode (lime text
+ * on white is 1.4:1), and errors stay red in light mode (the theme's is near-black).
+ * index.css maps these onto shadcn/ui's colour names.
+ */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f7f7f5, #141516);
-  --surface: light-dark(#ffffff, #1d1f21);
-  --text: light-dark(#1a1c1e, #e8e9ea);
-  --muted: light-dark(#5c6268, #a0a6ac);
-  --border: light-dark(#d9dcdf, #33373b);
-  --accent: light-dark(#0b6e4f, #4ac59a);
-  --accent-text: light-dark(#ffffff, #0c1a15);
-  --danger: light-dark(#b3261e, #f2857d);
-  font-family: system-ui, sans-serif;
+  --bg: light-dark(oklch(0.9851 0 0), oklch(0.145 0 0));
+  --surface: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --text: light-dark(oklch(0.269 0 0), oklch(0.922 0 0));
+  --muted: light-dark(oklch(0.439 0 0), oklch(0.87 0 0));
+  --border: light-dark(oklch(0.922 0 0), oklch(0.269 0 0));
+  --input: light-dark(oklch(0.87 0 0), oklch(0.371 0 0));
+  --tint: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --accent: oklch(0.8719 0.1829 125.59);
+  --accent-text: oklch(0 0 0);
+  --secondary: oklch(0.5591 0.0631 185.87);
+  --secondary-text: oklch(1 0 0);
+  --link: light-dark(oklch(0.52 0.0631 185.87), oklch(0.8719 0.1829 125.59));
+  --ring: light-dark(oklch(0.5591 0.0631 185.87), oklch(0.8719 0.1829 125.59));
+  --danger: light-dark(oklch(0.577 0.245 27.325), oklch(0.64 0.21 25.33));
+  --danger-text: light-dark(oklch(1 0 0), oklch(0 0 0));
+  --elevation-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --elevation-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --font-text: "Onest Variable", system-ui, sans-serif;
+  --font-heading: "Host Grotesk Variable", system-ui, sans-serif;
+  font-family: var(--font-text);
   line-height: 1.5;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
+h1, h2, h3 { font-family: var(--font-heading); }
 h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
 h2 { font-size: 1.1rem; margin: 2rem 0 0.25rem; }
 .page { padding: 1.5rem 1rem 4rem; max-width: 60rem; margin: 0 auto; }
@@ -28,7 +47,7 @@ h2 { font-size: 1.1rem; margin: 2rem 0 0.25rem; }
 .divider { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 label:where(:not([data-slot])) { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
 input:not([type="checkbox"]):where(:not([data-slot])), select:where(:not([data-slot])) {
-  font: inherit; padding: 0.55rem 0.65rem; border: 1px solid var(--border); border-radius: 6px;
+  font: inherit; padding: 0.55rem 0.65rem; border: 1px solid var(--input); border-radius: 6px;
   background: var(--surface); color: var(--text); width: 100%;
 }
 button:where(:not([data-slot])), .button {
@@ -37,15 +56,15 @@ button:where(:not([data-slot])), .button {
 }
 button:where(:not([data-slot])):disabled { opacity: 0.55; cursor: not-allowed; }
 .secondary { background: transparent; color: var(--text); border-color: var(--border); }
-.danger { background: var(--danger); color: var(--accent-text); }
+.danger { background: var(--danger); color: var(--danger-text); }
 .tab { background: transparent; color: var(--muted); font-weight: 500; padding: 0.35rem 0.7rem; }
 .tab.active { color: var(--text); background: var(--bg); }
-.link { background: none; color: var(--accent); padding: 0; font-weight: 500; }
+.link { background: none; color: var(--link); padding: 0; font-weight: 500; }
 .consents { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 .check { flex-direction: row; gap: 0.75rem; align-items: flex-start; }
 .check input { margin-top: 0.3rem; }
 [role="alert"] { color: var(--danger); margin: 0; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Chart colours: three categorical hues checked for colour-blind separation on both surfaces. */
 :root {
@@ -55,7 +74,7 @@ button:where(:not([data-slot])):disabled { opacity: 0.55; cursor: not-allowed; }
   --grid: light-dark(#e6e8ea, #2b2f33);
   --good: light-dark(#006c10, #0aac23);
 }
-a { color: var(--accent); }
+a { color: var(--link); }
 ul, ol { padding-left: 1.25rem; }
 li { margin: 0.3rem 0; }
 code { font-family: ui-monospace, monospace; font-size: 0.95em; }
@@ -72,7 +91,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.95em; }
   .topbar nav { order: 0; flex: 1 1 auto; margin: 0; }
   .topbar .who { order: 1; }
 }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin: 1rem 0; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--elevation-sm); padding: 1rem; margin: 1rem 0; min-width: 0; }
 .card h2 { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 .empty h2 { font-size: 1.3rem; }
@@ -83,8 +102,8 @@ code { font-family: ui-monospace, monospace; font-size: 0.95em; }
 .crumb { margin: 0 0 0.25rem; font-size: 0.9rem; }
 .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; display: flex; flex-direction: column; min-width: 0; }
-.card .stat { background: transparent; border: none; padding: 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--elevation-xs); padding: 0.75rem 0.9rem; display: flex; flex-direction: column; min-width: 0; }
+.card .stat { background: transparent; border: none; box-shadow: none; padding: 0; }
 .stat-label { color: var(--muted); font-size: 0.85rem; }
 .stat-value { font-size: 1.45rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stat-note { color: var(--muted); font-size: 0.8rem; }
@@ -117,7 +136,7 @@ table.zones td { padding: 0.2rem 0 0.2rem 0.6rem; }
 .badge.active { color: var(--good); border-color: currentColor; }
 .badge.error, .badge.revoked { color: var(--danger); border-color: currentColor; }
 .upload { display: inline-flex; width: fit-content; font-weight: 600; padding: 0.6rem 1rem; border-radius: 6px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
-.upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.upload:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
 .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .copy-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .copy-row code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.65rem; overflow-wrap: anywhere; user-select: all; }
@@ -136,7 +155,7 @@ table.zones td { padding: 0.2rem 0 0.2rem 0.6rem; }
 .swatch.block { height: 0.75rem; border-radius: 3px; }
 .swatch.band { height: 0.75rem; border-radius: 3px; opacity: 0.3; }
 details.table-view { margin-top: 0.5rem; }
-details.table-view summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; width: fit-content; }
+details.table-view summary { cursor: pointer; color: var(--link); font-size: 0.9rem; width: fit-content; }
 .exercise { border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.75rem; }
 .exercise:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
 .exercise h3 { margin: 0 0 0.25rem; font-size: 1rem; }

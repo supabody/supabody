@@ -16,7 +16,7 @@
 .cal-day { background: var(--surface); min-height: 6.5rem; padding: 0.35rem; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .cal-day.outside { background: var(--bg); }
 .cal-date { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cal-day.today .cal-date { color: var(--accent); font-weight: 700; }
+.cal-day.today .cal-date { color: var(--link); font-weight: 700; }
 .cal-date .weekday { display: none; }
 
 .cal-item { display: block; font-size: 0.8rem; line-height: 1.3; padding: 0.25rem 0.4rem; border-radius: 6px; border-left: 3px solid var(--border); background: var(--bg); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
