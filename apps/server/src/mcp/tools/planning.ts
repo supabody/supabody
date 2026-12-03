@@ -35,7 +35,7 @@ export const PLANNING_ENTITIES: ReadonlySet<string> = new Set(["goal", "training
 
 function needActivityConsent(ctx: ToolContext): void {
   if (ctx.consents.has("activity")) return;
-  throw new ToolError("The user has not allowed Dynadash to store \"Activities\" data, which training plans belong to, so nothing was saved. They can switch it on in Dynadash under Privacy and data.");
+  throw new ToolError("The user has not allowed Dynadash to store \"Activities\" data, which training plans belong to, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.");
 }
 
 const words = (id: string) => id.replaceAll("_", " ");
@@ -938,7 +938,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       let changeId: number | undefined;
       if (input.provider !== undefined) {
         const target = (await ctx.planning.targets(userId)).find((candidate) => candidate.provider === input.provider);
-        if (!target) throw new ToolError(`${input.provider} is not connected. The user can connect it in Dynadash under Data sources.`);
+        if (!target) throw new ToolError(`${input.provider} is not connected. The user can connect it in Dynadash under Settings → Data sources.`);
         if (input.enabled && !target.supported) throw new ToolError(target.reason ?? "This service cannot take workouts.");
         // Switching sending on shares plan data with another service: not without the consent the plan itself needs.
         if (input.enabled) needActivityConsent(ctx);

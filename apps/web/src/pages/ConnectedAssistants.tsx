@@ -70,7 +70,7 @@ export function ConnectedAssistants() {
     <section className="card" aria-label="Connected assistants">
       <h2>Connected assistants</h2>
       <p className="hint">These assistants can reach your data. Disconnect one you no longer use.</p>
-      {paused && <p className="notice">“AI assistant access” is switched off under Privacy and data, so none of them can read or change anything right now.</p>}
+      {paused && <p className="notice">“AI assistant access” is switched off under Settings → Privacy and data, so none of them can read or change anything right now.</p>}
       <ul className="assistants">
         {list.map((assistant) => (
           <Assistant key={assistant.clientId} assistant={assistant} />

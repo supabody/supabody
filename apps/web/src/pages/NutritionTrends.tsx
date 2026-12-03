@@ -14,7 +14,7 @@ import { dateLabel } from "../format.js";
  */
 
 const DASH = "–";
-/** Pushes the switch beside a heading to the right, as on the Calendar page. */
+/** Pushes the switch beside a heading to the right, as on the plan calendar. */
 const HEADING = { margin: "0 auto 0 0" } as const;
 const LABEL = Object.fromEntries(INSIGHT_METRICS.map((metric) => [metric.key, metric.label])) as Record<InsightMetric, string>;
 const UNIT = Object.fromEntries(INSIGHT_METRICS.map((metric) => [metric.key, metric.unit])) as Record<InsightMetric, string>;

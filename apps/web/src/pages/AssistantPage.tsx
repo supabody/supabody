@@ -151,7 +151,7 @@ export function AssistantPage() {
         <h2>What your assistant can see</h2>
         <p>
           When you connect, you choose whether the assistant may only read or also change data, and whether it may read clinical readings such as blood pressure. The data it reads is sent to the company that runs your assistant and handled under their terms.
-          You can disconnect a single assistant on this page, or switch off all assistant access at any time under Privacy and data.
+          You can disconnect a single assistant on this page, or switch off all assistant access at any time under Settings → Privacy and data.
         </p>
         <p className="hint">Assistants give training and wellbeing information, not medical advice.</p>
       </section>

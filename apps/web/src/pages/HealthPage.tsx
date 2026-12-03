@@ -3,6 +3,7 @@ import { type DailyValue, type MetricTrend, api } from "../api.js";
 import { BandChart } from "../charts-training.js";
 import { SERIES, type Series, Stat, TrendChart } from "../charts.js";
 import { dateLabel, hoursMinutes } from "../format.js";
+import { LABELS } from "../labels.js";
 import { LoadError, Loading } from "./parts.js";
 
 const CODES = ["resting_heart_rate", "hrv_rmssd", "steps"];
@@ -78,7 +79,7 @@ export function RecoverySection() {
         Daily values from the last 90 days ({day(metrics.data.from)} to {day(metrics.data.to)}). This is information for training and everyday wellbeing, not medical advice.
       </p>
       <Trend title="Resting heart rate" subtitle="beats per minute, per day" values={m.resting_heart_rate ?? []} trend={trends?.resting_heart_rate} series={{ key: "v", label: "Resting heart rate", color: SERIES[0], unit: "bpm" }} />
-      <Trend title="Heart-rate variability" subtitle="RMSSD in milliseconds, per day" values={m.hrv_rmssd ?? []} trend={trends?.hrv_rmssd} series={{ key: "v", label: "Heart-rate variability", color: SERIES[0], unit: "ms" }} />
+      <Trend title={LABELS.hrv.label} subtitle="milliseconds, per day" values={m.hrv_rmssd ?? []} trend={trends?.hrv_rmssd} series={{ key: "v", label: "Heart-rate variability", color: SERIES[0], unit: "ms" }} />
       <Trend title="Steps" subtitle="total per day" values={m.steps ?? []} series={{ key: "v", label: "Steps", color: SERIES[0], unit: "steps", as: "bar" }} />
       {nights.length > 0 && (
         <section className="card">

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ActivitySummary } from "../api.js";
 import { type Units, dateLabel, distance, duration, sportName, whole } from "../format.js";
+import { LABELS } from "../labels.js";
 
 export function Loading() {
   return <p className="hint">Loading…</p>;
@@ -45,7 +46,7 @@ export function ActivityTable({ activities, units }: { activities: ActivitySumma
             <th className="num">Time</th>
             <th className="num">Distance</th>
             <th className="num wide-only">Avg heart rate</th>
-            <th className="num wide-only">Training stress</th>
+            <th className="num wide-only">{LABELS.load.label}</th>
           </tr>
         </thead>
         <tbody>

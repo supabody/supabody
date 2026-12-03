@@ -26,7 +26,7 @@ export function useWeightUnits(): Units {
   return profile && preferredWeightUnit(profile) === "lb" ? "imperial" : "metric";
 }
 
-/** Tape measurements for the Health page's "nothing here yet" check and the Body section. */
+/** Tape measurements for the Body section of Progress. */
 export function useTapeMeasurements() {
   return useQuery({ queryKey: ["body-measurements"], queryFn: bodyApi.measurements });
 }

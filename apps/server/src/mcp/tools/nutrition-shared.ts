@@ -114,7 +114,7 @@ export function userTime(ctx: ToolContext, text: string | undefined) {
 
 export function needNutritionConsent(ctx: ToolContext): void {
   if (ctx.consents.has("nutrition")) return;
-  throw new ToolError("The user has not allowed Dynadash to store \"Nutrition\" data, so nothing was saved. They can switch it on in Dynadash under Privacy and data.");
+  throw new ToolError("The user has not allowed Dynadash to store \"Nutrition\" data, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.");
 }
 
 /** Runs a rule check and hands its refusal to the assistant as it is written. */

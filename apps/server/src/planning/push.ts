@@ -15,7 +15,7 @@ import { type PlannedView, listPlanned, thresholdLookup } from "./store.js";
 export const PUSH_WINDOW_DAYS = 14;
 
 const FAILURE_TEXT: Record<string, string> = {
-  credentials: "The provider rejected the connection. The user needs to connect it again under Data sources.",
+  credentials: "The provider rejected the connection. The user needs to connect it again under Settings → Data sources.",
   rate_limited: "The provider is limiting requests. It will be tried again within the hour.",
   denied: "The provider refused this workout.",
   not_found: "The provider could not find the calendar.",
@@ -23,7 +23,7 @@ const FAILURE_TEXT: Record<string, string> = {
 };
 
 export const PAUSED_TEXT =
-  "Sending is paused because the user switched off \"Activities\" under Privacy and data in Dynadash. Upcoming workouts already sent are removed from this calendar; sending starts again when they switch it back on.";
+  "Sending is paused because the user switched off \"Activities\" under Settings → Privacy and data in Dynadash. Upcoming workouts already sent are removed from this calendar; sending starts again when they switch it back on.";
 
 export interface PushTarget {
   provider: string;

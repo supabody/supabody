@@ -77,7 +77,7 @@ describe("sync run history", () => {
     expect(runs.every((run) => run.trigger === "manual" && run.outcome === "success" && run.errorKind === null)).toBe(true);
     const first = runs.at(-1)!;
     expect(first.records).toEqual({ workouts: 0, sleeps: 0, samples: 0, dailyValues: 2, scores: 0, cycles: 0 });
-    expect(first.message).toBe("1 record was not stored because that kind of data is switched off in Privacy and data.");
+    expect(first.message).toBe("1 record was not stored because that kind of data is switched off in Settings → Privacy and data.");
     expect(first.finishedAt.getTime()).toBeGreaterThanOrEqual(first.startedAt.getTime());
 
     const shown = (await connectionOf(api)).recentRuns;

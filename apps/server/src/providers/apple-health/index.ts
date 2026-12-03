@@ -49,7 +49,7 @@ export const appleHealthAdapter: ProviderAdapter = {
       for (const value of plan.values) days.add(value.localDate);
     }
     const parts = [values ? `The Shortcut sent ${plural(days.size, "day", "days")}.` : "The Shortcut sent nothing that could be stored."];
-    if (withheld) parts.push(`${plural(withheld, "value was", "values were")} not kept because that kind of data is switched off in Privacy and data.`);
+    if (withheld) parts.push(`${plural(withheld, "value was", "values were")} not kept because that kind of data is switched off in Settings → Privacy and data.`);
     return parts.join(" ");
   },
 };

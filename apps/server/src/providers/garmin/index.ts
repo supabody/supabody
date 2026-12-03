@@ -192,7 +192,7 @@ function garminUrl(callbackUrl: unknown): string | null {
 export const garminAdapter: ProviderAdapter = {
   id: "garmin",
   name: "Garmin",
-  description: "Activities, sleep, heart rate, HRV, stress, Body Battery and weight from Garmin Connect. Cycle tracking too, if you switch that on in Privacy and data.",
+  description: "Activities, sleep, heart rate, HRV, stress, Body Battery and weight from Garmin Connect. Cycle tracking too, if you switch that on in Settings → Privacy and data.",
 
   methods(config) {
     return [

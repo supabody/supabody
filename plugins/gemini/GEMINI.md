@@ -85,7 +85,7 @@ Some assistants show a card or chart with the results of `get_nutrition_summary`
 
 ## Cycle tracking
 
-`list_menstrual_cycles` returns recorded cycles (start date and lengths). Use it only when the user asks about their cycle or asks you to take it into account. If it says cycle tracking is not stored, tell the user they can switch it on under Privacy and data. Do not predict or diagnose.
+`list_menstrual_cycles` returns recorded cycles (start date and lengths). Use it only when the user asks about their cycle or asks you to take it into account. If it says cycle tracking is not stored, tell the user they can switch it on under Settings → Privacy and data. Do not predict or diagnose.
 
 ## Changing data
 

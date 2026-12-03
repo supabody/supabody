@@ -4,6 +4,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { ApiError, type Streams, api } from "../api.js";
 import { SERIES, Stat, TrendChart, ZoneBars } from "../charts.js";
 import { type Units, clockTime, dateLabel, distance, duration, elevation, elevationUnit, elevationValue, sourceName, speedOrPace, speedUnit, speedValue, sportName, whole } from "../format.js";
+import { LABELS } from "../labels.js";
 import { useUnits } from "../hooks.js";
 import { LoadError, Loading } from "./parts.js";
 import { StrengthSection } from "./StrengthSection.js";
@@ -75,7 +76,7 @@ export function ActivityPage() {
         {a.avgPowerW !== null && <Stat label="Average power" value={whole(a.avgPowerW, "W")} note={a.normalizedPowerW === null ? undefined : `normalized ${Math.round(a.normalizedPowerW)} W`} />}
         <Stat label="Energy" value={whole(a.energyKcal, "kcal")} />
         <Stat
-          label="Training stress"
+          label={LABELS.load.label}
           value={a.trainingStress === null ? "–" : String(Math.round(a.trainingStress))}
           note={a.trainingStress === null ? "needs your FTP or threshold heart rate" : a.trainingStressMethod === "power" ? "from power" : a.trainingStressMethod === "heart_rate" ? "from heart rate" : a.trainingStressMethod === "pace" ? "from pace" : a.trainingStressMethod === "effort" ? "from how hard it felt" : "from the device"}
         />

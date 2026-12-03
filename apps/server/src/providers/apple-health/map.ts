@@ -185,7 +185,7 @@ export function healthSyncMessage(plan: HealthPlan): string {
   const refused = plan.skipped.filter((skip) => skip.reason === "not_allowed");
   if (refused.length) {
     const kinds = [...new Set(refused.map((skip) => CONSENT_LABEL[fieldConsent(HEALTH_FIELDS.find((field) => field.key === skip.field)!)]))].join(" and ");
-    parts.push(`Storing ${kinds} is switched off in Dynadash under Privacy and data.`);
+    parts.push(`Storing ${kinds} is switched off in Dynadash under Settings → Privacy and data.`);
   }
   if (plan.skipped.some((skip) => skip.reason === "outside_window")) parts.push(`Only today and the ${HEALTH_WINDOW_DAYS - 1} days before are taken.`);
   if (plan.skipped.some((skip) => skip.reason === "implausible")) parts.push("Some values looked wrong and were left out.");

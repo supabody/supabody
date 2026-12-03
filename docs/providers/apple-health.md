@@ -61,7 +61,7 @@ Before you start: in **Settings → Apps → Shortcuts**, set new shortcuts to o
 8. **Text**: `{"tz":"PhoneTZ","days":[DaysJSON]}` with the two variables inserted.
 9. **Get Contents of URL** `SyncURL`: **Method** POST; **Headers** `Authorization` = `Bearer ` (with the space) followed by `Token`, and `Content-Type` = `application/json`; **Request Body** **File**, the Text from step 8. **Set Variable** `Reply`. Then **Text** containing **Contents of URL** → **Set Variable** `ReplyText`.
 10. **If** `Input` **is not** `auto`: **Get Dictionary Value** `message` in `Reply` (pick `Reply` explicitly) → **Show Notification** with it. **End If**. Dynadash always answers with a `message` meant to be shown as it is, for example "Dynadash stored 5 values for 3 days."
-11. **If** `ReplyText` **contains** `invalid_token`: **Show Notification** "The Dynadash sync token no longer works. Create a new one under Data sources." **End If**.
+11. **If** `ReplyText` **contains** `invalid_token`: **Show Notification** "The Dynadash sync token no longer works. Create a new one under Settings → Data sources." **End If**.
 
 The first run asks for permission to read each Health type, and then whether the shortcut may send health data to your server. Choose **Always Allow**, or automatic runs stop at that question.
 
@@ -159,7 +159,7 @@ For automatic runs, make **Dynadash Nutrition Auto** like in 2.4 (Text `auto` �
 - The call takes a two-minute lease, so two runs never write the same day twice; a second run meanwhile gets `busy`. The final `done` confirmation with that `lease_until` hands it back.
 - `POST /api/apple-health/nutrition/ack` takes the entry exactly as it was received. Confirming is safe to repeat. Dynadash records what the phone says it logged.
 - An entry fetched three times without being confirmed is no longer offered to automatic runs (`?mode=auto`); a notice asks you to check that Shortcuts may write to Health (Health → Sharing → Apps → Shortcuts). A run by hand offers it again.
-- If the switch is off, or storing nutrition data is not allowed under Privacy and data, both calls answer `not_enabled`.
+- If the switch is off, or storing nutrition data is not allowed under Settings → Privacy and data, both calls answer `not_enabled`.
 
 ## Checks on your phone
 

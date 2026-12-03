@@ -171,7 +171,7 @@ export function registerCheckInTool(server: McpServer, ctx: ToolContext): void {
         };
       });
       const attention = [
-        ...links.filter((link) => link.status !== "active").map((link) => `The ${link.provider} connection is not working (${link.status}). The user can reconnect it in Dynadash under Data sources.`),
+        ...links.filter((link) => link.status !== "active").map((link) => `The ${link.provider} connection is not working (${link.status}). The user can reconnect it in Dynadash under Settings → Data sources.`),
         ...links.filter((link) => link.status === "active" && link.lastSyncedAt && now.getTime() - link.lastSyncedAt.getTime() > 48 * HOUR).map((link) => `${link.provider} has not synced for more than two days.`),
       ];
 

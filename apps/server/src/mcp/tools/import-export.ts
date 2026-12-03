@@ -142,7 +142,7 @@ function fileProblems(preview: DiaryPreview | null) {
 function zoneNotes(ctx: ToolContext, rows: Row[]): string[] {
   const relied = rows.filter((row) => row.usedProfileZone && row.meal.time !== undefined).length;
   if (relied === 0 || ctx.profile.timeZone !== "UTC") return [];
-  return [`The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of ${relied} ${relied === 1 ? "meal" : "meals"} will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile first.`];
+  return [`The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of ${relied} ${relied === 1 ? "meal" : "meals"} will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Settings → Profile first.`];
 }
 
 export function registerImportExportTools(server: McpServer, ctx: ToolContext): void {

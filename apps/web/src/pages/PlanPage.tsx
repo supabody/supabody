@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { SERIES, Stat, TrendChart } from "../charts.js";
 import { dateLabel, distance, duration, hoursMinutes, sportName } from "../format.js";
+import { LABELS } from "../labels.js";
 import { useUnits } from "../hooks.js";
 import { type Goal, planApi } from "../plan-api.js";
 import { PlanCalendar } from "./CalendarPage.js";
@@ -13,9 +14,9 @@ const WEEK_SERIES = [
   { key: "doneLoad", label: "Done load", color: SERIES[2], as: "bar" as const },
 ];
 const PROJECTION_SERIES = [
-  { key: "fitness", label: "Fitness", color: SERIES[0], digits: 1 },
-  { key: "fatigue", label: "Fatigue", color: SERIES[1], digits: 1 },
-  { key: "form", label: "Form", color: SERIES[2], digits: 1 },
+  { key: "fitness", label: LABELS.fitness.label, color: SERIES[0], digits: 1 },
+  { key: "fatigue", label: LABELS.fatigue.label, color: SERIES[1], digits: 1 },
+  { key: "form", label: LABELS.form.label, color: SERIES[2], digits: 1 },
 ];
 
 function GoalList({ goals }: { goals: Goal[] }) {
@@ -101,7 +102,7 @@ export function PlanPage() {
 
       <section className="card">
         {weeks.some((week) => (week.plannedLoad ?? 0) > 0 || (week.doneLoad ?? 0) > 0) && (
-          <TrendChart title="Load per week" subtitle="training stress, planned and done" data={weeks as never} xKey="weekStart" xFormat={(date) => dateLabel(String(date), "short")} series={WEEK_SERIES} />
+          <TrendChart title="Load per week" subtitle="training load, planned and done" data={weeks as never} xKey="weekStart" xFormat={(date) => dateLabel(String(date), "short")} series={WEEK_SERIES} />
         )}
         <h2>Weeks</h2>
         <div className="table-wrap">

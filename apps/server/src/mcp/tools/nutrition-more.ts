@@ -132,7 +132,7 @@ export function registerMoreNutritionTools(server: McpServer, ctx: ToolContext, 
     title: "Switch alcohol tracking on or off",
     description:
       "Alcohol tracking is off unless the user asks for it. While it is on, alcoholG on meals is shown in listings, summaries and goals, counted in US standard drinks (14 g of pure alcohol) or UK units (10 ml, about 8 g). " +
-      "Switching it off hides those figures everywhere; nothing is deleted, and they return when it is switched on again. Change it only when the user asks. They can also change it themselves in Dynadash under Profile. The change can be reversed with undo_change.",
+      "Switching it off hides those figures everywhere; nothing is deleted, and they return when it is switched on again. Change it only when the user asks. They can also change it themselves in Dynadash under Settings → Profile. The change can be reversed with undo_change.",
     access: "write",
     input: {
       enabled: z.boolean().describe("true to track alcohol, false to hide it."),

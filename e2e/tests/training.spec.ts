@@ -20,7 +20,7 @@ test("training page: empty at first, then curves from an uploaded ride", async (
   await openMenu(page, "Progress");
   await page.getByLabel("Period").selectOption("all");
   await expect(page.getByRole("heading", { name: "Cycling" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Power curve/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Best power/ })).toBeVisible();
   await expect(page.locator(".recharts-line-curve").first()).toBeVisible();
   // The table names the activity each best came from.
   await page.getByText("Show as a table, with the activity each best came from").click();
@@ -61,10 +61,10 @@ test("training page: power and pace curves and time in zones", async ({ page }, 
 
   await openMenu(page, "Progress");
   await expect(page.getByRole("heading", { name: "Cycling" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Power curve/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Best power/ })).toBeVisible();
   // Cycling has no pace curve; running has no power curve.
-  await expect(page.getByRole("img", { name: /^Pace curve/ })).toHaveCount(1);
-  await expect(page.getByRole("img", { name: /^Power curve/ })).toHaveCount(1);
+  await expect(page.getByRole("img", { name: /^Best times/ })).toHaveCount(1);
+  await expect(page.getByRole("img", { name: /^Best power/ })).toHaveCount(1);
   await expect(page.getByRole("img", { name: /^Heart-rate zones/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Power zones/ })).toBeVisible();
   await expect(page.locator(".chart-legend").first()).toContainText("Zone 1Zone 2Zone 3Zone 4Zone 5");
@@ -73,7 +73,7 @@ test("training page: power and pace curves and time in zones", async ({ page }, 
   await page.screenshot({ path: `${SHOTS}/${project}-training.png`, fullPage: true });
 
   if (project === "desktop") {
-    const chart = page.getByRole("img", { name: /^Power curve/ });
+    const chart = page.getByRole("img", { name: /^Best power/ });
     const box = (await chart.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator(".chart-tip").first()).toContainText(" W");

@@ -58,7 +58,7 @@ function Nutrition({ status, onSaved }: { status: AppleHealthStatus; onSaved: (n
         Optional, and needs a second shortcut. Each finished day is written once, the morning after: energy, protein, carbohydrates, fat, fibre and caffeine. Today is never written. Apple Health can be added to but
         not corrected from outside, so a day you lower later has to be corrected by hand; the shortcut tells you how.
       </p>
-      {!current.allowed && <p role="alert">Storing nutrition data is switched off under Privacy and data, so there is nothing to write.</p>}
+      {!current.allowed && <p role="alert">Storing nutrition data is switched off under Settings → Privacy and data, so there is nothing to write.</p>}
       <label className="check">
         <input type="checkbox" name="enabled" defaultChecked={current.enabled} />
         <span>Let my shortcut fetch my daily nutrition totals</span>

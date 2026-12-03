@@ -8,7 +8,7 @@ import type { AppEnv } from "./context.js";
 import { readProfile } from "./profile.js";
 
 /**
- * Read-only body data for the Health page: the weight trend and tape
+ * Read-only body data for Progress: the weight trend and tape
  * measurements. Readings are entered and corrected through the assistant only.
  */
 export function bodyRoutes(db: Db) {

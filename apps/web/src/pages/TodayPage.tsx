@@ -4,7 +4,7 @@ import { type RampStatus, type Readiness, api } from "../api.js";
 import { Stat } from "../charts.js";
 import { dateLabel, distance, hoursMinutes } from "../format.js";
 import { addDays, useUnits } from "../hooks.js";
-import { LOAD_LABELS } from "../labels.js";
+import { LABELS } from "../labels.js";
 import { type PlannedWorkout, planApi } from "../plan-api.js";
 import { FirstSteps } from "./FirstSteps.js";
 import { ActivityTable, GetStarted, LoadError, Loading } from "./parts.js";
@@ -130,9 +130,9 @@ function FitnessNumbers() {
     <section className="card" aria-label="Fitness">
       <h2>Fitness</h2>
       <div className="stats">
-        <Stat label={LOAD_LABELS.fitness.label} value={latest.fitness.toFixed(0)} note={LOAD_LABELS.fitness.hint} />
-        <Stat label={LOAD_LABELS.fatigue.label} value={latest.fatigue.toFixed(0)} note={LOAD_LABELS.fatigue.hint} />
-        <Stat label={LOAD_LABELS.form.label} value={`${latest.form > 0 ? "+" : ""}${latest.form.toFixed(0)}`} note={LOAD_LABELS.form.hint} />
+        <Stat label={LABELS.fitness.label} value={latest.fitness.toFixed(0)} note={LABELS.fitness.hint} />
+        <Stat label={LABELS.fatigue.label} value={latest.fatigue.toFixed(0)} note={LABELS.fatigue.hint} />
+        <Stat label={LABELS.form.label} value={`${latest.form > 0 ? "+" : ""}${latest.form.toFixed(0)}`} note={LABELS.form.hint} />
       </div>
       <p>
         <Link to="/progress" hash="fitness">

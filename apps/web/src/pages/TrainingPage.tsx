@@ -5,6 +5,7 @@ import { useState } from "react";
 import { type SportBestEfforts, type ZonePeriod, api } from "../api.js";
 import { type CurvePoint, CurveChart, ZoneStackChart } from "../charts-training.js";
 import { type Units, dateLabel, duration, hoursMinutes, speedOrPace, sportName } from "../format.js";
+import { LABELS } from "../labels.js";
 import { addDays, useUnits } from "../hooks.js";
 import { LoadError, Loading } from "./parts.js";
 
@@ -78,12 +79,12 @@ function SportCurves({ sport, units }: { sport: SportBestEfforts; units: Units }
     <section className="card">
       <h2>{name}</h2>
       {power.length > 0 && (
-        <CurveChart title="Power curve" subtitle="best average power in watts, by duration" points={power} yFormat={(watts) => String(Math.round(watts))} fromZero>
+        <CurveChart title={LABELS.bestPower.label} subtitle="best average power in watts, by how long it was held" points={power} yFormat={(watts) => String(Math.round(watts))} fromZero>
           <EffortTable head={["Duration", "Best average power"]} rows={sport.power.map((effort) => ({ key: effort.durationS, what: durationName(effort.durationS), best: `${effort.watts} W`, date: effort.date, activityId: effort.activityId }))} />
         </CurveChart>
       )}
       {showPace && (
-        <CurveChart title="Pace curve" subtitle={`best pace by distance (${speedOrPace(1, units, sport.sport).split(" ").at(-1)}), faster is higher`} points={pace} yFormat={(seconds) => duration(seconds)} reversed>
+        <CurveChart title={LABELS.bestTimes.label} subtitle={`best pace by distance (${speedOrPace(1, units, sport.sport).split(" ").at(-1)}), faster is higher`} points={pace} yFormat={(seconds) => duration(seconds)} reversed>
           <EffortTable
             head={["Distance", "Best time"]}
             rows={sport.pace.map((effort) => ({ key: effort.distanceM, what: DISTANCE_NAMES[effort.distanceM] ?? `${effort.distanceM} m`, best: `${duration(effort.timeS)} (${speedOrPace(effort.speedMps, units, sport.sport)})`, date: effort.date, activityId: effort.activityId }))}

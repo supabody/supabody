@@ -104,7 +104,7 @@ describe("Apple Health: the sync token", () => {
     for (const token of [null, "", "nonsense", assistant.tokens.access_token, `ddah_${"A".repeat(43)}`, `${user.token}x`]) {
       const refused = await shortcut(token)("/sync", recorded());
       expect(refused.status).toBe(401);
-      expect(refused.json).toEqual({ ok: false, error: "invalid_token", message: "This sync token does not work. Create a new one in Dynadash under Data sources and put it into the shortcut." });
+      expect(refused.json).toEqual({ ok: false, error: "invalid_token", message: "This sync token does not work. Create a new one in Dynadash under Settings → Data sources and put it into the shortcut." });
       expect(refused.headers.get("www-authenticate")).toContain("invalid_token");
       expect(refused.headers.get("cache-control")).toBe("no-store");
       expect(refused.headers.get("access-control-allow-origin")).toBeNull();
@@ -212,7 +212,7 @@ describe("Apple Health: data from the phone", () => {
   it("stores only the kinds of data the user allows, and keeps none of the rest", async () => {
     const user = await connect("ah-consent@example.com", ["health_metrics"]);
     const sent = await user.call("/sync", recorded());
-    expect(sent.json).toMatchObject({ ok: true, stored: 6, message: "Dynadash stored 6 values for 2 days. Storing body measurements is switched off in Dynadash under Privacy and data." });
+    expect(sent.json).toMatchObject({ ok: true, stored: 6, message: "Dynadash stored 6 values for 2 days. Storing body measurements is switched off in Dynadash under Settings → Privacy and data." });
     expect(sent.json.skipped).toEqual([{ date: today, field: "weight_kg", reason: "not_allowed" }, { date: today, field: "body_fat_pct", reason: "not_allowed" }]);
     const metrics = await metricsOf(user.api, "active_energy,weight,body_fat_percentage");
     expect(metrics.active_energy).toHaveLength(2);
@@ -220,10 +220,10 @@ describe("Apple Health: data from the phone", () => {
     expect(metrics.body_fat_percentage).toEqual([]);
     const [payload] = await t.db.select().from(rawPayloads).where(eq(rawPayloads.userId, user.userId));
     expect(JSON.stringify(payload!.json)).not.toMatch(/weight_kg|body_fat_pct/);
-    expect((await providerOf(user.api)).connection.recentRuns[0].message).toBe("The Shortcut sent 2 days. 2 values were not kept because that kind of data is switched off in Privacy and data.");
+    expect((await providerOf(user.api)).connection.recentRuns[0].message).toBe("The Shortcut sent 2 days. 2 values were not kept because that kind of data is switched off in Settings → Privacy and data.");
 
     const nothing = await connect("ah-consent-none@example.com", []);
-    expect((await nothing.call("/sync", recorded())).json).toMatchObject({ ok: true, stored: 0, message: "Dynadash stored nothing new. Storing health metrics and body measurements is switched off in Dynadash under Privacy and data." });
+    expect((await nothing.call("/sync", recorded())).json).toMatchObject({ ok: true, stored: 0, message: "Dynadash stored nothing new. Storing health metrics and body measurements is switched off in Dynadash under Settings → Privacy and data." });
     const [kept] = await t.db.select().from(rawPayloads).where(eq(rawPayloads.userId, nothing.userId));
     expect((kept!.json as any)[0].body.days).toEqual([]);
   });
@@ -306,7 +306,7 @@ describe("Apple Health: nutrition totals for the phone", () => {
 
   it("is off until the user switches it on, and needs nutrition data to be allowed", async () => {
     const user = await connect("ah-n-off@example.com", ["health_metrics", "assistant_access"]);
-    const off = { ok: false, error: "not_enabled", message: "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Data sources." };
+    const off = { ok: false, error: "not_enabled", message: "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Settings → Data sources." };
     expect((await user.call("/nutrition")).json).toEqual(off);
     expect((await user.call("/nutrition/ack", { done: true })).json).toEqual(off);
     expect((await enable(user.api, { enabled: true })).status).toBe(400);

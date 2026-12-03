@@ -45,7 +45,7 @@ export function registerMealImportStart(server: McpServer, ctx: ToolContext): vo
     run: async () => {
       const setup = mealImportSetup(ctx);
       const shown = widgetShown(ctx, "meal-import");
-      const utc = setup.timeZone === "UTC" ? ["The user's time zone in Dynadash is UTC. If they do not live on UTC, times of day from the file will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile before importing."] : [];
+      const utc = setup.timeZone === "UTC" ? ["The user's time zone in Dynadash is UTC. If they do not live on UTC, times of day from the file will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Settings → Profile before importing."] : [];
       if (setup.blocked) {
         return { importer: "blocked", setup, notes: [setup.blocked], next: "Nothing can be imported on this connection until that is changed. Tell the user what to change." };
       }

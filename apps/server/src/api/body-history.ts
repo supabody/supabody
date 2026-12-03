@@ -14,7 +14,7 @@ export const WEIGHT_READINGS_MAX = 500;
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
 /**
- * Read-only body history for the Body page: each tape-measurement site over time,
+ * Read-only body history for Progress: each tape-measurement site over time,
  * single weight readings, and active energy with the activity-credit setting.
  * Readings and the setting change only through the assistant's MCP tools.
  */

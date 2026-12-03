@@ -84,9 +84,9 @@ test("progress shows a runner running, not power", async ({ page }, testInfo) =>
   });
 
   await openMenu(page, "Progress");
-  await expect(page.getByRole("img", { name: /^Pace curve/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Best times/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Heart-rate zones/ })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Power curve/ })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: /^Best power/ })).toHaveCount(0);
   await expect(page.getByRole("img", { name: /^Power zones/ })).toHaveCount(0);
   // Nothing about lifting, recovery or the body either: none was recorded.
   await expect(page.getByRole("region", { name: "Strength" })).toHaveCount(0);

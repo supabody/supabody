@@ -251,9 +251,13 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   [self-hosting.md](self-hosting.md).
 - **MCP scopes** are `data:read`, `data:write`, `clinical:read` and `offline_access`, not one pair per
   domain: a consent screen with three plain choices is easier to understand. Per-category control is
-  the user's storage consent in Privacy and data. The sign-in challenge offers all three; the user
+  the user's storage consent in Settings → Privacy and data. The sign-in challenge offers all three; the user
   decides on the consent screen (clinical readings start unticked).
 - **MCP SDK:** `@modelcontextprotocol/server` v2 (stateless handler), not the v1 `sdk` package.
+- **Web navigation** is a left menu (a bottom tab bar on phones) with five screens, Today, Activities,
+  Plan, Progress and Nutrition, and Settings apart. Progress gathers training, recovery and body, each
+  section shown only when it has data. Fitness, fatigue and form are called Fitness, Tiredness and
+  Freshness in the web app; the API and the MCP tools keep their names.
 - **No admin settings page.** Partner apps are configured with environment variables; personal keys
   are entered per user on the Data sources page.
 - **`samples` is not partitioned** yet. Add monthly partitions when a real instance shows the need.
@@ -265,7 +269,7 @@ is deployed. Where the build differs from the plan above, and what is not verifi
 - **Per-assistant disconnect:** the Assistant page lists connected assistants. Access tokens are
   signed, so `/mcp` also checks on every request that the user's grant still exists and is not
   newer than the token. Refresh tokens rotate; a repeated refresh within 60 s gets the same answer.
-- **Onboarding** is a three-step guide on the Overview page, not a wizard; hiding it is remembered
+- **Onboarding** is a three-step guide on the Today page, not a wizard; hiding it is remembered
   per browser.
 - **Garmin partner mode** handles push, history requests (`GARMIN_BACKFILL_DAYS`, default 90, paced
   background jobs, only the gap on reconnect), deregistration and permission-change notices and

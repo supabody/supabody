@@ -88,7 +88,7 @@ const BAD_TOKEN_LIMIT = 10;
 const TOKEN_LIMIT = 40;
 const MAX_BODY_BYTES = 16 * 1024;
 
-const NO_TOKEN_TEXT = "This sync token does not work. Create a new one in Dynadash under Data sources and put it into the shortcut.";
+const NO_TOKEN_TEXT = "This sync token does not work. Create a new one in Dynadash under Settings → Data sources and put it into the shortcut.";
 
 /**
  * The addresses the iPhone Shortcut calls. No session cookie: each request carries the
@@ -176,7 +176,7 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
     return c.json({ ok: true, stored: plan.values.length, through: plan.through, skipped: plan.skipped, message: healthSyncMessage(plan) }, 200, headers);
   });
 
-  const nutritionOff = (c: Context) => fail(c, 403, "not_enabled", "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Data sources.");
+  const nutritionOff = (c: Context) => fail(c, 403, "not_enabled", "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Settings → Data sources.");
   const nutritionAllowed = async (userId: string) => (await readConsents(db, userId)).some((consent) => consent.category === "nutrition" && consent.granted);
 
   // Dynadash → Apple Health: the totals of finished days for the Shortcut to log. `?mode=auto` marks a run an automation started; any other run counts as started by hand.

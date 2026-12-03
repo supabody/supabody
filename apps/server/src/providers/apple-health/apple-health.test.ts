@@ -92,7 +92,7 @@ describe("Apple Health: what the Shortcut sends", () => {
     ]);
     // What is kept as received holds nothing the user did not allow.
     expect(result.kept.days).toEqual([{ date: "2026-12-02", steps: 7000 }]);
-    expect(healthSyncMessage(result)).toBe("Dynadash stored 1 value for 1 day. Storing body measurements is switched off in Dynadash under Privacy and data. Some values looked wrong and were left out.");
+    expect(healthSyncMessage(result)).toBe("Dynadash stored 1 value for 1 day. Storing body measurements is switched off in Dynadash under Settings → Privacy and data. Some values looked wrong and were left out.");
   });
 
   it("says so when nothing was stored", () => {

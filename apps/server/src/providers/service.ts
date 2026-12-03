@@ -182,7 +182,7 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
       ? { errorKind: run.error.kind as string, message: `${STATUS_TEXT[run.error.kind]} (${scrub(run.error.message)})` }
       : { errorKind: "unexpected", message: "Syncing failed unexpectedly. It will be retried." };
     const left = run.tally.skippedForConsent;
-    const note = left ? `${left} ${left === 1 ? "record was" : "records were"} not stored because that kind of data is switched off in Privacy and data.` : null;
+    const note = left ? `${left} ${left === 1 ? "record was" : "records were"} not stored because that kind of data is switched off in Settings → Privacy and data.` : null;
     await db.insert(syncRuns).values({
       userId: connection.userId,
       connectionId: connection.id,
@@ -427,7 +427,7 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
         const adapter = ADAPTERS[row.provider];
         const support = adapter.pushWorkout?.support(row.credentialMode, row.scopes) ?? { supported: false as const, reason: `${adapter.name} has no calendar that Dynadash can send workouts to.` };
         const usable = row.status !== "revoked";
-        return [{ provider: row.provider, name: adapter.name, ...(usable ? support : { supported: false as const, reason: `The ${adapter.name} connection no longer works. The user needs to connect it again under Data sources.` }) }];
+        return [{ provider: row.provider, name: adapter.name, ...(usable ? support : { supported: false as const, reason: `The ${adapter.name} connection no longer works. The user needs to connect it again under Settings → Data sources.` }) }];
       });
     },
 

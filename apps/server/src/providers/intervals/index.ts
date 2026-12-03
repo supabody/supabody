@@ -137,7 +137,7 @@ export const intervalsAdapter: ProviderAdapter = {
     support(mode, scopes) {
       // A personal key can do everything its owner can. An OAuth token needs the calendar permission.
       if (mode === "personal" || /CALENDAR:WRITE/i.test(scopes ?? "")) return { supported: true };
-      return { supported: false, reason: "Intervals.icu is connected without permission to change the calendar. The user can disconnect and reconnect Intervals.icu in Dynadash under Data sources and allow calendar access." };
+      return { supported: false, reason: "Intervals.icu is connected without permission to change the calendar. The user can disconnect and reconnect Intervals.icu in Dynadash under Settings → Data sources and allow calendar access." };
     },
     async upsert(session, workout, externalId) {
       const credentials = session.credentials as Credentials;

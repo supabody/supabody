@@ -98,7 +98,7 @@ export async function assistantSourceId(ctx: ToolContext): Promise<string> {
 export function needConsent(ctx: ToolContext, category: ConsentCategory): void {
   if (ctx.consents.has(category)) return;
   throw new ToolError(
-    `The user has not allowed Dynadash to store "${CONSENT_LABEL[category]}" data, so nothing was saved. They can switch it on in Dynadash under Privacy and data.`,
+    `The user has not allowed Dynadash to store "${CONSENT_LABEL[category]}" data, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.`,
   );
 }
 
