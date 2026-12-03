@@ -22,7 +22,7 @@ export function PlannedWorkoutPage() {
         <>
           <h1>Workout not found</h1>
           <p>
-            It may have been removed from the plan. <Link to="/calendar">Back to the calendar</Link>
+            It may have been removed from the plan. <Link to="/plan">Back to the plan</Link>
           </p>
         </>
       );
@@ -39,7 +39,7 @@ export function PlannedWorkoutPage() {
   return (
     <>
       <p className="crumb">
-        <Link to="/calendar">Calendar</Link>
+        <Link to="/plan">Plan</Link>
       </p>
       <h1>{workout.name}</h1>
       <p className="row">

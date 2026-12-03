@@ -6,7 +6,7 @@ const SHOTS = "test-results/screens";
 test("data sources: an Apple Health sync token is created, shown once, used, replaced and revoked", async ({ page, request }, testInfo) => {
   await signIn(page, `apple-health-${testInfo.project.name}@example.com`);
   await allowStorage(page, ["health_metrics", "body", "nutrition"]);
-  await page.goto("/connections");
+  await page.goto("/settings/data-sources");
   const card = page.getByRole("region", { name: "Apple Health" });
   await expect(card).toContainText("a Shortcut on your iPhone can send the data");
 

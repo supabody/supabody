@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { E2E_URL } from "../playwright.config.js";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 const REDIRECT = "https://assistant.example/callback";
@@ -32,7 +32,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await expect(page.getByRole("heading", { name: "Privacy and data" })).toBeVisible();
   await page.getByRole("checkbox", { name: /^Activities/ }).click();
   await expect(page.getByRole("checkbox", { name: /^Activities/ })).toBeChecked();
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openMenu(page, "Today");
   await expect(guide).toContainText("1 of 3 done.");
   await expect(guide.getByRole("listitem").filter({ hasText: "Choose what Dynadash may store" })).toContainText("Done");
   await expect(guide.getByRole("link", { name: "Choose what to store" })).toHaveCount(0);
@@ -41,7 +41,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await guide.getByRole("link", { name: "Upload activity files" }).click();
   await page.getByLabel("Choose files").setInputFiles(path.resolve("fixtures/ride.fit"));
   await expect(page.getByRole("row", { name: /ride\.fit/ })).toContainText("Imported");
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openMenu(page, "Today");
   await expect(guide.getByRole("heading", { name: "Finish setting up" })).toBeVisible();
   await expect(guide).toContainText("2 of 3 done.");
   await expect(page.getByRole("heading", { name: "Recent activities" })).toBeVisible();
@@ -91,7 +91,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await expect(guide).toHaveCount(0);
 
   // The assistant is listed with what it may do.
-  await page.getByRole("link", { name: "Assistant", exact: true }).click();
+  await openSettings(page, "Assistant");
   const connected = page.getByRole("region", { name: "Connected assistants" });
   const row = connected.getByRole("listitem", { name: "Test Assistant" });
   await expect(row).toContainText("assistant.example");
@@ -116,7 +116,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await assistant.dispose();
 
   // A finished guide stays away even though a step is open again.
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openMenu(page, "Today");
   await expect(page.getByRole("heading", { name: "Recent activities" })).toBeVisible();
   await expect(guide).toHaveCount(0);
 });

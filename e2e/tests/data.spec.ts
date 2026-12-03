@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { allowStorage, noSidewaysScroll, signIn } from "./helpers.js";
+import { allowStorage, noSidewaysScroll, signIn, openMenu, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 
@@ -24,13 +24,13 @@ test("upload a FIT file and see it on the dashboard and in detail", async ({ pag
   await page.getByLabel("Choose files").setInputFiles(path.resolve("fixtures/ride.fit"));
   await expect(page.getByRole("status")).toContainText("already imported");
 
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openMenu(page, "Today");
   await expect(page.getByRole("heading", { name: "Recent activities" })).toBeVisible();
   await expect(page.getByText("No training load yet.")).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-overview.png`, fullPage: true });
 
-  await page.getByRole("link", { name: "Activities", exact: true }).click();
+  await openMenu(page, "Activities");
   await page.getByLabel("Sport").selectOption("running");
   await expect(page.getByText("No running activities.")).toBeVisible();
   await page.getByLabel("Sport").selectOption("cycling");
@@ -60,9 +60,9 @@ test("upload a FIT file and see it on the dashboard and in detail", async ({ pag
 
 test("health and assistant pages explain themselves when empty", async ({ page }, testInfo) => {
   await signIn(page, `empty-${testInfo.project.name}@example.com`);
-  await page.getByRole("link", { name: "Health" }).click();
-  await expect(page.getByRole("heading", { name: "No health data yet" })).toBeVisible();
-  await page.getByRole("link", { name: "Assistant", exact: true }).click();
+  await openMenu(page, "Progress");
+  await expect(page.getByRole("heading", { name: "Nothing to show yet" })).toBeVisible();
+  await openSettings(page, "Assistant");
   await expect(page.getByTestId("mcp-url")).toHaveText(/^http:\/\/localhost:\d+\/mcp$/);
   await expect(page.getByRole("heading", { name: "ChatGPT", exact: true })).toBeVisible();
   // One click for Claude: its "add connector" form opens with this server's address filled in.
@@ -109,7 +109,7 @@ test("data sources: connect with a key, update, disconnect", async ({ page }, te
     return route.fulfill({ json: { ok: true } });
   });
 
-  await page.getByRole("link", { name: "Data sources" }).click();
+  await openSettings(page, "Data sources");
   const garmin = page.getByRole("region", { name: "Garmin" });
   await expect(garmin).toContainText("Not available on this server.");
   const intervals = page.getByRole("region", { name: "Intervals.icu" });
@@ -182,25 +182,24 @@ test("charts: training load and health trends", async ({ page }, testInfo) => {
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-load.png`, fullPage: true });
 
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   await page.getByLabel("Units").selectOption("imperial");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
 
-  await page.getByRole("link", { name: "Health" }).click();
-  for (const title of ["Resting heart rate", "Heart-rate variability", "Weight", "Steps", "Sleep"]) {
+  await openMenu(page, "Progress");
+  for (const title of ["Resting heart rate", "Heart-rate variability", "Steps", "Sleep"]) {
     await expect(page.getByRole("img", { name: new RegExp(`^${title}`) })).toBeVisible();
   }
-  await expect(page.getByText(/lb, last reading of each day/)).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-health.png`, fullPage: true });
-  await page.getByRole("link", { name: "Overview" }).click();
+  await openMenu(page, "Today");
   await expect(page.getByText(/25\.6 mi/)).toBeVisible();
 });
 
 test("data sources: the real server offers Garmin and Intervals.icu with a personal key", async ({ page }, testInfo) => {
   await signIn(page, `real-sources-${testInfo.project.name}@example.com`);
-  await page.goto("/connections");
+  await page.goto("/settings/data-sources");
   await expect(page.getByRole("heading", { name: "Garmin" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Intervals.icu" })).toBeVisible();
   await expect(page.getByText("not available on this server")).toHaveCount(0);
@@ -220,7 +219,7 @@ test("a file goes up in parts and survives a dropped part", async ({ page }, tes
   let parts = 0;
   await page.route(/\/api\/imports\/uploads\/[^/]+\?offset=/, (route) => (++parts === 2 ? route.abort("connectionreset") : route.continue()));
 
-  await page.goto("/connections");
+  await page.goto("/settings/data-sources");
   await page.getByLabel("Choose files").setInputFiles(path.resolve("fixtures/ride.fit"));
   await expect(page.getByRole("status")).toContainText("1 file received");
   await expect(page.getByRole("row", { name: /ride\.fit/ })).toContainText("Imported");

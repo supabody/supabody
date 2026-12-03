@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { type FrameLocator, type Page, expect, test } from "@playwright/test";
-import { signIn } from "./helpers.js";
+import { signIn, openSettings } from "./helpers.js";
 
 /**
  * The in-chat widgets, as built: each bundle is loaded into a stand-in for an assistant
@@ -412,7 +412,7 @@ test("the same bundle draws from ChatGPT's globals when there is no MCP Apps hos
 
 test("the profile page switches widgets off and on", async ({ page }, testInfo) => {
   await signIn(page, `widgets-${testInfo.project.name}@example.com`);
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   const show = page.getByLabel("Show cards and charts with nutrition and weight answers");
   await expect(show).toBeChecked();
   await expect(page.getByLabel("Open widgets with their details shown")).not.toBeChecked();

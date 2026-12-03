@@ -1,5 +1,8 @@
-import type { StrengthExercise, StrengthSet } from "../api.js";
-import { type Units, duration, weightUnit, weightValue } from "../format.js";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { type StrengthExercise, type StrengthSet, api } from "../api.js";
+import { type Units, dateLabel, duration, weightUnit, weightValue } from "../format.js";
+import { useUnits } from "../hooks.js";
 
 const SET_TYPE: Record<StrengthSet["setType"], string> = { warm_up: "Warm-up", normal: "", drop: "Drop set", failure: "To failure" };
 
@@ -61,6 +64,59 @@ export function StrengthSection({ exercises, units }: { exercises: StrengthExerc
         </div>
       ))}
       <p className="hint small">To correct an exercise or a set, ask your AI assistant.</p>
+    </section>
+  );
+}
+
+/**
+ * Progress → Strength: the exercises done most often in the last 6 months, with the
+ * estimated one-rep max at the start of the period, now and at its best. Nothing at
+ * all for someone who has not logged sets.
+ */
+export function StrengthProgressSection() {
+  const units = useUnits();
+  const data = useQuery({ queryKey: ["strength-progress"], queryFn: api.strength }).data;
+  if (!data || data.exercises.length === 0) return null;
+  const kg = (value: number) => `${weightValue(value, units).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${weightUnit(units)}`;
+  return (
+    <section id="strength" data-progress-section="Strength" aria-label="Strength" className="card">
+      <h2>Strength</h2>
+      <p className="hint">Your most frequent exercises since {dateLabel(data.from, "short")}, with an estimated one-rep max worked out from your heaviest sets. It is an estimate, not a test.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <thead>
+            <tr>
+              <th>Exercise</th>
+              <th className="num">Sessions</th>
+              <th className="num">Then</th>
+              <th className="num">Now</th>
+              <th className="num wide-only">Best</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.exercises.map((exercise) => (
+              <tr key={exercise.name}>
+                <td>
+                  {exercise.name}
+                  <div className="hint small">last {dateLabel(exercise.lastDate, "short")}</div>
+                </td>
+                <td className="num">{exercise.sessions}</td>
+                <td className="num">{exercise.firstEstimate ? kg(exercise.firstEstimate.kg) : "–"}</td>
+                <td className="num">{exercise.latestEstimate ? kg(exercise.latestEstimate.kg) : "–"}</td>
+                <td className="num wide-only">
+                  {exercise.best ? (
+                    <Link to="/activities/$id" params={{ id: exercise.best.activityId }}>
+                      {kg(exercise.best.kg)}
+                    </Link>
+                  ) : (
+                    "–"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 
@@ -55,9 +55,9 @@ test("health page: weight trend and body measurements, read-only, in the units c
     }),
   );
 
-  await page.getByRole("link", { name: "Health" }).click();
+  await openMenu(page, "Progress");
   // Tape measurements alone are enough for the page to show: no other health data exists for this user.
-  await expect(page.getByRole("heading", { level: 1, name: "Health" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Progress" })).toBeVisible();
   const card = page.getByRole("region", { name: "Body weight trend" });
   await expect(card.getByRole("img", { name: /^Weight and trend\. kg, per day/ })).toBeVisible();
   await expect(card.locator(".chart-legend")).toContainText("WeightTrend");
@@ -69,7 +69,7 @@ test("health page: weight trend and body measurements, read-only, in the units c
   await expect(card).toContainText("Lowest 77.3 kg");
 
   const body = page.getByRole("region", { name: "Body measurements" });
-  await expect(body.getByRole("heading", { name: "Body" })).toBeVisible();
+  await expect(body.getByRole("heading", { name: "Tape measurements" })).toBeVisible();
   await expect(body.getByRole("row", { name: /^Waist/ })).toContainText("81.3 cm");
   await expect(body.getByRole("row", { name: /^Waist/ })).toContainText("86.0 cm on ");
   await expect(body.getByRole("row", { name: /^Upper arm/ })).toContainText("34.5 cm");
@@ -85,7 +85,7 @@ test("health page: weight trend and body measurements, read-only, in the units c
   await expect(card).toContainText("over 5 days with a reading");
 
   // Separate units for weight and for tape measurements are profile data, edited here.
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   await expect(page.getByLabel("Body weight in")).toHaveValue("");
   await page.getByLabel("Body weight in").selectOption("lb");
   await page.getByLabel("Body measurements in").selectOption("in");
@@ -97,7 +97,7 @@ test("health page: weight trend and body measurements, read-only, in the units c
   await page.screenshot({ path: `${SHOTS}/${project}-profile-units.png`, fullPage: true });
 
   lengthUnit = "in";
-  await page.getByRole("link", { name: "Health" }).click();
+  await openMenu(page, "Progress");
   await expect(page.getByRole("region", { name: "Body measurements" }).getByRole("row", { name: /^Waist/ })).toContainText("32.0 in");
 });
 
@@ -106,7 +106,7 @@ test("health page: the real weight trend is empty until there is a reading", asy
   const trend = await (await page.request.get("/api/data/body/weight-trend?range=30d")).json();
   expect(trend).toMatchObject({ range: "30d", daysWithReadings: 0, latest: null, series: [], preferredUnit: "kg" });
   expect(await (await page.request.get("/api/data/body/measurements")).json()).toMatchObject({ sites: [], preferredUnit: "cm" });
-  await page.getByRole("link", { name: "Health" }).click();
-  await expect(page.getByRole("heading", { name: "No health data yet" })).toBeVisible();
-  await expect(page.getByText("body measurements")).toBeVisible();
+  await openMenu(page, "Progress");
+  await expect(page.getByRole("heading", { name: "Nothing to show yet" })).toBeVisible();
+  await expect(page.getByText(/body measurements/)).toBeVisible();
 });

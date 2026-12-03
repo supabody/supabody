@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 
@@ -8,7 +8,7 @@ test("download everything as CSV files from Privacy and data", async ({ page }, 
   const project = testInfo.project.name;
   const email = `export-${project}@example.com`;
   await signIn(page, email);
-  await page.getByRole("link", { name: "Privacy and data" }).click();
+  await openSettings(page, "Privacy and data");
   await expect(page.getByRole("heading", { name: "Download your data" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Download everything as JSON" })).toBeVisible();
   await noSidewaysScroll(page);

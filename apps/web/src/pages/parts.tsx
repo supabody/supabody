@@ -20,13 +20,13 @@ export function GetStarted({ title, children }: { title: string; children?: Reac
       <p>Dynadash shows what your devices and your AI assistant record. You can get data in three ways:</p>
       <ul>
         <li>
-          <Link to="/connections">Upload activity files</Link> (.fit, .gpx, .tcx, or a zip export from your watch maker).
+          <Link to="/settings/data-sources">Upload activity files</Link> (.fit, .gpx, .tcx, or a zip export from your watch maker).
         </li>
         <li>
-          <Link to="/connections">Connect a service</Link> such as Garmin or Intervals.icu, so new data arrives by itself.
+          <Link to="/settings/data-sources">Connect a service</Link> such as Garmin or Intervals.icu, so new data arrives by itself.
         </li>
         <li>
-          <Link to="/assistant">Connect your AI assistant</Link> and tell it what to log, for example “I weighed 72.4 kg this morning”.
+          <Link to="/settings/assistant">Connect your AI assistant</Link> and tell it what to log, for example “I weighed 72.4 kg this morning”.
         </li>
       </ul>
       <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>

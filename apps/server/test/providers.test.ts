@@ -172,7 +172,7 @@ describe("Intervals.icu sign-in (partner mode)", () => {
     routes = { ...intervalsRoutes(), "POST intervals.icu/api/oauth/token": json({ token_type: "Bearer", access_token: "icu-token", scope: "ACTIVITY:READ,WELLNESS:READ", athlete: { id: "i777" } }) };
     calls.length = 0;
     const back = await api(`/api/connections/intervals_icu/callback?code=abc&state=${encodeURIComponent(state)}`, { redirect: "manual" });
-    expect(back.headers.get("location")).toBe("/connections?connected=intervals_icu");
+    expect(back.headers.get("location")).toBe("/settings/data-sources?connected=intervals_icu");
     expect(calls[0]!.body).toContain("client_secret=icu-secret");
     expect(calls[0]!.body).toContain("code_verifier=");
     expect(calls.find((call) => call.key.includes("/activities"))!.headers.authorization).toBe("Bearer icu-token");
@@ -196,7 +196,7 @@ describe("Intervals.icu sign-in (partner mode)", () => {
     routes = { "POST intervals.icu/api/oauth/token": json({ access_token: "x", athlete: { id: "i1" } }) };
     for (const query of [`code=abc&state=${encodeURIComponent(state)}`, "code=abc&state=forged"]) {
       const response = await mallory.api(`/api/connections/intervals_icu/callback?${query}`, { redirect: "manual" });
-      expect(response.headers.get("location")).toMatch(/^\/connections\?error=/);
+      expect(response.headers.get("location")).toMatch(/^\/settings\/data-sources\?error=/);
     }
     const declined = await alice.api(`/api/connections/intervals_icu/callback?error=access_denied&state=${encodeURIComponent(state)}`, { redirect: "manual" });
     expect(decodeURIComponent(declined.headers.get("location")!)).toMatch(/declined/);
@@ -334,7 +334,7 @@ describe("Garmin sign-in (partner mode) with pushed data", () => {
     routes = { ...tokenRoute, "GET apis.garmin.com/partner-gateway/rest/user/id": json({ userId: "garmin-user-1" }), "GET apis.garmin.com/partner-gateway/rest/user/permissions": json({ permissions: ["ACTIVITY_EXPORT", "HEALTH_EXPORT"] }) };
     calls.length = 0;
     const back = await api(`/api/connections/garmin/callback?code=xyz&state=${encodeURIComponent(authorize.searchParams.get("state")!)}`, { redirect: "manual" });
-    expect(back.headers.get("location")).toBe("/connections?connected=garmin");
+    expect(back.headers.get("location")).toBe("/settings/data-sources?connected=garmin");
     expect(calls[0]!.body).toMatch(/grant_type=authorization_code.*code_verifier=/);
     const [stored] = await t.db.select().from(connections).where(eq(connections.userId, userId));
     expect(stored).toMatchObject({ credentialMode: "partner", externalUserId: "garmin-user-1", scopes: "ACTIVITY_EXPORT,HEALTH_EXPORT", status: "active" });

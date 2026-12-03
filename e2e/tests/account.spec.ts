@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openSettings } from "./helpers.js";
 
 test("sign in, edit profile, manage consent, export and delete", async ({ page }, testInfo) => {
   const email = `e2e-${testInfo.project.name}@example.com`;
@@ -7,7 +7,7 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
 
   await expect(page.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
   await noSidewaysScroll(page);
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
   await noSidewaysScroll(page);
 
@@ -25,7 +25,7 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
   await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Berlin");
   await expect(page.getByLabel("Units")).toHaveValue("imperial");
 
-  await page.getByRole("link", { name: "Privacy and data" }).click();
+  await openSettings(page, "Privacy and data");
   const sleep = page.getByRole("checkbox", { name: /^Sleep/ });
   await expect(sleep).not.toBeChecked();
   // click(), not check(): the box is controlled and re-renders a tick after the click.
@@ -47,6 +47,8 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
 
 test("signing out returns to the sign-in page", async ({ page }, testInfo) => {
   await signIn(page, `signout-${testInfo.project.name}@example.com`);
+  // On phones signing out is under Settings; on wide screens it is in the left menu as well.
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to Dynadash" })).toBeVisible();
   await page.reload();

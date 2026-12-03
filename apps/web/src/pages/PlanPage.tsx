@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SERIES, Stat, TrendChart } from "../charts.js";
 import { dateLabel, distance, duration, hoursMinutes, sportName } from "../format.js";
 import { useUnits } from "../hooks.js";
 import { type Goal, planApi } from "../plan-api.js";
+import { PlanCalendar } from "./CalendarPage.js";
 import { LoadError, Loading } from "./parts.js";
-import { StatusBadge, goalText, totalsText } from "./plan-parts.js";
+import { goalText } from "./plan-parts.js";
 
 const WEEK_SERIES = [
   { key: "plannedLoad", label: "Planned load", color: SERIES[0], as: "bar" as const },
@@ -44,13 +44,12 @@ function GoalList({ goals }: { goals: Goal[] }) {
 }
 
 export function PlanPage() {
-  const units = useUnits();
   const [planId, setPlanId] = useState<string | undefined>(undefined);
   const overview = useQuery({ queryKey: ["plan", "overview", planId], queryFn: () => planApi.overview(planId), placeholderData: keepPreviousData });
 
   if (overview.isPending) return <Loading />;
   if (overview.isError) return <LoadError what="your plan" />;
-  const { plan, plans, goal, totals, weeks, workouts, goals, projection, today } = overview.data;
+  const { plan, plans, goal, totals, weeks, goals, projection, today } = overview.data;
 
   if (!plan || !totals) {
     return (
@@ -58,9 +57,10 @@ export function PlanPage() {
         <h1>Plan</h1>
         <section className="card empty">
           <h2>No training plan yet</h2>
-          <p>Your assistant builds the plan with you. Ask it, for example, “plan my next four weeks towards my race”. Planned workouts then show here and on the <Link to="/calendar">calendar</Link>.</p>
+          <p>Your assistant builds the plan with you. Ask it, for example, “plan my next four weeks towards my race”. Planned workouts then show on the calendar below.</p>
           <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>
         </section>
+        <PlanCalendar />
         <GoalList goals={goals} />
       </>
     );
@@ -88,6 +88,9 @@ export function PlanPage() {
         </p>
       )}
       {plan.notes && <p>{plan.notes}</p>}
+      <p className="hint">Your assistant writes the plan; ask it to add, move or skip a workout.</p>
+
+      <PlanCalendar />
 
       <section className="stats">
         <Stat label="Workouts done" value={`${totals.completed} of ${totals.completed + totals.skipped + totals.missed}`} note={totals.completedPct === null ? "none due yet" : `${totals.completedPct}% of those due`} />
@@ -135,7 +138,8 @@ export function PlanPage() {
       </section>
 
       {projection && projection.days.length > 1 && (
-        <section className="card">
+        <details className="card">
+          <summary>Where this plan takes you</summary>
           <TrendChart
             title="Training load if you follow the plan"
             subtitle={`${dateLabel(projection.days[0]!.date, "short")} to ${dateLabel(projection.days.at(-1)!.date, "short")}`}
@@ -150,47 +154,9 @@ export function PlanPage() {
               {projection.unscoredWorkouts > 0 && ` ${projection.unscoredWorkouts} planned ${projection.unscoredWorkouts === 1 ? "workout has" : "workouts have"} no planned load and count as zero here.`}
             </p>
           </TrendChart>
-        </section>
+        </details>
       )}
 
-      <section className="card">
-        <h2>Workouts</h2>
-        {workouts.length === 0 ? (
-          <p className="hint">This plan has no workouts yet.</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Workout</th>
-                  <th>Status</th>
-                  <th className="wide-only">Planned</th>
-                  <th className="wide-only">Done</th>
-                </tr>
-              </thead>
-              <tbody>
-                {workouts.map((workout) => (
-                  <tr key={workout.id}>
-                    <td className="nowrap">{dateLabel(workout.date, "short")}</td>
-                    <td>
-                      <Link to="/plan/workouts/$id" params={{ id: workout.id }}>
-                        {workout.name}
-                      </Link>
-                      <div className="hint small">{sportName(workout.sport)}</div>
-                    </td>
-                    <td>
-                      <StatusBadge status={workout.status} />
-                    </td>
-                    <td className="wide-only">{totalsText(workout.planned, units, workout.sport) || "–"}</td>
-                    <td className="wide-only">{workout.completed ? totalsText(workout.completed, units, workout.sport) : "–"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
       <GoalList goals={goals} />
     </>
   );

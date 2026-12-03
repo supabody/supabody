@@ -43,7 +43,7 @@ test("data sources: recent updates show what arrived and why an update failed", 
     }),
   );
 
-  await page.goto("/connections");
+  await page.goto("/settings/data-sources");
   const garmin = page.getByRole("region", { name: "Garmin" });
   // The newest update failed, so the list is open without a click.
   const garminRuns = garmin.getByRole("listitem");

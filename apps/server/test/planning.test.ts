@@ -582,7 +582,7 @@ describe("sending planned workouts to Intervals.icu", () => {
       expect(new URL(url).searchParams.get("scope")).toBe("ACTIVITY:READ,WELLNESS:READ,CALENDAR:WRITE");
       routes = { ...icuRoutes(athlete), "POST intervals.icu/api/oauth/token": json({ token_type: "Bearer", access_token: `token-${athlete}`, scope, athlete: { id: athlete } }) };
       const back = await api(`/api/connections/intervals_icu/callback?code=abc&state=${encodeURIComponent(new URL(url).searchParams.get("state")!)}`, { redirect: "manual" });
-      expect(back.headers.get("location")).toBe("/connections?connected=intervals_icu");
+      expect(back.headers.get("location")).toBe("/settings/data-sources?connected=intervals_icu");
       await call("plan_workouts", { workouts: [{ date: day(1), sport: "running", name: "Easy", description: "Easy hour", durationS: 3600, load: 40 }] });
       calls.length = 0;
       if (supported) {

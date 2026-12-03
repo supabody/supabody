@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { allowStorage, noSidewaysScroll, signIn } from "./helpers.js";
+import { allowStorage, noSidewaysScroll, signIn, openMenu, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 
@@ -9,17 +9,15 @@ test("training page: empty at first, then curves from an uploaded ride", async (
   await signIn(page, `training-real-${project}@example.com`);
   await allowStorage(page, ["activity"]);
 
-  await page.getByRole("link", { name: "Training", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Training" })).toBeVisible();
-  await expect(page.getByText("No best efforts in this period.")).toBeVisible();
-  await page.getByLabel("Period").selectOption("all");
-  await expect(page.getByRole("heading", { name: "No training data yet" })).toBeVisible();
+  await openMenu(page, "Progress");
+  await expect(page.getByRole("heading", { level: 1, name: "Progress" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing to show yet" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Data sources" }).click();
+  await openSettings(page, "Data sources");
   await page.getByLabel("Choose files").setInputFiles(path.resolve("fixtures/ride.fit"));
   await expect(page.getByRole("row", { name: /ride\.fit/ })).toContainText("Imported");
 
-  await page.getByRole("link", { name: "Training", exact: true }).click();
+  await openMenu(page, "Progress");
   await page.getByLabel("Period").selectOption("all");
   await expect(page.getByRole("heading", { name: "Cycling" })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Power curve/ })).toBeVisible();
@@ -61,7 +59,7 @@ test("training page: power and pace curves and time in zones", async ({ page }, 
     return route.fulfill({ json: { from: "2026-09-04", to: "2026-12-02", bucket: monthly ? "month" : "week", sport: null, periods } });
   });
 
-  await page.getByRole("link", { name: "Training", exact: true }).click();
+  await openMenu(page, "Progress");
   await expect(page.getByRole("heading", { name: "Cycling" })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Power curve/ })).toBeVisible();
   // Cycling has no pace curve; running has no power curve.
@@ -140,8 +138,8 @@ test("health page: baseline bands behind the daily values", async ({ page }, tes
   );
   await page.route("**/api/data/sleep**", (route) => route.fulfill({ json: { from: dates.at(-30), to: dates.at(-1), nights: [] } }));
 
-  await page.getByRole("link", { name: "Health" }).click();
-  for (const title of ["Resting heart rate", "Heart-rate variability", "Weight"]) {
+  await openMenu(page, "Progress");
+  for (const title of ["Resting heart rate", "Heart-rate variability"]) {
     await expect(page.getByRole("img", { name: new RegExp(`^${title}`) })).toBeVisible();
   }
   const first = page.locator(".card").filter({ has: page.getByRole("img", { name: /^Resting heart rate/ }) });
@@ -149,7 +147,7 @@ test("health page: baseline bands behind the daily values", async ({ page }, tes
   await expect(first.locator(".recharts-area-area")).toBeVisible();
   await expect(first.locator(".recharts-line-curve")).toHaveCount(2);
   await expect(first).toContainText("is above your usual range");
-  await expect(page.getByText("is within your usual range")).toHaveCount(2);
+  await expect(page.getByText("is within your usual range")).toHaveCount(1);
   // Descriptive wording only.
   await expect(page.locator("main")).not.toContainText(/abnormal|diagnos|risk/i);
   await noSidewaysScroll(page);
@@ -167,11 +165,11 @@ test("activity page: exercises and sets of a strength workout", async ({ page },
   const project = testInfo.project.name;
   await signIn(page, `strength-${project}@example.com`);
   await allowStorage(page, ["activity"]);
-  await page.getByRole("link", { name: "Data sources" }).click();
+  await openSettings(page, "Data sources");
   await page.getByLabel("Choose files").setInputFiles(path.resolve("fixtures/strength.fit"));
   await expect(page.getByRole("row", { name: /strength\.fit/ })).toContainText("Imported");
 
-  await page.getByRole("link", { name: "Activities", exact: true }).click();
+  await openMenu(page, "Activities");
   await page.getByRole("link", { name: "Training, strength training" }).click();
   await expect(page.getByRole("heading", { name: "Exercises" })).toBeVisible();
   for (const name of ["Barbell back squat", "Barbell bench press", "Pull up", "Plank"]) await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();

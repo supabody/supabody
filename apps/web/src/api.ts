@@ -165,6 +165,27 @@ export interface SportBestEfforts {
   power: Array<BestEffortSource & { durationS: number; watts: number }>;
   pace: Array<BestEffortSource & { distanceM: number; timeS: number; speedMps: number }>;
 }
+export interface StrengthExerciseProgress {
+  name: string;
+  sessions: number;
+  lastDate: string;
+  firstEstimate: { kg: number; date: string } | null;
+  latestEstimate: { kg: number; date: string } | null;
+  best: { kg: number; date: string; activityId: string } | null;
+}
+export interface SignalReading {
+  value: number | null;
+  usualLow: number | null;
+  usualHigh: number | null;
+  status: "within_usual_range" | "above_usual_range" | "below_usual_range" | "not_enough_data";
+}
+export interface Readiness {
+  date: string;
+  status: "ready" | "normal" | "take_it_easy" | "not_enough_data";
+  reasons: string[];
+  signals: { hrv: SignalReading; restingHr: SignalReading; sleep: SignalReading; form: number | null };
+}
+export type RampStatus = "easing" | "steady" | "building" | "too_fast" | "not_enough_data";
 export interface ZonePeriod {
   start: string;
   activities: number;
@@ -325,6 +346,8 @@ export const api = {
   bestEfforts: (range: { from?: string; to?: string } = {}) => request<{ from: string; to: string; sports: SportBestEfforts[] }>(`/api/data/training/best-efforts${query(range)}`),
   zones: (filter: { bucket: "week" | "month"; from?: string; to?: string }) =>
     request<{ from: string; to: string; bucket: "week" | "month"; periods: ZonePeriod[] }>(`/api/data/training/zones${query(filter)}`),
+  strength: () => request<{ from: string; to: string; exercises: StrengthExerciseProgress[] }>("/api/data/training/strength"),
+  readiness: () => request<{ today: string; readiness: Readiness | null; ramp: { perWeek: number | null; status: RampStatus } }>("/api/data/training/readiness"),
   metricTrends: (codes: string[]) =>
     request<{ from: string; to: string; recentDays: number; baselineDays: number; metrics: Record<string, MetricTrend> }>(`/api/data/training/metric-trends${query({ codes: codes.join(",") })}`),
 

@@ -10,6 +10,7 @@ import { clockTime, dateLabel } from "../format.js";
 import { addDays } from "../hooks.js";
 import type { AlcoholSetting, Meal, MealItem, NutritionDay, NutritionGoals, WeightProgress } from "../nutritionApi.js";
 import { NutritionTrends } from "./NutritionTrends.js";
+import { SubNav } from "../components/AppShell.js";
 import { LoadError, Loading } from "./parts.js";
 
 const DASH = "–";
@@ -292,10 +293,10 @@ export function NutritionPage({ initialDate }: { initialDate?: string | undefine
         <p>Meals, water and daily targets show up here once your AI assistant logs them. Tell it what you ate, for example “I had porridge with milk and a banana for breakfast”, or send it a photo of a label.</p>
         <ul>
           <li>
-            <Link to="/assistant">Connect your AI assistant</Link> if you have not yet.
+            <Link to="/settings/assistant">Connect your AI assistant</Link> if you have not yet.
           </li>
           <li>
-            Switch on “Nutrition” under <Link to="/privacy">Privacy and data</Link>, so Dynadash is allowed to store it.
+            Switch on “Nutrition” under <Link to="/settings/privacy">Privacy and data</Link>, so Dynadash is allowed to store it.
           </li>
         </ul>
         <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>
@@ -308,10 +309,8 @@ export function NutritionPage({ initialDate }: { initialDate?: string | undefine
   return (
     <>
       <h1>Nutrition</h1>
+      <NutritionNav />
       <p className="hint">What your assistant logged for you. All figures are estimates; this is information, not dietary or medical advice.</p>
-      <p>
-        <Link to="/nutrition/history">History: calendar of logged days, search and saved meals</Link>
-      </p>
 
       <div className="row" role="group" aria-label="Day">
         <button className="secondary" onClick={() => setDate(addDays(shown, -1))}>
@@ -362,5 +361,18 @@ export function NutritionPage({ initialDate }: { initialDate?: string | undefine
       <NutritionTrends />
       <p className="hint small">Product figures marked “Open Food Facts” come from openfoodfacts.org and are available under the Open Database License.</p>
     </>
+  );
+}
+
+/** Day view and history are one section of the app: a tab row joins them. */
+export function NutritionNav() {
+  return (
+    <SubNav
+      label="Nutrition"
+      items={[
+        { to: "/nutrition", label: "By day" },
+        { to: "/nutrition/history", label: "History" },
+      ]}
+    />
   );
 }

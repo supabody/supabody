@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 
@@ -73,8 +73,8 @@ test("body page: weight, single readings, each tape site over time, active energ
     }),
   );
 
-  await page.getByRole("link", { name: "Body", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Body" })).toBeVisible();
+  await openMenu(page, "Progress");
+  await expect(page.getByRole("heading", { level: 1, name: "Progress" })).toBeVisible();
   await expect(page.getByText(/Nothing can be typed in here by hand/)).toBeVisible();
 
   // Weight with its smoothed trend and the target weight.
@@ -144,9 +144,9 @@ test("body page: the real routes answer an account with nothing recorded, and th
   expect(await (await page.request.get("/api/data/body/history/active-energy")).json()).toMatchObject({ days: [], activityCredit: { percent: 100, since: null } });
   expect((await page.request.get("/api/data/body/history/active-energy?days=500")).status()).toBe(400);
   expect((await page.request.post("/api/data/body/history/weights", { data: { kg: 70 } })).status()).toBe(404);
-  await page.getByRole("link", { name: "Body", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "No body data yet" })).toBeVisible();
-  await expect(page.getByText(/Nothing can be typed in here by hand/)).toBeVisible();
+  await openMenu(page, "Progress");
+  await expect(page.getByRole("heading", { name: "Nothing to show yet" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Body" })).toHaveCount(0);
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-body-empty.png`, fullPage: true });
 });

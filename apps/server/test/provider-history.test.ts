@@ -162,7 +162,7 @@ async function signInAtGarmin(api: Api, garminUserId: string, permissions: strin
   };
   calls.length = 0;
   const back = await api(`/api/connections/garmin/callback?code=xyz&state=${encodeURIComponent(new URL(url).searchParams.get("state")!)}`, { redirect: "manual" });
-  expect(back.headers.get("location")).toBe("/connections?connected=garmin");
+  expect(back.headers.get("location")).toBe("/settings/data-sources?connected=garmin");
   expect(t.jobs.failures).toEqual([]);
 }
 const WITH_HISTORY = ["ACTIVITY_EXPORT", "HEALTH_EXPORT", "HISTORICAL_DATA_EXPORT"];

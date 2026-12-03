@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
@@ -48,7 +48,7 @@ test("nutrition trends: averages, calendar periods and meal patterns", async ({ 
   const account = (await (await page.request.get("/api/account")).json()) as { id: string };
   const { today } = (await (await page.request.get("/api/data/nutrition/day")).json()) as { today: string };
   await seed(account.id, today);
-  await page.getByRole("link", { name: "Nutrition" }).click();
+  await openMenu(page, "Nutrition");
 
   const trends = page.getByRole("region", { name: "Trends", exact: true });
   await expect(trends.getByRole("heading", { level: 2, name: "Trends" })).toBeVisible();
@@ -115,7 +115,7 @@ test("nutrition trends: too little data says so instead of showing a pattern", a
   } finally {
     await db.end();
   }
-  await page.getByRole("link", { name: "Nutrition" }).click();
+  await openMenu(page, "Nutrition");
   await expect(page.getByRole("region", { name: "Eating patterns" })).toContainText("Not enough data yet: patterns need at least 7 days with meals.");
   const windows = page.getByRole("region", { name: "Averages over the last days" });
   await expect(windows.getByRole("row", { name: /Energy/ })).toContainText("1 day counted");

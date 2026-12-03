@@ -2,12 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { type DailyValue, type MetricTrend, api } from "../api.js";
 import { BandChart } from "../charts-training.js";
 import { SERIES, type Series, Stat, TrendChart } from "../charts.js";
-import { type Units, dateLabel, hoursMinutes, weightUnit, weightValue } from "../format.js";
-import { BodyMeasurements, WeightTrendCard, useTapeMeasurements, useWeightUnits } from "./BodySection.js";
-import { GetStarted, LoadError, Loading } from "./parts.js";
+import { dateLabel, hoursMinutes } from "../format.js";
+import { LoadError, Loading } from "./parts.js";
 
-const CODES = ["resting_heart_rate", "hrv_rmssd", "weight", "steps"];
-const BASELINE_CODES = ["resting_heart_rate", "hrv_rmssd", "weight"];
+const CODES = ["resting_heart_rate", "hrv_rmssd", "steps"];
+const BASELINE_CODES = ["resting_heart_rate", "hrv_rmssd"];
 const day = (date: string | number) => dateLabel(String(date), "short");
 
 const STATUS_TEXT: Record<MetricTrend["status"], string> = {
@@ -57,48 +56,29 @@ function Trend({ title, subtitle, values, series, trend, convert = (value) => va
   );
 }
 
-export function HealthPage() {
-  const units: Units = useWeightUnits();
+/** Progress → Recovery: resting heart rate, HRV, steps and sleep. Nothing at all when none of them was ever recorded. */
+export function RecoverySection() {
   const metrics = useQuery({ queryKey: ["metrics", CODES], queryFn: () => api.metrics(CODES) });
   const sleep = useQuery({ queryKey: ["sleep"], queryFn: api.sleep });
   // Baselines are an extra layer: while they load, or if they fail, the plain charts are shown.
   const trends = useQuery({ queryKey: ["metric-trends", BASELINE_CODES], queryFn: () => api.metricTrends(BASELINE_CODES) }).data?.metrics;
 
-  const tape = useTapeMeasurements();
-
   if (metrics.isPending || sleep.isPending) return <Loading />;
-  if (metrics.isError || sleep.isError) return <LoadError what="your health data" />;
+  if (metrics.isError || sleep.isError) return <LoadError what="your recovery data" />;
   const m = metrics.data.metrics;
   const nights = sleep.data.nights.filter((night) => !night.isNap && night.asleepS !== null);
-  const nothing = CODES.every((code) => (m[code] ?? []).length === 0) && nights.length === 0 && !tape.data?.sites.length;
-  if (nothing) {
-    return (
-      <GetStarted title="No health data yet">
-        <p>Resting heart rate, heart-rate variability, weight, body measurements, steps and sleep show up here once a connected device or your assistant reports them.</p>
-      </GetStarted>
-    );
-  }
+  if (CODES.every((code) => (m[code] ?? []).length === 0) && nights.length === 0) return null;
   const lastNight = nights.at(-1);
   const average = nights.length ? nights.reduce((sum, night) => sum + night.asleepS!, 0) / nights.length : null;
 
   return (
-    <>
-      <h1>Health</h1>
+    <section id="recovery" data-progress-section="Recovery" aria-label="Recovery">
+      <h2>Recovery</h2>
       <p className="hint">
         Daily values from the last 90 days ({day(metrics.data.from)} to {day(metrics.data.to)}). This is information for training and everyday wellbeing, not medical advice.
       </p>
       <Trend title="Resting heart rate" subtitle="beats per minute, per day" values={m.resting_heart_rate ?? []} trend={trends?.resting_heart_rate} series={{ key: "v", label: "Resting heart rate", color: SERIES[0], unit: "bpm" }} />
       <Trend title="Heart-rate variability" subtitle="RMSSD in milliseconds, per day" values={m.hrv_rmssd ?? []} trend={trends?.hrv_rmssd} series={{ key: "v", label: "Heart-rate variability", color: SERIES[0], unit: "ms" }} />
-      <Trend
-        title="Weight"
-        subtitle={`${weightUnit(units)}, last reading of each day`}
-        values={m.weight ?? []}
-        trend={trends?.weight}
-        convert={(kg) => weightValue(kg, units)}
-        series={{ key: "v", label: "Weight", color: SERIES[0], unit: weightUnit(units), digits: 1 }}
-      />
-      <WeightTrendCard />
-      <BodyMeasurements />
       <Trend title="Steps" subtitle="total per day" values={m.steps ?? []} series={{ key: "v", label: "Steps", color: SERIES[0], unit: "steps", as: "bar" }} />
       {nights.length > 0 && (
         <section className="card">
@@ -117,6 +97,6 @@ export function HealthPage() {
           />
         </section>
       )}
-    </>
+    </section>
   );
 }

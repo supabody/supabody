@@ -1,6 +1,5 @@
 import { type LengthUnit, type WeightUnit, cmTo, kgTo, preferredWeightUnit } from "@dynadash/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { type TrendRange, type WeightTrendView, bodyApi } from "../bodyApi.js";
 import { SERIES, Stat, TrendChart } from "../charts.js";
@@ -114,10 +113,8 @@ export function BodyMeasurements() {
   const show = (cm: number) => `${one(cmTo(cm, unit))} ${unit}`;
   return (
     <section className="card" aria-label="Body measurements">
-      <h2>Body</h2>
-      <p className="hint">
-        Tape measurements from the last 12 months, as recorded. Your assistant logs and corrects them. Each site over time is on the <Link to="/body">Body page</Link>.
-      </p>
+      <h2>Tape measurements</h2>
+      <p className="hint">Latest tape measurements from the last 12 months, as recorded. Your assistant logs and corrects them. Each site over time is further down.</p>
       <div className="table-wrap">
         <table className="data">
           <thead>

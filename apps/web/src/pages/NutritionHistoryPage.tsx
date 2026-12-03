@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { dateLabel } from "../format.js";
 import { type CalendarDay, type FoodLibrary, type OwnFoodView, type SavedMealView, historyApi } from "../historyApi.js";
 import { addDays } from "../hooks.js";
-import { NutritionPage } from "./NutritionPage.js";
+import { NutritionNav, NutritionPage } from "./NutritionPage.js";
 import { LoadError, Loading } from "./parts.js";
 import { mondayOf } from "./plan-parts.js";
 
@@ -348,10 +348,9 @@ export function NutritionHistoryPage() {
 
   return (
     <>
-      <p className="crumb">
-        <Link to="/nutrition">Back to the day view</Link>
-      </p>
-      <h1>History</h1>
+      <h1>Nutrition</h1>
+      <NutritionNav />
+      <h2 className="sr-only">History</h2>
       <p className="hint">
         What was logged, day by day, and what is kept to log again. Nothing can be typed in here by hand: to add, correct or remove a meal, a saved meal or a food, ask your assistant. All figures are estimates; this is information, not dietary or
         medical advice.

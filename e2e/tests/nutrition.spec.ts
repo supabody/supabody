@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu, openSettings } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
@@ -94,7 +94,7 @@ test("nutrition: empty state, then a day with meals, targets and trends", async 
   const project = testInfo.project.name;
   await signIn(page, `nutrition-${project}@example.com`);
 
-  await page.getByRole("link", { name: "Nutrition" }).click();
+  await openMenu(page, "Nutrition");
   await expect(page.getByRole("heading", { name: "No nutrition data yet" })).toBeVisible();
   await expect(page.getByText(/once your AI assistant logs them/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Connect your AI assistant" })).toBeVisible();
@@ -167,7 +167,7 @@ test("nutrition: empty state, then a day with meals, targets and trends", async 
   await expect(page.getByText(/^Today, /)).toBeVisible();
 
   // Alcohol: switched on in the profile, shown on the page; switched off again, hidden but not deleted.
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   const tracking = page.getByRole("checkbox", { name: "Show alcohol in my nutrition data" });
   await expect(tracking).not.toBeChecked();
   await tracking.check();
@@ -176,18 +176,18 @@ test("nutrition: empty state, then a day with meals, targets and trends", async 
   await page.screenshot({ path: `${SHOTS}/${project}-profile-alcohol.png`, fullPage: true });
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
-  await page.getByRole("link", { name: "Nutrition" }).click();
+  await openMenu(page, "Nutrition");
   await expect(page.getByRole("region", { name: "Goals for this day" }).getByRole("row", { name: /Alcohol/ })).toContainText("14 g (1.8 UK units)");
   await expect(page.getByRole("region", { name: "Goals for this day" }).getByRole("row", { name: /Alcohol/ })).toContainText("4 g over");
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-nutrition-alcohol.png`, fullPage: true });
-  await page.getByRole("link", { name: "Profile" }).click();
+  await openSettings(page, "Profile");
   await expect(page.getByRole("checkbox", { name: "Show alcohol in my nutrition data" })).toBeChecked();
   await expect(page.getByLabel("Count drinks as")).toHaveValue("uk");
   await page.getByRole("checkbox", { name: "Show alcohol in my nutrition data" }).uncheck();
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
-  await page.getByRole("link", { name: "Nutrition" }).click();
+  await openMenu(page, "Nutrition");
   await expect(page.getByRole("heading", { level: 1, name: "Nutrition" })).toBeVisible();
   await expect(page.getByRole("row", { name: /Alcohol/ })).toHaveCount(0);
 });

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { noSidewaysScroll, signIn } from "./helpers.js";
+import { noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
@@ -87,9 +87,9 @@ test("nutrition history: calendar of logged days, search, saved meals and own fo
   const { today } = (await (await page.request.get("/api/data/nutrition/day")).json()) as { today: string };
   await seedHistory(account.id, today);
 
-  await page.getByRole("link", { name: "Nutrition" }).click();
-  await page.getByRole("link", { name: /^History: calendar/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "History" })).toBeVisible();
+  await openMenu(page, "Nutrition");
+  await page.getByRole("navigation", { name: "Nutrition" }).getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "History" })).toBeAttached();
   await expect(page.getByText(/Nothing can be typed in here by hand/)).toBeVisible();
 
   // The month: every logged day says what was logged and how many goals were met, in counts.
@@ -166,7 +166,7 @@ test("nutrition history: calendar of logged days, search, saved meals and own fo
   await expect(page.getByRole("region", { name: "Lunch" })).toContainText("Lentil soup with porridge bread");
 
   // So does a day in the calendar.
-  await page.getByRole("link", { name: /^History: calendar/ }).click();
+  await page.getByRole("navigation", { name: "Nutrition" }).getByRole("link", { name: "History" }).click();
   await page.getByRole("region", { name: "Logged days" }).locator(".cal-day.today").getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`/nutrition/day/${today}$`));
   await expect(page.getByText(/^Today, /)).toBeVisible();
@@ -183,7 +183,7 @@ test("nutrition history: an account with nothing logged", async ({ page }, testI
   const project = testInfo.project.name;
   await signIn(page, `history-empty-${project}@example.com`);
   await page.goto("/nutrition/history");
-  await expect(page.getByRole("heading", { level: 1, name: "History" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "History" })).toBeAttached();
   await expect(page.getByRole("region", { name: "Logged days" })).toContainText(/No meals logged in /);
   await expect(page.getByRole("region", { name: "Logged days" }).getByRole("link")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Saved meals" })).toContainText("No saved meals yet.");

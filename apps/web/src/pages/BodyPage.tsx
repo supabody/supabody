@@ -5,8 +5,8 @@ import { bodyApi } from "../bodyApi.js";
 import { SERIES, Stat, TrendChart } from "../charts.js";
 import { dateLabel, sourceName } from "../format.js";
 import { historyApi } from "../historyApi.js";
-import { WeightTrendCard } from "./BodySection.js";
-import { GetStarted, LoadError, Loading } from "./parts.js";
+import { BodyMeasurements, WeightTrendCard } from "./BodySection.js";
+import { LoadError, Loading } from "./parts.js";
 
 /**
  * Body: weight with its trend and target, single weight readings, each tape
@@ -183,7 +183,8 @@ function ActiveEnergy() {
   );
 }
 
-export function BodyPage() {
+/** Progress → Body: weight, tape measurements and active energy. Nothing at all when none was ever recorded. */
+export function BodySections() {
   // The same queries the sections use: here they only decide between the page and the "nothing yet" notice.
   const weights = useQuery({ queryKey: ["body", "weights"], queryFn: () => historyApi.weights(90) });
   const tape = useQuery({ queryKey: ["body", "tape", 365], queryFn: () => historyApi.tape(365) });
@@ -193,21 +194,16 @@ export function BodyPage() {
   if (weights.isPending || tape.isPending || energy.isPending || trend.isPending) return <Loading />;
   if (weights.isError || tape.isError || energy.isError || trend.isError) return <LoadError what="your body data" />;
   const nothing = trend.data.latest === null && weights.data.readings.length === 0 && tape.data.sites.length === 0 && energy.data.days.length === 0 && energy.data.activityCredit.since === null;
-  if (nothing) {
-    return (
-      <GetStarted title="No body data yet">
-        <p>Weight, tape measurements and active energy show up here once a connected device or your assistant reports them.</p>
-      </GetStarted>
-    );
-  }
+  if (nothing) return null;
   return (
-    <>
-      <h1>Body</h1>
+    <section id="body" data-progress-section="Body" aria-label="Body">
+      <h2>Body</h2>
       <p className="hint">Weight, tape measurements and active energy, as recorded. Nothing can be typed in here by hand: your assistant logs and corrects readings. This is information for training and everyday wellbeing, not medical advice.</p>
       <WeightTrendCard />
+      <BodyMeasurements />
       <WeightReadings />
       <TapeOverTime />
       <ActiveEnergy />
-    </>
+    </section>
   );
 }

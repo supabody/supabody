@@ -40,12 +40,12 @@ export function connectionRoutes(providers: Providers) {
   // The provider sends the user's browser back here after they approve or decline.
   app.get("/:provider/callback", async (c) => {
     const provider = c.req.param("provider");
-    if (!isProviderId(provider)) return c.redirect("/connections");
+    if (!isProviderId(provider)) return c.redirect("/settings/data-sources");
     try {
       await providers.completeOAuth(c.get("user").id, provider, { code: c.req.query("code"), state: c.req.query("state"), error: c.req.query("error") });
-      return c.redirect(`/connections?connected=${provider}`);
+      return c.redirect(`/settings/data-sources?connected=${provider}`);
     } catch (error) {
-      if (error instanceof ConnectError) return c.redirect(`/connections?error=${encodeURIComponent(error.message)}`);
+      if (error instanceof ConnectError) return c.redirect(`/settings/data-sources?error=${encodeURIComponent(error.message)}`);
       throw error;
     }
   });

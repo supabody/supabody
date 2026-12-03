@@ -22,9 +22,19 @@ const json = async (response: Response) => (await response.json()) as any;
 
 describe("signed-out access", () => {
   it("is refused on every training route", async () => {
-    for (const path of ["best-efforts", "zones", "metric-trends?codes=weight"]) {
+    for (const path of ["best-efforts", "zones", "metric-trends?codes=weight", "strength", "readiness"]) {
       expect((await t.app.request(`/api/data/training/${path}`)).status, path).toBe(401);
     }
+  });
+});
+
+describe("readiness for the web app", () => {
+  it("says there is not enough data for a new account, and reads only the signed-in user's data", async () => {
+    const { api } = await t.createUser("readiness-web@example.com", [...ALL]);
+    const body = await json(await api("/api/data/training/readiness"));
+    expect(body.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(body.readiness).toMatchObject({ date: body.today, status: "not_enough_data" });
+    expect(body).toHaveProperty("ramp");
   });
 });
 
@@ -322,6 +332,17 @@ describe("strength training", () => {
       { name: "Dip", canonicalExerciseId: null, sessions: 1, lastDate: "2026-11-10" },
       { name: "Plank", canonicalExerciseId: null, sessions: 1, lastDate: "2026-11-10" },
     ]);
+    // The web app's summary: per exercise, the first, latest and best estimated one-rep max.
+    const web = await json(await api("/api/data/training/strength?from=2026-11-01&to=2026-11-30"));
+    expect(web.exercises[0]).toEqual({
+      name: "Back squat",
+      sessions: 2,
+      lastDate: "2026-11-17",
+      firstEstimate: { kg: 116.7, date: "2026-11-10" },
+      latestEstimate: { kg: 122.5, date: "2026-11-17" },
+      best: { kg: 122.5, date: "2026-11-17", activityId: second.activityId },
+    });
+    expect(web.exercises.find((exercise: any) => exercise.name === "Plank")).toMatchObject({ firstEstimate: null, best: null });
     const progress = await call<any>("get_strength_progress", { exercise: "back SQUAT", from: "2026-11-01", to: "2026-11-30" });
     expect(progress).toMatchObject({ exercise: { name: "Back squat" }, oneRepMaxFormula: "epley" });
     expect(progress.sessions).toEqual([

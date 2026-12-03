@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 import pg from "pg";
-import { allowStorage, noSidewaysScroll, signIn } from "./helpers.js";
+import { allowStorage, noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
@@ -81,9 +81,8 @@ test("calendar, plan and planned workout show the assistant's plan, read-only", 
   await allowStorage(page, ["activity"]);
 
   // Before anything is planned, the pages say how a plan comes about.
-  await page.getByRole("link", { name: "Plan", exact: true }).click();
+  await openMenu(page, "Plan");
   await expect(page.getByRole("heading", { name: "No training plan yet" })).toBeVisible();
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
   await expect(page.getByText("Nothing planned or recorded in this month.")).toBeVisible();
 
   const { intervals } = await seedPlan(page);
@@ -112,23 +111,21 @@ test("calendar, plan and planned workout show the assistant's plan, read-only", 
   await expect(calendar.getByRole("link", { name: /Endurance ride/ })).toBeVisible();
   expect(await page.locator("main input, main textarea, main select").count()).toBe(0);
 
-  // Plan: the goal, weeks with planned against done, and every workout with its status.
-  await page.getByRole("link", { name: "Plan", exact: true }).click();
+  // Plan: the goal and weeks with planned against done, above the calendar.
+  await openMenu(page, "Plan");
   await expect(page.getByRole("heading", { level: 1, name: "Fondo build" })).toBeVisible();
   await expect(page.getByText(/for Lakeside Gran Fondo \(a goal, in 10 days\)/)).toBeVisible();
   await expect(page.getByText("1 of 3")).toBeVisible();
   await expect(page.getByRole("img", { name: /Load per week/ })).toBeVisible();
+  await page.getByText("Where this plan takes you").click();
   await expect(page.getByRole("img", { name: /Training load if you follow the plan/ })).toBeVisible();
-  for (const [name, status] of [["Tempo run", "Missed"], ["Endurance ride", "Done"], ["VO2 intervals", "Planned"], ["Recovery swim", "Skipped"], ["Long ride", "Planned"]] as const) {
-    await expect(page.getByRole("row", { name: new RegExp(name) })).toContainText(status);
-  }
   await expect(page.getByRole("heading", { name: "Goals" })).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-plan.png`, fullPage: true });
   expect(await page.locator("main input, main textarea, main select").count()).toBe(0);
 
   // Planned workout: steps drawn as an intensity profile, the step list, where it was sent, and a device file.
-  await page.getByRole("link", { name: "VO2 intervals" }).click();
+  await page.getByTestId("calendar").getByRole("link", { name: /VO2 intervals/ }).click();
   await expect(page).toHaveURL(new RegExp(`/plan/workouts/${intervals}$`));
   await expect(page.getByRole("heading", { level: 1, name: "VO2 intervals" })).toBeVisible();
   const profile = page.getByRole("img", { name: /Intensity profile of 10 steps over 52:00/ });
@@ -148,6 +145,7 @@ test("calendar, plan and planned workout show the assistant's plan, read-only", 
 
   // The done one links to the activity it was matched with.
   await page.goto("/calendar");
+  await expect(page).toHaveURL(/\/plan$/);
   await page.getByTestId("calendar").getByRole("link", { name: /Endurance ride/ }).click();
   await expect(page.getByText(/matched by sport and day/)).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/${project}-planned-workout-done.png`, fullPage: true });

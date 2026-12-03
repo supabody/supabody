@@ -80,7 +80,7 @@ export function FirstSteps({ title, hasData = false, fallback = null }: { title:
         Three steps and your AI assistant can work with your data. {doneCount === 0 ? "None done yet." : `${doneCount} of 3 done.`}
       </p>
       <ol className="steps">
-        <Step number={1} done={storing} title="Choose what Dynadash may store" action={<Link to="/privacy">Choose what to store</Link>}>
+        <Step number={1} done={storing} title="Choose what Dynadash may store" action={<Link to="/settings/privacy">Choose what to store</Link>}>
           Nothing is stored until you allow it, one kind of data at a time: activities, sleep, body measurements and so on.
         </Step>
         <Step
@@ -89,13 +89,13 @@ export function FirstSteps({ title, hasData = false, fallback = null }: { title:
           title="Bring in your data"
           action={
             <>
-              <Link to="/connections">Connect a service</Link> or <Link to="/connections">Upload activity files</Link>
+              <Link to="/settings/data-sources">Connect a service</Link> or <Link to="/settings/data-sources">Upload activity files</Link>
             </>
           }
         >
           Connect Garmin or Intervals.icu so new data arrives by itself, or upload .fit, .gpx or .tcx files.
         </Step>
-        <Step number={3} done={hasAssistant} title="Connect your AI assistant" action={<Link to="/assistant">Connect your AI assistant</Link>}>
+        <Step number={3} done={hasAssistant} title="Connect your AI assistant" action={<Link to="/settings/assistant">Connect your AI assistant</Link>}>
           Claude, ChatGPT, Gemini or another assistant reads your data, answers questions about it and logs what you tell it.
         </Step>
       </ol>

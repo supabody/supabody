@@ -22,7 +22,8 @@ function shiftMonth(date: string, by: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function CalendarPage() {
+/** The month or week grid of planned workouts, what was done and goals: the main view of the Plan page. */
+export function PlanCalendar() {
   const units = useUnits();
   const [view, setView] = useState<"month" | "week">("month");
   const [anchor, setAnchor] = useState(deviceToday);
@@ -46,9 +47,7 @@ export function CalendarPage() {
   const nothing = planned.length === 0 && activities.length === 0 && goals.length === 0;
 
   return (
-    <>
-      <h1>Calendar</h1>
-      <p className="hint">Planned workouts, what you did, and your goals. Your assistant writes the plan; ask it to add, move or skip a workout.</p>
+    <section aria-label="Calendar">
       <div className="cal-bar">
         <h2 aria-live="polite">{title}</h2>
         <div className="seg" role="group" aria-label="View">
@@ -134,6 +133,6 @@ export function CalendarPage() {
           <span className="cal-item goal" /> Goal
         </li>
       </ul>
-    </>
+    </section>
   );
 }

@@ -6,7 +6,7 @@ import { type SportBestEfforts, type ZonePeriod, api } from "../api.js";
 import { type CurvePoint, CurveChart, ZoneStackChart } from "../charts-training.js";
 import { type Units, dateLabel, duration, hoursMinutes, speedOrPace, sportName } from "../format.js";
 import { addDays, useUnits } from "../hooks.js";
-import { GetStarted, LoadError, Loading } from "./parts.js";
+import { LoadError, Loading } from "./parts.js";
 
 const PERIODS = [
   { id: "90d", label: "Last 90 days", days: 90, bucket: "week" },
@@ -144,7 +144,7 @@ function Zones({ periods, bucket }: { periods: ZonePeriod[]; bucket: "week" | "m
   const label = (start: string) => (bucket === "week" ? dateLabel(start, "short") : new Date(`${start}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", year: "2-digit", timeZone: "UTC" }));
   const per = bucket === "week" ? "per week (weeks start on Monday)" : "per month";
   return (
-    <section className="card">
+    <section id="zones" data-progress-section="Zones" className="card" aria-label="Time in zones">
       <h2>Time in zones</h2>
       {!hasHr && !hasPower ? (
         <p className="hint">No zone times yet. Zones need a recorded heart rate or power and your thresholds. Ask your assistant to set your threshold heart rate or FTP; earlier workouts are then included too.</p>
@@ -167,7 +167,11 @@ function Zones({ periods, bucket }: { periods: ZonePeriod[]; bucket: "week" | "m
   );
 }
 
-export function TrainingPage() {
+/**
+ * Progress → Personal bests and Time in zones, for one chosen period. Nothing at all for
+ * someone who has never recorded a workout with streams or zones.
+ */
+export function TrainingSections() {
   const units = useUnits();
   const [periodId, setPeriodId] = useState<PeriodId>("90d");
   const period = PERIODS.find((candidate) => candidate.id === periodId)!;
@@ -177,10 +181,12 @@ export function TrainingPage() {
   const from = addDays(today, -period.days + 1);
   const efforts = useQuery({ queryKey: ["best-efforts", from], queryFn: () => api.bestEfforts({ from }) });
   const zones = useQuery({ queryKey: ["zones", period.bucket, from], queryFn: () => api.zones({ bucket: period.bucket, from }) });
+  // Whether there is anything ever: decides between hiding both sections and showing an empty period.
+  const ever = useQuery({ queryKey: ["zones", "month", "ever"], queryFn: () => api.zones({ bucket: "month", from: addDays(today, -3649) }) });
 
   const header = (
     <>
-      <h1>Training</h1>
+      <h2>Personal bests</h2>
       <div className="filters">
         <label>
           Period
@@ -195,6 +201,7 @@ export function TrainingPage() {
       </div>
     </>
   );
+  if (ever.data && !ever.data.periods.some((entry) => entry.activities > 0)) return null;
   if (efforts.isPending || zones.isPending) {
     return (
       <>
@@ -212,19 +219,8 @@ export function TrainingPage() {
     );
   }
   const sports = efforts.data.sports.filter((sport) => sport.power.length > 0 || (PACE_SPORTS.has(sport.sport as Sport) && sport.pace.length > 0));
-  const anyWorkouts = zones.data.periods.some((entry) => entry.activities > 0);
-  if (!anyWorkouts && sports.length === 0 && periodId === "all") {
-    return (
-      <>
-        {header}
-        <GetStarted title="No training data yet">
-          <p>Your best efforts and your time in training zones show up here once you have recorded workouts.</p>
-        </GetStarted>
-      </>
-    );
-  }
   return (
-    <>
+    <section id="bests" data-progress-section="Bests" aria-label="Personal bests">
       {header}
       <p className="hint">
         Best efforts and time in zones from {dateLabel(efforts.data.from, "short")} to {dateLabel(efforts.data.to, "short")}.
@@ -238,6 +234,6 @@ export function TrainingPage() {
         sports.map((sport) => <SportCurves key={sport.sport} sport={sport} units={units} />)
       )}
       <Zones periods={zones.data.periods} bucket={zones.data.bucket} />
-    </>
+    </section>
   );
 }
