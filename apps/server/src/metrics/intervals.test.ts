@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deriveWorkoutMetrics } from "../ingest/writer.js";
 import { duration, workoutShape } from "./intervals.js";
 
 /** One sample per second for `seconds`, value from `at(second)`. */
@@ -23,8 +24,13 @@ describe("workout shape", () => {
   });
 
   it("reads a steady session against the threshold", () => {
-    expect(workoutShape({ ...ride(2700, () => 140), signal: "heart_rate", threshold: 170 })!.summary).toBe("steady 45 min moderate");
+    // Heart rate has its own scale: 86 % of threshold heart rate is an easy run (zone 2), 93 % a tempo effort.
+    expect(workoutShape({ ...ride(2700, () => 146), signal: "heart_rate", threshold: 170 })!.summary).toBe("steady 45 min easy");
+    expect(workoutShape({ ...ride(2700, () => 158), signal: "heart_rate", threshold: 170 })!.summary).toBe("steady 45 min moderate");
     expect(workoutShape({ ...ride(2700, () => 110), signal: "heart_rate", threshold: 170 })!.summary).toBe("steady 45 min easy");
+    // So does running speed: 80 % of threshold speed is easy, where 80 % of FTP on a bike would be moderate.
+    expect(workoutShape({ ...ride(2700, () => 3.2), signal: "pace", threshold: 4 })!.summary).toBe("steady 45 min easy");
+    expect(workoutShape({ ...ride(2700, () => 200), signal: "power", threshold: 250 })!.summary).toBe("steady 45 min moderate");
     // Without a threshold it can only say that the pace never changed much.
     expect(workoutShape({ ...ride(2700, (s) => 3 + (s % 2) * 0.05), signal: "pace", threshold: null })!.summary).toBe("steady 45 min");
   });
@@ -55,5 +61,20 @@ describe("workout shape", () => {
     expect(duration(45)).toBe("45 s");
     expect(duration(150)).toBe("2.5 min");
     expect(duration(1500)).toBe("25 min");
+  });
+
+  it("reads a run from heart rate when only the heart-rate threshold is known", () => {
+    // A 5 km race: 10 min easy, 21.5 min hard, 10 min easy. Most of the time is hard, so pace against the run's own
+    // typical value finds nothing; heart rate against threshold heart rate does.
+    const seconds = 2490;
+    const phase = (s: number) => (s >= 600 && s < 1890 ? "hard" : "easy");
+    const { elapsed, values: speed } = ride(seconds, (s) => (phase(s) === "hard" ? 3.9 : 2.7));
+    const heartRate = Float64Array.from({ length: seconds }, (_, s) => (phase(s) === "hard" ? 181 : 138));
+    const derived = deriveWorkoutMetrics({ movingTimeS: seconds }, { elapsed_s: elapsed, speed, heart_rate: heartRate }, { ftpW: null, thresholdHrBpm: 165, maxHrBpm: 190, restingHrBpm: null, thresholdPaceMps: null, hrZoneBoundsBpm: null, powerZoneBoundsW: null }, "running");
+    expect(derived.shape).toBe("22 min very hard within 42 min");
+    expect(derived.workIntervals?.[0]?.signal).toBe("heart_rate");
+    // With a threshold pace, pace is read as before.
+    const withPace = deriveWorkoutMetrics({ movingTimeS: seconds }, { elapsed_s: elapsed, speed, heart_rate: heartRate }, { ftpW: null, thresholdHrBpm: 165, maxHrBpm: 190, restingHrBpm: null, thresholdPaceMps: 3.7, hrZoneBoundsBpm: null, powerZoneBoundsW: null }, "running");
+    expect(withPace.workIntervals?.[0]?.signal).toBe("pace");
   });
 });

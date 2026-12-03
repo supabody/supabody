@@ -59,8 +59,20 @@ export function duration(seconds: number): string {
   return `${minutes < 10 ? Math.round(minutes * 2) / 2 : Math.round(minutes)} min`;
 }
 
-function intensityWord(ratio: number): string {
-  return ratio >= 1.05 ? "very hard" : ratio >= 0.9 ? "hard" : ratio >= 0.75 ? "moderate" : "easy";
+/**
+ * Where moderate, hard and very hard begin, as shares of the threshold. Heart rate
+ * moves in a narrow band: an easy run sits at 85–89 % of threshold heart rate
+ * (Friel's zone 2), so it needs its own scale, as does running speed.
+ */
+const INTENSITY_BANDS: Record<IntervalSignal, [moderate: number, hard: number, veryHard: number]> = {
+  power: [0.75, 0.9, 1.05],
+  pace: [0.86, 0.94, 1.03],
+  heart_rate: [0.9, 0.95, 1.0],
+};
+
+function intensityWord(ratio: number, signal: IntervalSignal): string {
+  const [moderate, hard, veryHard] = INTENSITY_BANDS[signal];
+  return ratio >= veryHard ? "very hard" : ratio >= hard ? "hard" : ratio >= moderate ? "moderate" : "easy";
 }
 
 /**
@@ -109,15 +121,17 @@ export function workoutShape(input: { elapsed: Float64Array; values: Float64Arra
   const ratio = (value: number) => (input.threshold ? value / input.threshold : null);
   const overall = ratio(average(0, perSecond.length) * (perSecond.length / totalS));
   const hardTime = intervals.reduce((sum, interval) => sum + interval.durationS, 0);
+  // Stretches found above the cut are at least "hard", whatever their average.
+  const hardFloor = INTENSITY_BANDS[signal][1];
 
   let summary: string;
   if (intervals.length === 0) {
-    summary = `steady ${total}${overall === null ? "" : ` ${intensityWord(overall)}`}`;
+    summary = `steady ${total}${overall === null ? "" : ` ${intensityWord(overall, signal)}`}`;
   } else if (intervals.length === 1 && hardTime >= totalS * 0.6) {
-    summary = `steady ${total} ${overall === null ? "hard" : intensityWord(Math.max(overall, 0.9))}`;
+    summary = `steady ${total} ${overall === null ? "hard" : intensityWord(Math.max(overall, hardFloor), signal)}`;
   } else {
     const hardRatio = ratio(intervals.reduce((sum, interval) => sum + interval.avg * interval.durationS, 0) / hardTime);
-    const word = hardRatio === null ? "hard" : intensityWord(Math.max(hardRatio, 0.9));
+    const word = hardRatio === null ? "hard" : intensityWord(Math.max(hardRatio, hardFloor), signal);
     const lengths = intervals.map((interval) => interval.durationS);
     const shortest = Math.min(...lengths);
     const longest = Math.max(...lengths);

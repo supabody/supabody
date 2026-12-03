@@ -215,11 +215,17 @@ export async function thresholdsOn(db: Db, userId: string, localDate: string): P
 function describeShape(streams: Streams, thresholds: Thresholds, sport: string | null) {
   const elapsed = streams.elapsed_s;
   const has = (values: Float64Array | undefined) => values?.some((value) => value > 0) ?? false;
+  // Power, then running speed, then heart rate; but a signal with a known threshold comes first. Without one, hard is judged
+  // against the workout's own typical value, which misses a race or tempo run where most of the time is hard.
+  const candidates = [
+    { values: streams.power, signal: "power" as const, threshold: thresholds.ftpW },
+    ...(sport === "running" ? [{ values: streams.speed, signal: "pace" as const, threshold: thresholds.thresholdPaceMps ?? null }] : []),
+    { values: streams.heart_rate, signal: "heart_rate" as const, threshold: effectiveThresholdHr(thresholds) },
+  ].filter((candidate) => has(candidate.values));
+  const chosen = candidates.find((candidate) => candidate.threshold) ?? candidates[0];
   let shape: ReturnType<typeof workoutShape> = null;
   try {
-    if (elapsed && has(streams.power)) shape = workoutShape({ elapsed, values: streams.power!, signal: "power", threshold: thresholds.ftpW });
-    else if (elapsed && sport === "running" && has(streams.speed)) shape = workoutShape({ elapsed, values: streams.speed!, signal: "pace", threshold: thresholds.thresholdPaceMps ?? null });
-    else if (elapsed && has(streams.heart_rate)) shape = workoutShape({ elapsed, values: streams.heart_rate!, signal: "heart_rate", threshold: effectiveThresholdHr(thresholds) });
+    if (elapsed && chosen) shape = workoutShape({ elapsed, values: chosen.values!, signal: chosen.signal, threshold: chosen.threshold });
   } catch (error) {
     // A description is an extra: a recording it cannot be read from is still stored.
     console.error("[shape] workout shape could not be computed", error);
@@ -230,9 +236,11 @@ function describeShape(streams: Streams, thresholds: Thresholds, sport: string |
 /**
  * Raise when deriveWorkoutMetrics changes what it computes; stored workouts of an
  * older version are recomputed by backfillWorkoutMetrics. 1 = load from the
- * heart-rate stream, pace and effort, plus the workout's shape.
+ * heart-rate stream, pace and effort, plus the workout's shape; 2 = the shape is
+ * read from a signal whose threshold is known when there is one, with intensity
+ * words on each signal's own scale.
  */
-export const WORKOUT_METRICS_VERSION = 1;
+export const WORKOUT_METRICS_VERSION = 2;
 
 /** Values Dynadash derives from a workout's summary, streams and the thresholds of its day. */
 export function deriveWorkoutMetrics(summary: WorkoutSummary, streams: Streams, thresholds: Thresholds, sport: string | null, perceivedEffort: number | null = null) {
