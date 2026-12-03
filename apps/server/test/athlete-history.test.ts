@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addDays, localDateInZone } from "../src/ingest/time.js";
+import { WORKOUT_METRICS_VERSION, backfillWorkoutMetrics } from "../src/ingest/writer.js";
 import { buildFit } from "./fixtures.js";
 import { startTestApp } from "./harness.js";
 
@@ -23,7 +24,7 @@ const day = (daysAgo: number) => addDays(today, -daysAgo);
 const ride = (daysAgo: number) => buildFit({ start: new Date(`${day(daysAgo)}T09:00:00Z`), seconds: 3600, power: () => 200, heartRate: () => 150, utcOffsetSeconds: 0 });
 
 async function setUp(email: string, rides: number[]) {
-  const { api } = await t.createUser(email, ["activity", "assistant_access"]);
+  const { api, userId } = await t.createUser(email, ["activity", "assistant_access"]);
   for (const daysAgo of rides) {
     const upload = await api(`/api/imports?filename=ride-${daysAgo}.fit`, { method: "PUT", headers: { "content-type": "application/octet-stream" }, body: ride(daysAgo) });
     expect(upload.status).toBeLessThan(300);
@@ -34,7 +35,7 @@ async function setUp(email: string, rides: number[]) {
     return call<any>("get_activity", { id: list.activities[0].id });
   };
   const loadOn = async (daysAgo: number) => (await call<any>("get_training_load", { from: day(daysAgo), to: day(daysAgo) })).days[0];
-  return { call, client, activityOn, loadOn };
+  return { userId, call, client, activityOn, loadOn };
 }
 
 /** Where the hour at 200 W falls in the seven power zones derived from an FTP. */
@@ -206,3 +207,39 @@ describe("athlete settings history", () => {
   });
 });
 
+describe("catching up workouts scored by an older model", () => {
+  it("recomputes load, shape and daily load once, and gets past a workout it cannot read", async () => {
+    const { userId, call, client, activityOn, loadOn } = await setUp("metrics-backfill@example.com", [10, 5]);
+    await call("set_athlete_settings", { effectiveFrom: day(30), ftpW: 250 });
+    const fresh = await activityOn(10);
+    const freshLoad = await loadOn(10);
+    expect(fresh.trainingStress).toBeGreaterThan(0);
+    expect(fresh.shape).toMatch(/steady/);
+
+    // As stored by the old model: different load, no shape, an old version, and daily load built on it.
+    await t.db.execute(`update workout_details set training_stress = 1, shape = null, metrics_version = 0 where event_id in (select id from events where user_id = '${userId}')`);
+    await t.db.execute(`update daily_load set training_stress = 1, ctl = 0, atl = 0, tsb = 0 where user_id = '${userId}'`);
+    expect((await activityOn(10)).trainingStress).toBe(1);
+
+    expect(await backfillWorkoutMetrics(t.db, { userId, batchSize: 1 })).toBe(2);
+    expect(await backfillWorkoutMetrics(t.db, { userId })).toBe(0);
+    const caughtUp = await activityOn(10);
+    expect(caughtUp).toMatchObject({ trainingStress: fresh.trainingStress, shape: fresh.shape });
+    expect(await loadOn(10)).toMatchObject({ trainingStress: freshLoad.trainingStress, fitness: freshLoad.fitness });
+
+    // A workout whose streams cannot be read keeps its values and is not tried again on every start.
+    await t.db.execute(`update workout_details set metrics_version = 0 where event_id = '${caughtUp.id}'`);
+    await t.db.execute(`update workout_streams set data = '\\x00'::bytea where event_id = '${caughtUp.id}' and channel = 'heart_rate'`);
+    const errors = console.error;
+    console.error = () => undefined;
+    try {
+      expect(await backfillWorkoutMetrics(t.db, { userId })).toBe(0);
+    } finally {
+      console.error = errors;
+    }
+    const [row] = (await t.db.execute(`select metrics_version from workout_details where event_id = '${caughtUp.id}'`)).rows as Array<{ metrics_version: number }>;
+    expect(row!.metrics_version).toBe(WORKOUT_METRICS_VERSION);
+    expect(await backfillWorkoutMetrics(t.db, { userId })).toBe(0);
+    await client.close();
+  });
+});

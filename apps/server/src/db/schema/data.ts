@@ -165,6 +165,8 @@ export const workoutDetails = pgTable("workout_details", {
   powerZoneSeconds: jsonb("power_zone_seconds").$type<number[]>(),
   /** How hard the session felt, 1–10 (RPE), and how the user felt, 1 (awful) to 5 (great). Entered through an assistant. */
   perceivedEffort: smallint("perceived_effort"),
+  /** Version of the computation that produced the derived values (load, shape, zone times); older rows are recomputed by the backfill. */
+  metricsVersion: smallint("metrics_version").notNull().default(0),
   /** One-line description of the workout's shape, e.g. "6×5 min hard, 2 min easy (45 min total)", and the hard stretches it was read from. */
   shape: text("shape"),
   workIntervals: jsonb("work_intervals").$type<Array<{ startS: number; durationS: number; avg: number; signal: "power" | "pace" | "heart_rate" }>>(),

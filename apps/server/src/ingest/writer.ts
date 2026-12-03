@@ -1,6 +1,6 @@
 import type { ConsentCategory, MetricType } from "@dynadash/shared";
 import { metricByCode } from "@dynadash/shared";
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { readConsents } from "../api/consents.js";
 import { readProfile } from "../api/profile.js";
 import type { Db } from "../db/client.js";
@@ -227,6 +227,13 @@ function describeShape(streams: Streams, thresholds: Thresholds, sport: string |
   return { shape: shape?.summary ?? null, workIntervals: shape ? shape.intervals.map((interval) => ({ ...interval, signal: shape.signal })) : null };
 }
 
+/**
+ * Raise when deriveWorkoutMetrics changes what it computes; stored workouts of an
+ * older version are recomputed by backfillWorkoutMetrics. 1 = load from the
+ * heart-rate stream, pace and effort, plus the workout's shape.
+ */
+export const WORKOUT_METRICS_VERSION = 1;
+
 /** Values Dynadash derives from a workout's summary, streams and the thresholds of its day. */
 export function deriveWorkoutMetrics(summary: WorkoutSummary, streams: Streams, thresholds: Thresholds, sport: string | null, perceivedEffort: number | null = null) {
   const elapsed = streams.elapsed_s;
@@ -250,7 +257,47 @@ export function deriveWorkoutMetrics(summary: WorkoutSummary, streams: Streams, 
     ...describeShape(streams, thresholds, sport),
     hrZoneSeconds: elapsed ? zoneSeconds(elapsed, streams.heart_rate, hrZoneBounds(thresholds)) : null,
     powerZoneSeconds: elapsed ? zoneSeconds(elapsed, streams.power, powerZoneBounds(thresholds)) : null,
+    metricsVersion: WORKOUT_METRICS_VERSION,
   };
+}
+
+/**
+ * Recomputes the derived values of stored workouts computed by an older version
+ * (or before versions existed), then each affected user's daily load, so fitness,
+ * ramp and readiness rest on one model. Safe to run at any time and from several
+ * processes at once. Returns the number of workouts recomputed.
+ */
+export async function backfillWorkoutMetrics(db: Db, options: { userId?: string; batchSize?: number } = {}): Promise<number> {
+  const batchSize = options.batchSize ?? 100;
+  let done = 0;
+  for (;;) {
+    const [next] = await db
+      .select({ userId: events.userId })
+      .from(events)
+      .innerJoin(workoutDetails, eq(workoutDetails.eventId, events.id))
+      .where(and(eq(events.category, "workout"), lt(workoutDetails.metricsVersion, WORKOUT_METRICS_VERSION), options.userId ? eq(events.userId, options.userId) : undefined))
+      .limit(1);
+    if (!next) return done;
+    for (;;) {
+      const batch = await db
+        .select({ id: events.id })
+        .from(events)
+        .innerJoin(workoutDetails, eq(workoutDetails.eventId, events.id))
+        .where(and(eq(events.userId, next.userId), eq(events.category, "workout"), lt(workoutDetails.metricsVersion, WORKOUT_METRICS_VERSION)))
+        .limit(batchSize);
+      if (batch.length === 0) break;
+      for (const { id } of batch) {
+        try {
+          done += await recomputeWorkoutMetrics(db, next.userId, undefined, [id]);
+        } catch (error) {
+          // Keep the old values but mark the row, so one unreadable workout does not stop the backfill on every start.
+          console.error(`[metrics] workout ${id} could not be recomputed`, error);
+          await db.update(workoutDetails).set({ metricsVersion: WORKOUT_METRICS_VERSION }).where(eq(workoutDetails.eventId, id));
+        }
+      }
+    }
+    await recomputeDailyLoad(db, next.userId, (await readProfile(db, next.userId)).timeZone);
+  }
 }
 
 export async function loadStreams(db: Db, eventId: string, channels?: readonly StreamChannel[]): Promise<Streams> {

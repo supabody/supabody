@@ -1,0 +1,1 @@
+ALTER TABLE "workout_details" ADD COLUMN "metrics_version" smallint DEFAULT 0 NOT NULL;
