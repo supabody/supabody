@@ -122,7 +122,7 @@ describe("one running export per user", () => {
 
 describe("export folders left by a process that was killed", () => {
   it("removes only old export folders, directly in the given directory", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "dynadash-guard-test-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "supabody-guard-test-"));
     try {
       const now = Date.now();
       const old = new Date(now - STALE_EXPORT_MS - 60_000);
@@ -168,7 +168,7 @@ describe("export folders left by a process that was killed", () => {
   });
 
   it("does nothing when the directory does not exist", async () => {
-    expect(await removeStaleExportFolders({ dir: path.join(tmpdir(), "dynadash-guard-test-missing") })).toEqual([]);
+    expect(await removeStaleExportFolders({ dir: path.join(tmpdir(), "supabody-guard-test-missing") })).toEqual([]);
   });
 });
 

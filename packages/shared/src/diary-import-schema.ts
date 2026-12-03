@@ -25,8 +25,8 @@ export const importItemSchema = z.object({
   quantity: z.number().nullable().optional().describe("How much, when the source says."),
   unit: z.string().nullable().optional().describe("Unit of the quantity, as the source writes it."),
   ...nutrientFields,
-  otherNutrients: z.record(z.string(), z.number()).optional().describe("Other nutrients by Dynadash's codes (e.g. potassium in mg), in that code's unit."),
-  sources: z.record(z.string(), z.string()).optional().describe("Only for a Dynadash export: where each figure came from, as the export states it."),
+  otherNutrients: z.record(z.string(), z.number()).optional().describe("Other nutrients by Supabody's codes (e.g. potassium in mg), in that code's unit."),
+  sources: z.record(z.string(), z.string()).optional().describe("Only for a Supabody export: where each figure came from, as the export states it."),
 });
 
 export const importMealSchema = z.object({
@@ -39,7 +39,7 @@ export const importMealSchema = z.object({
   name: z.string().optional().describe("Title of the meal, when the source has one."),
   note: z.string().optional(),
   totalsOnly: z.boolean().optional().describe("True when the source gives figures for the whole meal and not per food. The meal then has exactly one item holding them."),
-  sourceMealId: z.string().optional().describe("Only for a Dynadash export: the meal's id in that export."),
+  sourceMealId: z.string().optional().describe("Only for a Supabody export: the meal's id in that export."),
   items: z.array(importItemSchema).describe("The foods of the meal, in the order of the source."),
 });
 

@@ -10,7 +10,7 @@ export interface SecretBox {
 }
 
 export function createSecretBox(secret: string): SecretBox {
-  const key = Buffer.from(hkdfSync("sha256", secret, "dynadash", "provider-credentials", 32));
+  const key = Buffer.from(hkdfSync("sha256", secret, "supabody", "provider-credentials", 32));
   return {
     encryptJson(value) {
       const iv = randomBytes(12);

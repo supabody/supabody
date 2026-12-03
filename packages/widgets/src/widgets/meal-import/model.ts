@@ -1,8 +1,8 @@
 import {
   CSV_DELIMITERS, type CsvDelimiter, CsvFileError, DIARY_BASE_FIELDS, DIARY_FIELD_LABELS, type DateOrder, type DiaryField, type DiaryPreview, type EnergyUnit, HEADLINE_KEYS, HEADLINE_NUTRIENTS, IMPORT_APPS,
   IMPORT_MEALS_PER_CALL, type ImportApp, type ImportMeal, OTHER_NUTRIENTS, chunkImportMeals, proposeMapping, readDiaryCsv,
-} from "@dynadash/shared/diary";
-import type { MealImportSetup } from "@dynadash/shared/widgets";
+} from "@supabody/shared/diary";
+import type { MealImportSetup } from "@supabody/shared/widgets";
 import { isNumber, isRecord } from "../../lib/format.js";
 
 /**
@@ -291,12 +291,12 @@ export function modelNote(run: Run, appName: string | null): string {
       : run.phase === "stopped"
         ? `was stopped by the user after ${run.partsDone} of ${run.parts} parts`
         : run.phase === "refused"
-          ? `ended after ${run.partsDone} of ${run.parts} parts, because Dynadash answered: "${run.message ?? ""}"`
+          ? `ended after ${run.partsDone} of ${run.parts} parts, because Supabody answered: "${run.message ?? ""}"`
           : `is waiting after ${run.partsDone} of ${run.parts} parts`;
   const lines = result.rows.filter((row) => row.status === "failed" || row.status === "not_saved").map((row) => row.line);
   const parts = [
-    `The food diary import the user ran in the Dynadash importer${appName ? ` (file from ${appName})` : ""} ${state}.`,
-    `${result.imported} ${result.imported === 1 ? "meal was" : "meals were"} imported${result.from && result.to ? `, dated ${result.from} to ${result.to}` : ""}; ${result.already} were already in Dynadash${result.deletedEarlier ? `; ${result.deletedEarlier} had been deleted earlier and stay deleted` : ""}; ${result.notSaved} could not be saved${lines.length ? ` (file lines ${lines.slice(0, 20).join(", ")}${lines.length > 20 ? " and more" : ""})` : ""}.`,
+    `The food diary import the user ran in the Supabody importer${appName ? ` (file from ${appName})` : ""} ${state}.`,
+    `${result.imported} ${result.imported === 1 ? "meal was" : "meals were"} imported${result.from && result.to ? `, dated ${result.from} to ${result.to}` : ""}; ${result.already} were already in Supabody${result.deletedEarlier ? `; ${result.deletedEarlier} had been deleted earlier and stay deleted` : ""}; ${result.notSaved} could not be saved${lines.length ? ` (file lines ${lines.slice(0, 20).join(", ")}${lines.length > 20 ? " and more" : ""})` : ""}.`,
     result.changeIds.length
       ? `${result.changeIds.length === 1 ? `changeId ${result.changeIds[0]}` : `changeIds ${result.changeIds.join(", ")}`}: undo_change with ${result.changeIds.length === 1 ? "it" : "each"} removes every meal this import saved.`
       : "Nothing was saved, so there is nothing to undo.",

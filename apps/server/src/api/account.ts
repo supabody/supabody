@@ -48,7 +48,7 @@ export function accountRoutes(db: Db) {
     .get("/", (c) => c.json(c.get("user")))
     .get("/export", async (c) => {
       const userId = c.get("user").id;
-      return exportResponse(userId, () => exportStream(db, userId), { "content-type": "application/json; charset=utf-8", "content-disposition": 'attachment; filename="dynadash-export.json"', "cache-control": "no-store" });
+      return exportResponse(userId, () => exportStream(db, userId), { "content-type": "application/json; charset=utf-8", "content-disposition": 'attachment; filename="supabody-export.json"', "cache-control": "no-store" });
     })
     .delete("/", async (c) => {
       const body = await parseBody(c, deleteAccountSchema);

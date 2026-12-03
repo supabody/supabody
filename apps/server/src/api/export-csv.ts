@@ -1,4 +1,4 @@
-import { HEADLINE_KEYS, OTHER_NUTRIENTS } from "@dynadash/shared";
+import { HEADLINE_KEYS, OTHER_NUTRIENTS } from "@supabody/shared";
 import { Hono } from "hono";
 import { type FileHandle, mkdtemp, open, rm } from "node:fs/promises";
 import path from "node:path";
@@ -405,6 +405,6 @@ export function exportCsvStream(db: Db, userId: string, options: { partRows?: nu
 export function exportCsvRoutes(db: Db) {
   return new Hono<AppEnv>().get("/", (c) => {
     const userId = c.get("user").id;
-    return exportResponse(userId, () => exportCsvStream(db, userId), { "content-type": "application/zip", "content-disposition": 'attachment; filename="dynadash-export.zip"', "cache-control": "no-store" });
+    return exportResponse(userId, () => exportCsvStream(db, userId), { "content-type": "application/zip", "content-disposition": 'attachment; filename="supabody-export.zip"', "cache-control": "no-store" });
   });
 }

@@ -1,4 +1,4 @@
-import { SPORTS, metricByCode } from "@dynadash/shared";
+import { SPORTS, metricByCode } from "@supabody/shared";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";
 import { addDays, localDateInZone } from "../ingest/time.js";

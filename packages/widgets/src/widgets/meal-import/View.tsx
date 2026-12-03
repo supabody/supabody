@@ -1,5 +1,5 @@
-import { type DateOrder, type DiaryField, type DiaryPreview, type EnergyUnit, IMPORT_APPS, IMPORT_APP_NAMES, type ImportApp, type ImportMeal, readDate } from "@dynadash/shared/diary";
-import type { MealImportSetup } from "@dynadash/shared/widgets";
+import { type DateOrder, type DiaryField, type DiaryPreview, type EnergyUnit, IMPORT_APPS, IMPORT_APP_NAMES, type ImportApp, type ImportMeal, readDate } from "@supabody/shared/diary";
+import type { MealImportSetup } from "@supabody/shared/widgets";
 import { type ChangeEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ToolRefusedError } from "../../lib/bridge.js";
 import { dateSpan, isRecord, labelOf, longDate, unitOf, withUnit } from "../../lib/format.js";
@@ -14,7 +14,7 @@ import { strings } from "./strings.js";
 
 /**
  * The food-diary importer. Unlike the other widgets it acts: it reads a file the user
- * picks, asks Dynadash (through the host) which meals are new, and, only when the user
+ * picks, asks Supabody (through the host) which meals are new, and, only when the user
  * presses the import button, sends the meals part by part.
  *
  * `Screen` draws one state and knows nothing of the host; `View` holds the state and
@@ -723,4 +723,4 @@ export function View({ data, prefs, host }: ViewProps<ImportData>) {
   );
 }
 
-export const widget = { name: "dynadash-meal-import", accepts, View };
+export const widget = { name: "supabody-meal-import", accepts, View };

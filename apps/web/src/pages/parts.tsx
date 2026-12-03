@@ -12,13 +12,13 @@ export function LoadError({ what }: { what: string }) {
   return <p role="alert">Could not load {what}. Reload the page to try again.</p>;
 }
 
-/** Shown wherever there is nothing to display yet: the three ways data gets into Dynadash. */
+/** Shown wherever there is nothing to display yet: the three ways data gets into Supabody. */
 export function GetStarted({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <section className="card empty">
       <h2>{title}</h2>
       {children}
-      <p>Dynadash shows what your devices and your AI assistant record. You can get data in three ways:</p>
+      <p>Supabody shows what your devices and your AI assistant record. You can get data in three ways:</p>
       <ul>
         <li>
           <Link to="/settings/data-sources">Upload activity files</Link> (.fit, .gpx, .tcx, or a zip export from your watch maker).

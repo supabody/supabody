@@ -152,7 +152,7 @@ export function TodayPage() {
   if (readiness.isPending || recent.isPending) return <Loading />;
   if (readiness.isError || recent.isError) return <LoadError what="today" />;
   const { today } = readiness.data;
-  if (recent.data.total === 0) return <FirstSteps title="Welcome to Dynadash" fallback={<GetStarted title="Welcome to Dynadash" />} />;
+  if (recent.data.total === 0) return <FirstSteps title="Welcome to Supabody" fallback={<GetStarted title="Welcome to Supabody" />} />;
 
   return (
     <>

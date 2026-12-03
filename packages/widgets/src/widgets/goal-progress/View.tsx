@@ -63,4 +63,4 @@ export function View({ data, prefs }: ViewProps<GoalProgressResult>) {
   );
 }
 
-export const widget = { name: "dynadash-goal-progress", accepts, View };
+export const widget = { name: "supabody-goal-progress", accepts, View };

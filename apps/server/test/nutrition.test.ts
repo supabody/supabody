@@ -50,7 +50,7 @@ describe("food database mappers", () => {
     const food = mapOffProduct(fixture(`off-product-${NUTELLA}.json`).product)!;
     expect(food).toMatchObject({ source: "open_food_facts", id: NUTELLA, name: "Nutella", brand: "Ferrero", basisQuantity: 100, basisUnit: "g", servingQuantity: null });
     expect(food.nutrients).toMatchObject({ energyKcal: 539, proteinG: 6.3, carbsG: 57.5, fatG: 30.9, sugarG: 56.3, addedSugarG: 0, saturatedFatG: 10.6 });
-    // Open Food Facts gives sodium in grams; Dynadash stores milligrams.
+    // Open Food Facts gives sodium in grams; Supabody stores milligrams.
     expect(food.nutrients.sodiumMg).toBe(43);
     // Not on the label: not measured, which is different from zero.
     expect(food.nutrients.fibreG).toBeNull();

@@ -1,4 +1,4 @@
-import { type Profile, defaultProfile, profileUpdateSchema } from "@dynadash/shared";
+import { type Profile, defaultProfile, profileUpdateSchema } from "@supabody/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";

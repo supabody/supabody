@@ -73,8 +73,8 @@ export function createAuth(deps: { db: Db; config: Config; mailer: Mailer; fetch
         async sendMagicLink({ email, url }) {
           await mailer.send({
             to: email,
-            subject: "Your Dynadash sign-in link",
-            text: `Open this link to sign in to Dynadash. It is valid for 15 minutes.\n\n${url}\n\nIf you did not ask for it, you can ignore this email.`,
+            subject: "Your Supabody sign-in link",
+            text: `Open this link to sign in to Supabody. It is valid for 15 minutes.\n\n${url}\n\nIf you did not ask for it, you can ignore this email.`,
           });
         },
       }),
@@ -142,7 +142,7 @@ export function protectMcp(auth: Auth, config: Pick<Config, "publicUrl">, handle
 function disconnected(config: Pick<Config, "publicUrl">): Response {
   const metadata = `${config.publicUrl}/.well-known/oauth-protected-resource/mcp`;
   return Response.json(
-    { error: "invalid_token", error_description: "This assistant was disconnected from Dynadash. Sign in again to reconnect." },
+    { error: "invalid_token", error_description: "This assistant was disconnected from Supabody. Sign in again to reconnect." },
     {
       status: 401,
       headers: { "www-authenticate": `Bearer error="invalid_token", error_description="The assistant was disconnected", resource_metadata="${metadata}"`, "access-control-expose-headers": "WWW-Authenticate" },

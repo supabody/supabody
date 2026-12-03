@@ -1,4 +1,4 @@
-import { WIDGET_META_KEY, type WidgetResultMeta } from "@dynadash/shared/widgets";
+import { WIDGET_META_KEY, type WidgetResultMeta } from "@supabody/shared/widgets";
 import { type ReactNode, StrictMode, useCallback, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { type Host, type ToolResult, connectHost } from "./bridge.js";

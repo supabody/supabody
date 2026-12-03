@@ -1,4 +1,4 @@
-import type { MealType, NutrientSources, NutrientValues, OtherNutrientValues } from "@dynadash/shared";
+import type { MealType, NutrientSources, NutrientValues, OtherNutrientValues } from "@supabody/shared";
 import { date, doublePrecision, index, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, boolean, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";
@@ -73,7 +73,7 @@ export const mealItemNutrients = pgTable(
     mealItemId: uuid("meal_item_id")
       .notNull()
       .references(() => mealItems.id, { onDelete: "cascade" }),
-    /** A code from OTHER_NUTRIENTS in @dynadash/shared. */
+    /** A code from OTHER_NUTRIENTS in @supabody/shared. */
     nutrient: text("nutrient").notNull(),
     amount: doublePrecision("amount").notNull(),
   },

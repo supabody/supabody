@@ -1,4 +1,4 @@
-import type { Sport, SubSport } from "@dynadash/shared";
+import type { Sport, SubSport } from "@supabody/shared";
 import { XMLParser } from "fast-xml-parser";
 import type { CanonicalLap, CanonicalWorkout } from "../canonical.js";
 import type { Streams } from "../streams.js";

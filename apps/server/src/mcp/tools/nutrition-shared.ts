@@ -1,7 +1,7 @@
 import {
   ALCOHOL_UNIT_NAMES, type GoalLine, HEADLINE_KEYS, type HeadlineNutrient, type NutrientSources, type NutrientValues, OTHER_NUTRIENTS, OTHER_NUTRIENT_CODES, type OtherNutrientValues,
   STATED_SOURCES, alcoholDrinks,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { z } from "zod";
 import { FOOD_SOURCES, type SavedMealItem } from "../../db/schema/index.js";
 import type { MealRecord } from "../../ingest/nutrition.js";
@@ -64,13 +64,13 @@ const sourceShape = {
   source: z
     .enum(STATED_SOURCES)
     .optional()
-    .describe("Where the figures you give come from: label (read off the pack's nutrition label), user (the user stated the numbers) or estimate (your estimate; the default). Figures Dynadash takes from a food reference are labelled with that database automatically."),
+    .describe("Where the figures you give come from: label (read off the pack's nutrition label), user (the user stated the numbers) or estimate (your estimate; the default). Figures Supabody takes from a food reference are labelled with that database automatically."),
   sources: z.partialRecord(z.enum(HEADLINE_KEYS), z.enum(STATED_SOURCES)).optional().describe("Exceptions to \"source\" for single nutrients, e.g. {\"addedSugarG\": \"estimate\"} when the rest is from the label."),
 };
 
 export const foodRef = z
   .object({ source: z.enum(FOOD_SOURCES).describe("Where the food comes from, as returned by search_foods."), id: z.string().min(1).max(64).describe("The food's id, as returned by search_foods.") })
-  .describe("A food found with search_foods. With quantity and unit, Dynadash works out the nutrient figures itself.");
+  .describe("A food found with search_foods. With quantity and unit, Supabody works out the nutrient figures itself.");
 
 export const itemInput = z.object({
   name: z.string().min(1).max(160).optional().describe("What it was, e.g. \"Oat porridge with milk\". Required unless food is given."),
@@ -114,7 +114,7 @@ export function userTime(ctx: ToolContext, text: string | undefined) {
 
 export function needNutritionConsent(ctx: ToolContext): void {
   if (ctx.consents.has("nutrition")) return;
-  throw new ToolError("The user has not allowed Dynadash to store \"Nutrition\" data, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.");
+  throw new ToolError("The user has not allowed Supabody to store \"Nutrition\" data, so nothing was saved. They can switch it on in Supabody under Settings → Privacy and data.");
 }
 
 /** Runs a rule check and hands its refusal to the assistant as it is written. */

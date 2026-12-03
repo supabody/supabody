@@ -109,7 +109,7 @@ async function pullPersonal(session: SyncSession, window: { from: string; to: st
   const vo2 = await json<Json[]>(`/metrics-service/metrics/maxmet/daily/${range}`);
   if (vo2?.length && (await session.storeRaw("vo2max", vo2))) await session.ingest({ dailyValues: mapPersonalVo2Max(vo2) });
 
-  // Cycle tracking is asked for only when the user lets Dynadash store it. The endpoint answers
+  // Cycle tracking is asked for only when the user lets Supabody store it. The endpoint answers
   // for one date with the cycle that date falls in, so the window is walked back cycle by cycle.
   if (session.allows("reproductive_health")) {
     const summaries: Json[] = [];
@@ -126,7 +126,7 @@ async function pullPersonal(session: SyncSession, window: { from: string; to: st
   }
 }
 
-// ---------- Partner API: Dynadash's approved app, OAuth sign-in, data pushed by Garmin ----------
+// ---------- Partner API: Supabody's approved app, OAuth sign-in, data pushed by Garmin ----------
 
 const PARTNER = "https://apis.garmin.com";
 const TOKEN_URL = "https://diauth.garmin.com/di-oauth2-service/oauth/token";
@@ -234,10 +234,10 @@ export const garminAdapter: ProviderAdapter = {
   // No upsert or remove here on purpose: see `support`. Tools read the reason and offer the alternative.
   pushWorkout: {
     support(mode) {
-      const alternative = "Alternatives: connect Intervals.icu, which forwards planned workouts to Garmin, or download the workout as a FIT file from its page in Dynadash and copy it to the watch.";
+      const alternative = "Alternatives: connect Intervals.icu, which forwards planned workouts to Garmin, or download the workout as a FIT file from its page in Supabody and copy it to the watch.";
       return {
         supported: false,
-        reason: mode === "personal" ? `The Garmin Personal API is read-only and cannot receive workouts. ${alternative}` : `Sending workouts through Garmin's Training API is not built into Dynadash yet. ${alternative}`,
+        reason: mode === "personal" ? `The Garmin Personal API is read-only and cannot receive workouts. ${alternative}` : `Sending workouts through Garmin's Training API is not built into Supabody yet. ${alternative}`,
       };
     },
     upsert: () => Promise.reject(new ProviderError("denied", "Garmin workout push is not available")),
@@ -271,8 +271,8 @@ export const garminAdapter: ProviderAdapter = {
       const now = await currentPermissions(session, config.garmin);
       if (now.includes(HISTORY_PERMISSION) && !before.includes(HISTORY_PERMISSION)) await session.requestBackfill();
       return now.length
-        ? `What you share with Dynadash at Garmin changed. It is now: ${now.join(", ")}.`
-        : "Everything you shared with Dynadash at Garmin was switched off, so no new data will arrive. Connect Garmin again to change this.";
+        ? `What you share with Supabody at Garmin changed. It is now: ${now.join(", ")}.`
+        : "Everything you shared with Supabody at Garmin was switched off, so no new data will arrive. Connect Garmin again to change this.";
     }
     if (kind === "mct") {
       const cycles = mapPushCycles(rows);

@@ -1,4 +1,4 @@
-# Optional: reach Dynadash through a Cloudflare Tunnel, with no open ports and no certificates
+# Optional: reach Supabody through a Cloudflare Tunnel, with no open ports and no certificates
 # to manage. docker/setup.sh sets this up; by hand:
 #   docker compose -f compose.yml -f compose.tunnel.yml up -d
 # Needs TUNNEL_TOKEN (the token of a tunnel you create in Cloudflare Zero Trust) and PUBLIC_URL

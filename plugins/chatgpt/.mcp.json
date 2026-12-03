@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "dynadash": {
+    "supabody": {
       "type": "http",
-      "url": "https://dynadash.com/mcp"
+      "url": "https://supabody.com/mcp"
     }
   }
 }

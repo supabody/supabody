@@ -1,12 +1,12 @@
 {
-  "name": "dynadash",
-  "owner": { "name": "Dynadash", "url": "https://dynadash.com" },
-  "metadata": { "description": "Connect Claude to your Dynadash training and health data." },
+  "name": "supabody",
+  "owner": { "name": "Supabody", "url": "https://supabody.com" },
+  "metadata": { "description": "Connect Claude to your Supabody training and health data." },
   "plugins": [
     {
-      "name": "dynadash",
+      "name": "supabody",
       "source": "./plugins/claude",
-      "description": "Connect Claude to your Dynadash training and health data, with skills for training plans, weekly reviews, daily check-ins and logging."
+      "description": "Connect Claude to your Supabody training and health data, with skills for training plans, weekly reviews, daily check-ins and logging."
     }
   ]
 }

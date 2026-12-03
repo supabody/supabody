@@ -88,7 +88,7 @@ const BAD_TOKEN_LIMIT = 10;
 const TOKEN_LIMIT = 40;
 const MAX_BODY_BYTES = 16 * 1024;
 
-const NO_TOKEN_TEXT = "This sync token does not work. Create a new one in Dynadash under Settings → Data sources and put it into the shortcut.";
+const NO_TOKEN_TEXT = "This sync token does not work. Create a new one in Supabody under Settings → Data sources and put it into the shortcut.";
 
 /**
  * The addresses the iPhone Shortcut calls. No session cookie: each request carries the
@@ -123,7 +123,7 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
 
   app.onError((error, c) => {
     console.error("[apple-health] request failed", error instanceof Error ? error.message : error);
-    return fail(c, 500, "server_error", "Dynadash could not handle this. Nothing was changed. Try again later.");
+    return fail(c, 500, "server_error", "Supabody could not handle this. Nothing was changed. Try again later.");
   });
 
   app.use("*", async (c, next) => {
@@ -138,7 +138,7 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
     const link = header.startsWith("Bearer ") ? await findLinkByToken(db, header.slice(7).trim(), now()) : null;
     if (!link) {
       badTokens.take(addressOf(c));
-      return fail(c, 401, "invalid_token", NO_TOKEN_TEXT, { "www-authenticate": 'Bearer realm="dynadash-apple-health", error="invalid_token"' });
+      return fail(c, 401, "invalid_token", NO_TOKEN_TEXT, { "www-authenticate": 'Bearer realm="supabody-apple-health", error="invalid_token"' });
     }
     const waitFor = perToken.take(link.connectionId);
     if (waitFor !== null) return slowDown(c, waitFor);
@@ -163,7 +163,7 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
   /** Hands a stored payload to the provider framework, which maps it and records the run. */
   const handle = async (link: Link, kind: string, hashed: unknown, item: unknown) => providers.runPush(await keepPayload(db, link, kind, hashed, [item]));
 
-  // Apple Health → Dynadash: day totals and readings.
+  // Apple Health → Supabody: day totals and readings.
   app.post("/sync", withToken, async (c) => {
     const body = await readBody(c, healthBodySchema);
     if (!body.ok) return body.response;
@@ -176,10 +176,10 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
     return c.json({ ok: true, stored: plan.values.length, through: plan.through, skipped: plan.skipped, message: healthSyncMessage(plan) }, 200, headers);
   });
 
-  const nutritionOff = (c: Context) => fail(c, 403, "not_enabled", "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Settings → Data sources.");
+  const nutritionOff = (c: Context) => fail(c, 403, "not_enabled", "Writing nutrition totals to Apple Health is switched off. Switch it on in Supabody under Settings → Data sources.");
   const nutritionAllowed = async (userId: string) => (await readConsents(db, userId)).some((consent) => consent.category === "nutrition" && consent.granted);
 
-  // Dynadash → Apple Health: the totals of finished days for the Shortcut to log. `?mode=auto` marks a run an automation started; any other run counts as started by hand.
+  // Supabody → Apple Health: the totals of finished days for the Shortcut to log. `?mode=auto` marks a run an automation started; any other run counts as started by hand.
   app.get("/nutrition", withToken, async (c) => {
     const link = c.get("link");
     if (!link.sendNutrition || !(await nutritionAllowed(link.userId))) return nutritionOff(c);
@@ -215,7 +215,7 @@ export function appleHealthShortcutRoutes(deps: { db: Db; config: Config; provid
   });
 
   // A wrong address or method still answers in a form the Shortcut can show.
-  app.all("*", (c) => fail(c, 404, "not_found", "Dynadash has no such address. Check the address in the shortcut."));
+  app.all("*", (c) => fail(c, 404, "not_found", "Supabody has no such address. Check the address in the shortcut."));
 
   return app;
 }

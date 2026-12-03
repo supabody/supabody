@@ -305,7 +305,7 @@ describe("an assistant that identifies itself with a web address (Client ID Meta
     const { api } = await t.createUser("cimd-bad@example.com", [...STORAGE]);
     for (const redirectUri of ["https://evil.example/callback", "http://127.0.0.1:53682/elsewhere", "http://192.168.1.10:53682/callback"]) {
       const { response } = await startAuthorization(api, { clientId: CLI_CLIENT_ID, redirectUri });
-      // No consent screen and no code: the browser lands on Dynadash's own error page, never on the unlisted address.
+      // No consent screen and no code: the browser lands on Supabody's own error page, never on the unlisted address.
       const location = new URL(response.headers.get("location") ?? "", t.config.publicUrl);
       expect(`${location.origin}${location.pathname}`, redirectUri).toBe("http://localhost:3000/api/auth/error");
       expect(location.searchParams.get("error"), redirectUri).toMatch(/^invalid_(redirect|request)$/);

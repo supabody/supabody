@@ -1,4 +1,4 @@
-import type { ConsentCategory, Profile, WidgetKey } from "@dynadash/shared";
+import type { ConsentCategory, Profile, WidgetKey } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { readConsents } from "../api/consents.js";
@@ -44,7 +44,7 @@ export async function createToolContext(db: Db, grant: McpGrant): Promise<ToolCo
 export class ToolError extends Error {}
 
 /** What a write tool answers on a connection that may only read. */
-export const READ_ONLY_CONNECTION = "This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes.";
+export const READ_ONLY_CONNECTION = "This connection is read-only. To change data, the user needs to reconnect Supabody and allow changes.";
 
 export interface ToolDefinition<Shape extends z.ZodRawShape> {
   name: string;
@@ -54,7 +54,7 @@ export interface ToolDefinition<Shape extends z.ZodRawShape> {
   access: "read" | "write";
   /** For write tools: true when the change removes or overwrites something. */
   destructive?: boolean;
-  /** True when the tool asks services outside Dynadash (food databases, for example). */
+  /** True when the tool asks services outside Supabody (food databases, for example). */
   openWorld?: boolean;
   /** The in-chat widget shown with this tool's result, for users who have widgets on (see mcp/widgets.ts). */
   widget?: ToolWidget;
@@ -89,7 +89,7 @@ export function defineTool<Shape extends z.ZodRawShape>(server: McpServer, ctx: 
       try {
         if (!ctx.consents.has("assistant_access")) {
           throw new ToolError(
-            "AI assistant access is switched off in the user's Dynadash privacy settings. Ask them to open Dynadash, go to Privacy and data, and switch on \"AI assistant access\".",
+            "AI assistant access is switched off in the user's Supabody privacy settings. Ask them to open Supabody, go to Privacy and data, and switch on \"AI assistant access\".",
           );
         }
         if (def.access === "write" && !ctx.scopes.has("data:write")) {
@@ -101,7 +101,7 @@ export function defineTool<Shape extends z.ZodRawShape>(server: McpServer, ctx: 
       } catch (error) {
         if (error instanceof ToolError) return { isError: true, content: [{ type: "text" as const, text: error.message }] };
         console.error(`[mcp] ${def.name} failed`, error);
-        return { isError: true, content: [{ type: "text" as const, text: "Dynadash hit an internal error running this tool. Try again; if it keeps failing, tell the user." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "Supabody hit an internal error running this tool. Try again; if it keeps failing, tell the user." }] };
       }
     }) as never,
   );

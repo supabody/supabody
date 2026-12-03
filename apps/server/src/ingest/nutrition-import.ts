@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ImportApp } from "@dynadash/shared";
+import type { ImportApp } from "@supabody/shared";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { dataSources, events, mealImportMeals, mealImports } from "../db/schema/index.js";

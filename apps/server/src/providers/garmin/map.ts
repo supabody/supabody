@@ -1,4 +1,4 @@
-import type { MetricCode } from "@dynadash/shared";
+import type { MetricCode } from "@supabody/shared";
 import type { CanonicalBatch, CanonicalDailyValue, CanonicalSample, CanonicalScore, CanonicalSleep, CanonicalWorkout, SleepStage } from "../../ingest/canonical.js";
 import { num, positive } from "../types.js";
 import { garminSport } from "./sports.js";

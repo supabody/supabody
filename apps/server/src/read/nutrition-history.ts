@@ -1,4 +1,4 @@
-import type { GoalStatus, MealType, NutrientValues } from "@dynadash/shared";
+import type { GoalStatus, MealType, NutrientValues } from "@supabody/shared";
 import type { Db } from "../db/client.js";
 import { addDays } from "../ingest/time.js";
 import { countedActiveEnergy } from "./body.js";

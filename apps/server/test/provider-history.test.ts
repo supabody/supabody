@@ -251,7 +251,7 @@ describe("Garmin history requests (partner mode)", () => {
     expect((await storedConnection(userId)).scopes).toBe(WITH_HISTORY.join(","));
     expect(requests()).toHaveLength(24);
     const runs = await runsOf(userId);
-    expect(runs.find((run) => run.trigger === "push")!.message).toBe(`What you share with Dynadash at Garmin changed. It is now: ${WITH_HISTORY.join(", ")}.`);
+    expect(runs.find((run) => run.trigger === "push")!.message).toBe(`What you share with Supabody at Garmin changed. It is now: ${WITH_HISTORY.join(", ")}.`);
 
     // A second notice with unchanged permissions does not start the history requests again.
     calls.length = 0;
@@ -259,7 +259,7 @@ describe("Garmin history requests (partner mode)", () => {
     expect(requests()).toEqual([]);
   });
 
-  it("only asks for what the user shares with Dynadash and lets it store", async () => {
+  it("only asks for what the user shares with Supabody and lets it store", async () => {
     // No sleep or body consent here, and no activity permission at Garmin.
     const { api } = await t.createUser("backfill-partial@example.com", ["activity", "health_metrics", "reproductive_health"]);
     await signInAtGarmin(api, "g-partial", ["HEALTH_EXPORT", "HISTORICAL_DATA_EXPORT"]);

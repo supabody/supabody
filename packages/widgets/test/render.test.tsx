@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY } from "@dynadash/shared";
+import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY } from "@supabody/shared";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

@@ -1,4 +1,4 @@
-import { metricById } from "@dynadash/shared";
+import { metricById } from "@supabody/shared";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import {

@@ -1,4 +1,4 @@
-import type { ConsentCategory } from "@dynadash/shared";
+import type { ConsentCategory } from "@supabody/shared";
 import { addDays } from "../../ingest/time.js";
 import { ProviderError } from "../http.js";
 import type { BackfillState, BackfillStep, SyncSession } from "../types.js";
@@ -25,7 +25,7 @@ export const HISTORY_PERMISSION = "HISTORICAL_DATA_EXPORT";
 export const NO_HISTORY_TEXT =
   "Garmin was not asked for past data, because sharing historical data is switched off for this connection. To import past data, connect Garmin again and allow historical data there.";
 
-/** The data types asked for: those Dynadash maps, each with the Garmin permission and the storage consent it needs. */
+/** The data types asked for: those Supabody maps, each with the Garmin permission and the storage consent it needs. */
 const TYPES: Array<{ type: string; permission: string; consent: ConsentCategory }> = [
   { type: "activities", permission: "ACTIVITY_EXPORT", consent: "activity" },
   { type: "dailies", permission: "HEALTH_EXPORT", consent: "health_metrics" },
@@ -81,7 +81,7 @@ export async function stepBackfill(session: SyncSession, state: BackfillState, o
 
   for (const { type, permission, consent } of TYPES) {
     if (window.done.includes(type) || state.blocked.includes(type)) continue;
-    // Not asked for at all: data the user does not let Dynadash store, or did not share with it at Garmin.
+    // Not asked for at all: data the user does not let Supabody store, or did not share with it at Garmin.
     if (!session.allows(consent) || (permissions && !permissions.includes(permission))) continue;
     await new Promise((resolve) => setTimeout(resolve, options.paceMs));
     try {

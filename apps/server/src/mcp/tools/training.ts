@@ -1,4 +1,4 @@
-import { CLINICAL_METRIC_CODES, SPORTS, metricByCode } from "@dynadash/shared";
+import { CLINICAL_METRIC_CODES, SPORTS, metricByCode } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { getBestEfforts, getMetricTrends, getReadiness, getStrengthProgress, getZoneDistribution, listStrengthExercises } from "../../read/training.js";

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ConsentCategory, type MetricCode, SPORTS, SUB_SPORTS, WELLBEING_SCALES, metricByCode, metricById } from "@dynadash/shared";
+import { type ConsentCategory, type MetricCode, SPORTS, SUB_SPORTS, WELLBEING_SCALES, metricByCode, metricById } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -98,7 +98,7 @@ export async function assistantSourceId(ctx: ToolContext): Promise<string> {
 export function needConsent(ctx: ToolContext, category: ConsentCategory): void {
   if (ctx.consents.has(category)) return;
   throw new ToolError(
-    `The user has not allowed Dynadash to store "${CONSENT_LABEL[category]}" data, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.`,
+    `The user has not allowed Supabody to store "${CONSENT_LABEL[category]}" data, so nothing was saved. They can switch it on in Supabody under Settings → Privacy and data.`,
   );
 }
 
@@ -177,7 +177,7 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext): void {
     title: "Log a measurement",
     description:
       "Records a body or health reading the user tells you about: this morning's weight, a tape measurement such as waist or thigh, a blood-pressure reading, the active energy (kcal burned) of one workout that no device recorded, or how they feel today. " +
-      `Values are stored in these units: ${LOGGABLE_HELP}. Weights may be given in lb and lengths in in by passing unit; Dynadash converts. Convert Fahrenheit or mmol/L yourself first. ` +
+      `Values are stored in these units: ${LOGGABLE_HELP}. Weights may be given in lb and lengths in in by passing unit; Supabody converts. Convert Fahrenheit or mmol/L yourself first. ` +
       `How the user feels is a whole-number score: ${WELLBEING_HELP}. Log these from a short morning check-in; they feed get_readiness. ` +
       "Logging the same metric at the same time again replaces the earlier value; use update_measurement to correct an entry and list_measurements to see entries. Blood pressure takes two calls (systolic and diastolic) with the same time. " +
       "Readings from connected devices arrive on their own and must not be logged again. Measurements are recorded as given, without targets or interpretation.",

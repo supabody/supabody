@@ -1,4 +1,4 @@
-import { type MetricType, metricByCode, metricById } from "@dynadash/shared";
+import { type MetricType, metricByCode, metricById } from "@supabody/shared";
 import { and, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { dailyAggregates, dailyLoad, dataSources, events, scores, sleepDetails } from "../db/schema/index.js";
@@ -27,7 +27,7 @@ function headline(type: MetricType, row: typeof dailyAggregates.$inferSelect): n
 /**
  * Per-day values of the given metrics. When several sources report a metric on
  * the same day, the best-ranked source wins; within a source, the provider's own
- * daily figure is preferred over Dynadash's roll-up of its samples.
+ * daily figure is preferred over Supabody's roll-up of its samples.
  */
 export async function getDailyMetrics(db: Db, userId: string, codes: string[], from: string, to: string): Promise<Record<string, DailyMetricValue[]>> {
   const types = codes.flatMap((code) => metricByCode(code) ?? []);

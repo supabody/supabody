@@ -1,4 +1,4 @@
-import type { HeadlineNutrient, NutrientValues } from "@dynadash/shared";
+import type { HeadlineNutrient, NutrientValues } from "@supabody/shared";
 import { type SQL, and, desc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { events, mealDetails } from "../db/schema/index.js";

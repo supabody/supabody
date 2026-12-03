@@ -1,5 +1,5 @@
 {
-  "name": "@dynadash/server",
+  "name": "@supabody/server",
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
@@ -18,7 +18,7 @@
     "@better-auth/cimd": "1.7.29",
     "@better-auth/mcp": "1.7.29",
     "@better-auth/oauth-provider": "1.7.29",
-    "@dynadash/shared": "workspace:*",
+    "@supabody/shared": "workspace:*",
     "@garmin/fitsdk": "21.223.0",
     "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/server": "2.4.0",

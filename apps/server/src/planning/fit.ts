@@ -1,5 +1,5 @@
 import { Encoder, Profile } from "@garmin/fitsdk";
-import type { StepTarget, WorkoutStep } from "@dynadash/shared";
+import type { StepTarget, WorkoutStep } from "@supabody/shared";
 import type { PushableWorkout } from "../providers/types.js";
 
 /**

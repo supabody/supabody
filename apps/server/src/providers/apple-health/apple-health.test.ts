@@ -1,4 +1,4 @@
-import { HEADLINE_KEYS, type NutrientValues } from "@dynadash/shared";
+import { HEADLINE_KEYS, type NutrientValues } from "@supabody/shared";
 import { describe, expect, it } from "vitest";
 import type { NutritionDay } from "../../read/nutrition.js";
 import { firstIssue, healthBodySchema, healthSyncMessage, planHealthDays } from "./map.js";
@@ -26,8 +26,8 @@ describe("Apple Health: what the Shortcut sends", () => {
     expect(message({ days: [{ date: "2026-02-30", active_kcal: 1 }] })).toBe("days[0].date must be a date like 2026-12-02.");
     expect(message({ days: [{ date: "2026-12-02", active_kcal: "1,234" }] })).toMatch(/days\[0\]\.active_kcal must be a plain number, 0 or more, .* without a thousands separator\./);
     expect(message({ days: [{ date: "2026-12-02", active_kcal: -5 }] })).toMatch(/days\[0\]\.active_kcal/);
-    expect(message({ days: [{ date: "2026-12-02", heart: 1 }] })).toBe("days[0] has a field Dynadash does not know: heart.");
-    expect(message({ days: [{ date: "2026-12-02" }], token: "x" })).toBe("The body has a field Dynadash does not know: token.");
+    expect(message({ days: [{ date: "2026-12-02", heart: 1 }] })).toBe("days[0] has a field Supabody does not know: heart.");
+    expect(message({ days: [{ date: "2026-12-02" }], token: "x" })).toBe("The body has a field Supabody does not know: token.");
     expect(message([1, 2])).toBe("The body must be { tz, days: [{ date, … }] }.");
     expect(message({ tz: "Europe/Helsinki" })).toMatch(/^days /);
   });
@@ -65,7 +65,7 @@ describe("Apple Health: what the Shortcut sends", () => {
     // A zero inside the window still counts as "seen through that day".
     expect(result.through).toBe("2026-12-02");
     expect(result.kept.days).toEqual([{ date: "2026-11-26", active_kcal: 500 }, { date: "2026-12-02", active_kcal: 350 }]);
-    expect(healthSyncMessage(result)).toBe("Dynadash stored 2 values for 2 days. Only today and the 6 days before are taken.");
+    expect(healthSyncMessage(result)).toBe("Supabody stored 2 values for 2 days. Only today and the 6 days before are taken.");
   });
 
   it("accepts the phone's today when it is ahead of or behind the profile's zone", () => {
@@ -92,11 +92,11 @@ describe("Apple Health: what the Shortcut sends", () => {
     ]);
     // What is kept as received holds nothing the user did not allow.
     expect(result.kept.days).toEqual([{ date: "2026-12-02", steps: 7000 }]);
-    expect(healthSyncMessage(result)).toBe("Dynadash stored 1 value for 1 day. Storing body measurements is switched off in Dynadash under Settings → Privacy and data. Some values looked wrong and were left out.");
+    expect(healthSyncMessage(result)).toBe("Supabody stored 1 value for 1 day. Storing body measurements is switched off in Supabody under Settings → Privacy and data. Some values looked wrong and were left out.");
   });
 
   it("says so when nothing was stored", () => {
-    expect(healthSyncMessage(plan({ days: [{ date: "2026-12-02", active_kcal: 0 }] }))).toBe("Dynadash stored nothing new.");
+    expect(healthSyncMessage(plan({ days: [{ date: "2026-12-02", active_kcal: 0 }] }))).toBe("Supabody stored nothing new.");
   });
 });
 
@@ -186,7 +186,7 @@ describe("Apple Health: nutrition totals offered", () => {
     const first = offers([dayOf("2026-12-01", { energyKcal: 1700, proteinG: 99 })], [sentDay("2026-12-01", { sent, topUps: 2 })]);
     expect(first.entries).toEqual([]);
     expect(first.notices).toEqual([
-      "1 Dec is now lower in Dynadash than in Apple Health (300 kcal Dietary Energy less). Health cannot lower a value. To correct it, open Health, Browse, Nutrition, Dietary Energy, Show All Data, delete the 1 Dec entries from Shortcuts (12:00 to 12:02) and enter the new total by hand: 1,700 kcal Dietary Energy.",
+      "1 Dec is now lower in Supabody than in Apple Health (300 kcal Dietary Energy less). Health cannot lower a value. To correct it, open Health, Browse, Nutrition, Dietary Energy, Show All Data, delete the 1 Dec entries from Shortcuts (12:00 to 12:02) and enter the new total by hand: 1,700 kcal Dietary Energy.",
     ]);
     const marked = first.updates[0]!;
     expect(marked.notified).toEqual({ "down:energy_kcal": 1700 });

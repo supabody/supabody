@@ -29,7 +29,7 @@
   "notMeasuredHint": "These have no figure, so this day is left out of their averages and goals. An estimate with update_meal keeps the day in (0 where the food has none)."
  },
  "_meta": {
-  "dynadash.com/widget": {
+  "supabody.com/widget": {
    "v": 1,
    "widget": "meal-logged",
    "expanded": false,

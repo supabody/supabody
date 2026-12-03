@@ -1,4 +1,4 @@
-import { ALCOHOL_UNIT_NAMES, type MealType, alcoholDrinks } from "@dynadash/shared";
+import { ALCOHOL_UNIT_NAMES, type MealType, alcoholDrinks } from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

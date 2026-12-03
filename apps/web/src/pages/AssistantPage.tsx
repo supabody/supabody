@@ -45,17 +45,17 @@ export function AssistantPage() {
   const origin = window.location.origin;
   const address = `${origin}/mcp`;
   // Opens Claude's "add connector" form with the name and address already filled in.
-  const claudeLink = `https://claude.ai/customize/connectors?${new URLSearchParams({ modal: "add-custom-connector", connectorName: "Dynadash", connectorUrl: address })}`;
-  const signInStep = (name: string) => `${name} opens Dynadash in your browser. Sign in and choose what ${name} may do.`;
+  const claudeLink = `https://claude.ai/customize/connectors?${new URLSearchParams({ modal: "add-custom-connector", connectorName: "Supabody", connectorUrl: address })}`;
+  const signInStep = (name: string) => `${name} opens Supabody in your browser. Sign in and choose what ${name} may do.`;
   return (
     <>
       <h1>Connect your AI assistant</h1>
       <p>
-        Dynadash has no coach of its own. Your assistant reads your data here, answers questions about it, and makes the changes you ask for. Every change it makes is recorded and can be undone.
+        Supabody has no coach of its own. Your assistant reads your data here, answers questions about it, and makes the changes you ask for. Every change it makes is recorded and can be undone.
       </p>
       <ConnectedAssistants />
       <section className="card">
-        <h2>Your Dynadash address</h2>
+        <h2>Your Supabody address</h2>
         <p className="hint">This is what an assistant connects to. It is the same for everyone on this server; signing in decides whose data is shown.</p>
         <Copyable value={address} testId="mcp-url" />
         {window.location.protocol !== "https:" && (
@@ -69,22 +69,22 @@ export function AssistantPage() {
           <ol>
             <li>
               <a className="button" href={claudeLink} target="_blank" rel="noreferrer" data-testid="claude-link">
-                Add Dynadash to Claude
+                Add Supabody to Claude
               </a>
             </li>
             <li>Claude shows the connector with the name and address filled in. Choose Add, then Connect.</li>
             <li>{signInStep("Claude")}</li>
           </ol>
           <p className="hint small">
-            For the coaching skills as well (weekly review, daily check-in, logging), <a href="/plugins/dynadash-claude.zip">download the Dynadash plugin</a> and upload it in Claude under Customize, Plugins, Add, Upload plugin. On team plans an owner
+            For the coaching skills as well (weekly review, daily check-in, logging), <a href="/plugins/supabody-claude.zip">download the Supabody plugin</a> and upload it in Claude under Customize, Plugins, Add, Upload plugin. On team plans an owner
             may need to add the connector first.
           </p>
         </Way>
         <Way title="Claude Code">
           <p className="hint">Run this in a terminal. It installs the connection and the coaching skills.</p>
-          <Copyable value={`claude plugin install dynadash --marketplace ${origin}/plugins/marketplace.json`} />
-          <p className="hint small">Then type /mcp in Claude Code, pick dynadash and sign in. Connection only, without the skills:</p>
-          <Copyable value={`claude mcp add --transport http dynadash ${address}`} />
+          <Copyable value={`claude plugin install supabody --marketplace ${origin}/plugins/marketplace.json`} />
+          <p className="hint small">Then type /mcp in Claude Code, pick supabody and sign in. Connection only, without the skills:</p>
+          <Copyable value={`claude mcp add --transport http supabody ${address}`} />
         </Way>
       </section>
 
@@ -99,31 +99,31 @@ export function AssistantPage() {
               </a>
               , choose the plus button and then “Add custom MCP server”.
             </li>
-            <li>Paste your Dynadash address from above and keep sign-in on OAuth.</li>
+            <li>Paste your Supabody address from above and keep sign-in on OAuth.</li>
             <li>{signInStep("ChatGPT")}</li>
-            <li>Choose “Create as a plugin”. Dynadash then also works in the ChatGPT phone and desktop apps.</li>
+            <li>Choose “Create as a plugin”. Supabody then also works in the ChatGPT phone and desktop apps.</li>
           </ol>
           <p className="hint small">Adding your own server needs a paid ChatGPT plan, and on some plans it can read but not change data.</p>
         </Way>
         <Way title="Codex and the ChatGPT desktop app">
-          <p className="hint">Run this in a terminal. It adds Dynadash and opens the sign-in page.</p>
-          <Copyable value={`codex mcp add dynadash --url ${address}`} />
+          <p className="hint">Run this in a terminal. It adds Supabody and opens the sign-in page.</p>
+          <Copyable value={`codex mcp add supabody --url ${address}`} />
         </Way>
       </section>
 
       <section className="card">
         <h2>Gemini</h2>
         <Way title="Gemini CLI">
-          <p className="hint">Run this in a terminal, then type /mcp auth dynadash inside Gemini CLI to sign in.</p>
-          <Copyable value={`gemini mcp add --transport http dynadash ${address}`} />
+          <p className="hint">Run this in a terminal, then type /mcp auth supabody inside Gemini CLI to sign in.</p>
+          <Copyable value={`gemini mcp add --transport http supabody ${address}`} />
           <p className="hint small">
-            For the coaching skills and the /dynadash commands as well, <a href="/plugins/dynadash-gemini.zip">download the Dynadash extension</a>, unzip it and run <code>gemini extensions install</code> followed by the folder.
+            For the coaching skills and the /supabody commands as well, <a href="/plugins/supabody-gemini.zip">download the Supabody extension</a>, unzip it and run <code>gemini extensions install</code> followed by the folder.
           </p>
         </Way>
         <Way title="Gemini app">
           <ol>
             <li>Open Settings, Connected Apps, Custom apps and choose to add a custom app.</li>
-            <li>Paste your Dynadash address from above.</li>
+            <li>Paste your Supabody address from above.</li>
             <li>{signInStep("Gemini")}</li>
           </ol>
           <p className="hint small">Google currently offers custom apps only to personal accounts in the United States. Elsewhere, use the Gemini CLI.</p>
@@ -133,7 +133,7 @@ export function AssistantPage() {
       <section className="card">
         <h2>Other assistants</h2>
         <p>
-          Any assistant that supports remote MCP servers with OAuth sign-in works, Le Chat for example: add a custom connector, paste your Dynadash address from above and sign in when Dynadash opens.
+          Any assistant that supports remote MCP servers with OAuth sign-in works, Le Chat for example: add a custom connector, paste your Supabody address from above and sign in when Supabody opens.
         </p>
       </section>
       <p className="hint">Menu names change now and then. If yours look different, search your assistant's help for “custom connector” or “MCP”.</p>

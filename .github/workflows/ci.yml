@@ -15,13 +15,13 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: dynadash
-          POSTGRES_PASSWORD: dynadash
-          POSTGRES_DB: dynadash
+          POSTGRES_USER: supabody
+          POSTGRES_PASSWORD: supabody
+          POSTGRES_DB: supabody
         ports:
           - 5437:5432
         options: >-
-          --health-cmd "pg_isready -U dynadash" --health-interval 2s --health-timeout 3s --health-retries 30
+          --health-cmd "pg_isready -U supabody" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,7 +34,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm --filter @dynadash/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @supabody/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -52,7 +52,7 @@ jobs:
         run: |
           ./docker/setup.sh --yes --access local
           curl --fail http://localhost:3000/healthz
-          curl --fail http://localhost:3000/ | grep -q "<title>Dynadash</title>"
+          curl --fail http://localhost:3000/ | grep -q "<title>Supabody</title>"
       - name: A second run is an update that keeps the settings
         run: |
           before="$(sha256sum docker/.env)"

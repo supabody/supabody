@@ -1,18 +1,18 @@
 # Development database only. Run the app itself with `pnpm dev`.
-name: dynadash-dev
+name: supabody-dev
 services:
   db:
     image: postgres:18
     environment:
-      POSTGRES_USER: dynadash
-      POSTGRES_PASSWORD: dynadash
-      POSTGRES_DB: dynadash
+      POSTGRES_USER: supabody
+      POSTGRES_PASSWORD: supabody
+      POSTGRES_DB: supabody
     ports:
       - "127.0.0.1:5437:5432"
     volumes:
       - dev-db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dynadash"]
+      test: ["CMD-SHELL", "pg_isready -U supabody"]
       interval: 2s
       timeout: 3s
       retries: 30

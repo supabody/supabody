@@ -125,7 +125,7 @@ describe("athlete settings history", () => {
     expect(await activityOn(20)).toMatchObject({ trainingStress: 55, trainingStressMethod: "provider" });
 
     const first = await call<any>("set_athlete_settings", { effectiveFrom: day(10), ftpW: 200, thresholdHrBpm: 160 });
-    // The earliest entry also covers everything before it. Dynadash's own heart-rate figure replaces the given one.
+    // The earliest entry also covers everything before it. Supabody's own heart-rate figure replaces the given one.
     expect((await activityOn(30)).trainingStress).toBe(100);
     expect(await activityOn(20)).toMatchObject({ trainingStress: 76.6, trainingStressMethod: "heart_rate" });
     expect((await loadOn(20)).trainingStress).toBe(76.6);

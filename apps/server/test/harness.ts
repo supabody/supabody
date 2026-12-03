@@ -1,4 +1,4 @@
-import type { ConsentCategory } from "@dynadash/shared";
+import type { ConsentCategory } from "@supabody/shared";
 import { createHash, randomBytes } from "node:crypto";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import pg from "pg";
@@ -12,9 +12,9 @@ import type { Mail } from "../src/mail.js";
 import { createPlanning } from "../src/planning/push.js";
 import { createProviders } from "../src/providers/service.js";
 
-const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
+const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://supabody:supabody@localhost:5437/postgres";
 // A different name per checkout lets several checkouts run their tests at the same time.
-const TEST_DB = process.env.TEST_DATABASE_NAME ?? "dynadash_test";
+const TEST_DB = process.env.TEST_DATABASE_NAME ?? "supabody_test";
 
 /** A fresh, migrated database and an app wired to it, with outgoing mail captured. */
 export async function startTestApp(
@@ -97,7 +97,7 @@ export async function startTestApp(
   const resource = `${config.publicUrl}/mcp`;
 
   /**
-   * Does what Claude or ChatGPT does when a user adds Dynadash: registers itself,
+   * Does what Claude or ChatGPT does when a user adds Supabody: registers itself,
    * sends the signed-in user through the consent screen and exchanges the code
    * for tokens. Returns the tokens and a connected MCP client.
    */

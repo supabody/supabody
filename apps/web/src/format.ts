@@ -1,4 +1,4 @@
-import { PACE_SPORTS, type Profile, type Sport } from "@dynadash/shared";
+import { PACE_SPORTS, type Profile, type Sport } from "@supabody/shared";
 
 export type Units = Profile["unitSystem"];
 const DASH = "–";

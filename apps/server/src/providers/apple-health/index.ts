@@ -13,7 +13,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 
 /**
  * Apple Health through an iPhone Shortcut the user builds. There is nothing to pull:
- * the Shortcut calls Dynadash with a sync token (src/api/apple-health.ts), and what it
+ * the Shortcut calls Supabody with a sync token (src/api/apple-health.ts), and what it
  * sends is handled here like a provider push. The full integration comes with the
  * mobile app; this route needs no app.
  */

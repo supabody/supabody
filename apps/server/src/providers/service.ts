@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { ConsentCategory } from "@dynadash/shared";
+import type { ConsentCategory } from "@supabody/shared";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { readConsents } from "../api/consents.js";
 import { readProfile } from "../api/profile.js";
@@ -409,7 +409,7 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
         const message = await adapter.handlePush(session, config, { kind: payload.kind, items: Array.isArray(payload.json) ? payload.json : [] });
         await finish("processed");
         await db.update(connections).set({ syncState: session.state, lastSyncedAt: new Date(), ...(connection.status === "error" ? { status: "active" as const, statusDetail: null } : {}) }).where(eq(connections.id, connection.id));
-        // Pushes that stored nothing and have nothing to say (kinds Dynadash does not map) stay out of the history.
+        // Pushes that stored nothing and have nothing to say (kinds Supabody does not map) stay out of the history.
         if (message || tally.skippedForConsent || Object.values(tally.counts).some((count) => count > 0)) await recordRun(connection, { trigger: "push", startedAt, tally, message: message ?? null });
       } catch (error) {
         await finish("failed", error instanceof Error ? error.message : String(error));
@@ -425,7 +425,7 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
       return rows.flatMap((row) => {
         if (!isProviderId(row.provider)) return [];
         const adapter = ADAPTERS[row.provider];
-        const support = adapter.pushWorkout?.support(row.credentialMode, row.scopes) ?? { supported: false as const, reason: `${adapter.name} has no calendar that Dynadash can send workouts to.` };
+        const support = adapter.pushWorkout?.support(row.credentialMode, row.scopes) ?? { supported: false as const, reason: `${adapter.name} has no calendar that Supabody can send workouts to.` };
         const usable = row.status !== "revoked";
         return [{ provider: row.provider, name: adapter.name, ...(usable ? support : { supported: false as const, reason: `The ${adapter.name} connection no longer works. The user needs to connect it again under Settings → Data sources.` }) }];
       });

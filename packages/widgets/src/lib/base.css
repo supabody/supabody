@@ -1,7 +1,7 @@
 /*
  * One stylesheet for every widget. Colours follow the host: its theme (data-theme on the
  * root, set from what the host reports) and, where the host sends them, its own colour and
- * font variables; each has a Dynadash fallback, the same values as the web app.
+ * font variables; each has a Supabody fallback, the same values as the web app.
  */
 :root {
   color-scheme: light dark;

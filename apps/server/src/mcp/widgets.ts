@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY, WIDGET_MIME_TYPE, type WidgetKey, type WidgetResultMeta, preferredWeightUnit, widgetUri } from "@dynadash/shared";
+import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY, WIDGET_MIME_TYPE, type WidgetKey, type WidgetResultMeta, preferredWeightUnit, widgetUri } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { type TrendRange, getWeightTrend, presentWeightTrend } from "../read/body.js";
 import { getGoalProgress } from "../read/nutrition-progress.js";
@@ -37,7 +37,7 @@ export interface WidgetStore {
 
 /** Finds the built bundles. A widget whose bundle is missing is not offered, and its tools stay text-only. */
 export function createWidgetStore(dir: string | undefined): WidgetStore {
-  // In development the bundles sit beside the source once `pnpm --filter @dynadash/widgets build` has run.
+  // In development the bundles sit beside the source once `pnpm --filter @supabody/widgets build` has run.
   const root = dir ?? path.resolve(process.cwd(), "../../packages/widgets/dist");
   const file = (key: WidgetKey) => path.join(root, `${key}.html`);
   const found = new Set(WIDGET_KEYS.filter((key) => existsSync(file(key))));

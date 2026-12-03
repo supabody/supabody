@@ -8,5 +8,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   // Workspace packages ship as TypeScript source, so they are bundled in.
-  noExternal: [/^@dynadash\//],
+  noExternal: [/^@supabody\//],
 });

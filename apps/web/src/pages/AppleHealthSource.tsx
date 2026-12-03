@@ -99,7 +99,7 @@ function Steps({ status }: { status: AppleHealthStatus }) {
       <summary>How to set up the shortcut</summary>
       <ol>
         <li>
-          On your iPhone, open <strong>Shortcuts</strong>, create a new shortcut and name it <strong>Dynadash Sync</strong>.
+          On your iPhone, open <strong>Shortcuts</strong>, create a new shortcut and name it <strong>Supabody Sync</strong>.
         </li>
         <li>
           Add a <strong>Text</strong> action with your sync token and one with this address:
@@ -161,7 +161,7 @@ export function AppleHealthSource({ provider }: { provider: ProviderInfo }) {
       {!link ? (
         <div className="stack">
           <p>
-            Apple Health has no web service to connect to. Until the Dynadash app exists, a Shortcut on your iPhone can send the data. You build it once; it takes about fifteen minutes. Start by creating a sync
+            Apple Health has no web service to connect to. Until the Supabody app exists, a Shortcut on your iPhone can send the data. You build it once; it takes about fifteen minutes. Start by creating a sync
             token for it.
           </p>
           <div>

@@ -1,4 +1,4 @@
-import { PACE_SPORTS, type Sport } from "@dynadash/shared";
+import { PACE_SPORTS, type Sport } from "@supabody/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { ApiError, type Streams, api } from "../api.js";

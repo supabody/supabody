@@ -1,4 +1,4 @@
-import { METRIC_TYPES, metricByCode } from "@dynadash/shared";
+import { METRIC_TYPES, metricByCode } from "@supabody/shared";
 import { Hono } from "hono";
 import { getAthleteSettings } from "../athlete.js";
 import type { Db } from "../db/client.js";

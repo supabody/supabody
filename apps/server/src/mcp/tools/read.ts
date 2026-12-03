@@ -1,4 +1,4 @@
-import { CLINICAL_METRIC_CODES, METRIC_TYPES, SPORTS, metricByCode } from "@dynadash/shared";
+import { CLINICAL_METRIC_CODES, METRIC_TYPES, SPORTS, metricByCode } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -33,7 +33,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
     title: "Get overview",
     description:
       "Start here. Returns who the user is (age, sex, time zone, preferred units), today's date for them, which data sources are connected and how fresh their data is, " +
-      "which data categories they allow Dynadash to store, their current thresholds, current training load, today's readiness (see get_readiness), and a summary of the last 7 days. " +
+      "which data categories they allow Supabody to store, their current thresholds, current training load, today's readiness (see get_readiness), and a summary of the last 7 days. " +
       "Call this once at the start of a conversation before other tools.",
     access: "read",
     input: {},
@@ -191,7 +191,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
   defineTool(server, ctx, z, {
     name: "list_metric_types",
     title: "List metric types",
-    description: "Lists every health metric Dynadash can store, with its code, unit and whether the user has any data for it. Use the codes with get_daily_metrics and log_measurement.",
+    description: "Lists every health metric Supabody can store, with its code, unit and whether the user has any data for it. Use the codes with get_daily_metrics and log_measurement.",
     access: "read",
     input: {},
     run: async () => {
@@ -230,7 +230,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
       if (unknown.length) throw new ToolError(`Unknown metric code(s): ${unknown.join(", ")}. Call list_metric_types for valid codes.`);
       const clinical = input.metrics.filter((code) => CLINICAL_METRIC_CODES.has(code));
       if (clinical.length && !ctx.scopes.has("clinical:read")) {
-        throw new ToolError(`This connection is not allowed to read clinical readings (${clinical.join(", ")}). The user can allow it by reconnecting Dynadash and ticking clinical readings.`);
+        throw new ToolError(`This connection is not allowed to read clinical readings (${clinical.join(", ")}). The user can allow it by reconnecting Supabody and ticking clinical readings.`);
       }
       const range = dateRange(ctx, input.from, input.to, 30, 1100);
       const metrics = await getDailyMetrics(db, userId, input.metrics, range.from, range.to);

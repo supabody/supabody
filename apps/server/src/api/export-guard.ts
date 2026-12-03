@@ -10,7 +10,7 @@ import path from "node:path";
  */
 
 /** The CSV export keeps its rows in a folder with this prefix, inside exportTmpDir(). */
-export const EXPORT_TMP_PREFIX = "dynadash-export-";
+export const EXPORT_TMP_PREFIX = "supabody-export-";
 export const exportTmpDir = (): string => tmpdir();
 
 /** A folder untouched for this long belongs to no running export: none takes anywhere near a day. */

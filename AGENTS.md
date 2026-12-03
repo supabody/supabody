@@ -1,6 +1,6 @@
-# Working on Dynadash
+# Working on Supabody
 
-Dynadash is an AI-native health data foundation: it collects activity, health, nutrition and
+Supabody is an AI-native health data foundation: it collects activity, health, nutrition and
 training-plan data and exposes it to the user's own AI assistant through an MCP server. All code in
 this repository is written by coding agents; this file is the contract they work under.
 
@@ -70,7 +70,7 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
 11. **Secrets.** No credentials in the repository. Provider tokens are encrypted before storage.
 12. **Licensing.** The project is AGPL-3.0. Code may be ported from MIT, Apache-2.0, GPL-3.0 and
     AGPL-3.0 sources with attribution in the file header; never from unlicensed or GPL-2.0-only code.
-13. **No medical claims** in UI text, tool descriptions or docs. Dynadash provides training and
+13. **No medical claims** in UI text, tool descriptions or docs. Supabody provides training and
     wellness information, not medical advice.
 14. **Providers.** An adapter maps provider payloads to canonical records and hands them to the
     sync session; it never touches the database. Every adapter works in both credential modes it
@@ -135,8 +135,8 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     call a write tool only if the tool is listed in `WIDGET_WRITE_TOOLS` (`mcp/widgets.ts`) and sets
     `calledFromWidget`; today that is `import_meals` alone, and a test fails if the list grows. Such
     a write starts only from a button the user presses, never on load or from a tool result. Code
-    a widget imports from `packages/shared` comes through `@dynadash/shared/widgets` or
-    `@dynadash/shared/diary`, which stay free of Zod and Node types. Missing is shown as "not recorded". No
+    a widget imports from `packages/shared` comes through `@supabody/shared/widgets` or
+    `@supabody/shared/diary`, which stay free of Zod and Node types. Missing is shown as "not recorded". No
     advice, scores or colours that judge. Strings live in the widget's `strings.ts`. A new widget
     needs a key in `packages/shared/src/widgets.ts`, a fixture from a real tool call
     (`WRITE_WIDGET_FIXTURES=1` on `apps/server/test/widgets.test.ts`), a render test and a case in
@@ -151,7 +151,7 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     `packages/shared/src/diary-csv.ts`) and regular expressions without overlapping quantifiers.
     `/mcp` refuses bodies over `MCP_MAX_BODY_BYTES`.
 29. **Public repository.** This repository is public. Never commit credentials, server
-    addresses, personal data or anything about how dynadash.com itself is deployed; that lives in a
+    addresses, personal data or anything about how supabody.com itself is deployed; that lives in a
     separate private repository. Every page links to the running version's source (`SOURCE_URL`,
     `GIT_COMMIT`; AGPL-3.0 section 13): keep that link when changing the layout.
 30. **Web app UI uses shadcn/ui.** New and reworked screens in `apps/web` are built from the

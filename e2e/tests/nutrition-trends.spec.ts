@@ -4,8 +4,8 @@ import pg from "pg";
 import { noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
-const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
-const DB_NAME = process.env.E2E_DATABASE_NAME ?? "dynadash_e2e";
+const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://supabody:supabody@localhost:5437/postgres";
+const DB_NAME = process.env.E2E_DATABASE_NAME ?? "supabody_e2e";
 
 /** Six weeks of meals as the assistant's tools would have stored them, with one day left empty and goals that change once. */
 async function seed(userId: string, today: string) {

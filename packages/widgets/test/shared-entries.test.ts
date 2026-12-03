@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * The entries a chat widget imports (`@dynadash/shared/widgets`, `@dynadash/shared/diary`)
+ * The entries a chat widget imports (`@supabody/shared/widgets`, `@supabody/shared/diary`)
  * end up in a document a host loads into a chat, so nothing they reach may pull in Zod
  * or a Node module.
  */
@@ -28,7 +28,7 @@ describe("the entries a widget imports", () => {
   });
 
   it("the diary entry carries the reader, the chunking and the field names, and no schema", async () => {
-    const diary = await import("@dynadash/shared/diary");
+    const diary = await import("@supabody/shared/diary");
     expect(typeof diary.readDiaryCsv).toBe("function");
     expect(typeof diary.chunkImportMeals).toBe("function");
     expect(diary.DIARY_FIELDS).toContain("energyKcal");

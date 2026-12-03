@@ -1,4 +1,4 @@
-import type { ConsentCategory, WorkoutBlock, WorkoutThresholds } from "@dynadash/shared";
+import type { ConsentCategory, WorkoutBlock, WorkoutThresholds } from "@supabody/shared";
 import type { Config } from "../config.js";
 import type { CanonicalBatch, CanonicalWorkout } from "../ingest/canonical.js";
 import type { IngestResult } from "../ingest/writer.js";
@@ -34,7 +34,7 @@ export interface SyncSession {
   /** What the user allowed at the provider (comma-separated), as last recorded. Replace through saveScopes. */
   scopes: string | null;
   saveScopes(scopes: string | null): Promise<void>;
-  /** Whether the user lets Dynadash store this category. Sensitive categories are not even fetched without it. */
+  /** Whether the user lets Supabody store this category. Sensitive categories are not even fetched without it. */
   allows(category: ConsentCategory): boolean;
   /** Plans history requests for this connection in the background (adapters with `backfill`). */
   requestBackfill(): Promise<void>;
@@ -125,7 +125,7 @@ export interface ProviderAdapter {
 
 /** A planned workout in the form adapters turn into the provider's own format. */
 export interface PushableWorkout {
-  /** Dynadash's id of the planned workout. */
+  /** Supabody's id of the planned workout. */
   id: string;
   name: string;
   description: string | null;

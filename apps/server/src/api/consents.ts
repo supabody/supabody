@@ -1,4 +1,4 @@
-import { CURRENT_POLICY_VERSION, type Consent, consentCategorySchema, consentUpdateSchema } from "@dynadash/shared";
+import { CURRENT_POLICY_VERSION, type Consent, consentCategorySchema, consentUpdateSchema } from "@supabody/shared";
 import { desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";

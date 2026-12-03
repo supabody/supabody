@@ -130,7 +130,7 @@ describe("goals, plans and templates", () => {
   it("needs the user's consent to store activity data", async () => {
     const user = await t.createUser("plan-noconsent@example.com", ["assistant_access"]);
     const { call, client } = await t.connectAssistant(user.api);
-    await expect(call("set_goal", { name: "Race", date: day(30) })).rejects.toThrow(/has not allowed Dynadash to store "Activities"/);
+    await expect(call("set_goal", { name: "Race", date: day(30) })).rejects.toThrow(/has not allowed Supabody to store "Activities"/);
     await expect(call("plan_workouts", { workouts: [{ date: day(1), sport: "running", name: "Easy" }] })).rejects.toThrow(/Activities/);
     await client.close();
   });

@@ -52,7 +52,7 @@ export function ConsentPage() {
 
   return (
     <main className="page narrow">
-      <h1>Connect {name} to Dynadash?</h1>
+      <h1>Connect {name} to Supabody?</h1>
       {host && (
         <p className="hint">
           You will be sent back to <strong>{host}</strong>. Only continue if you started this from your assistant.
@@ -62,7 +62,7 @@ export function ConsentPage() {
         {requested.includes("data:read") && (
           <li>
             <strong>Read your data</strong>
-            <div className="hint">Workouts, daily health metrics, sleep, body measurements, thresholds and notes that you store in Dynadash.</div>
+            <div className="hint">Workouts, daily health metrics, sleep, body measurements, thresholds and notes that you store in Supabody.</div>
           </li>
         )}
         {requested
@@ -86,7 +86,7 @@ export function ConsentPage() {
         )}
       </ul>
       <p className="notice">
-        What {name} reads is sent to the company that runs it and handled under that company's terms and privacy policy, not Dynadash's. Allowing this also switches on “AI assistant access” in your privacy settings.
+        What {name} reads is sent to the company that runs it and handled under that company's terms and privacy policy, not Supabody's. Allowing this also switches on “AI assistant access” in your privacy settings.
       </p>
       <div className="row">
         <button onClick={() => decide.mutate(true)} disabled={decide.isPending}>

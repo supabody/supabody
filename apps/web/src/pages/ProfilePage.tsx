@@ -1,4 +1,4 @@
-import { type Profile, type ProfileUpdate, profileUpdateSchema } from "@dynadash/shared";
+import { type Profile, type ProfileUpdate, profileUpdateSchema } from "@supabody/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { api } from "../api.js";

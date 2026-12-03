@@ -88,7 +88,7 @@ export async function storeUpload(db: Db, userId: string, filename: string, file
       return outcome;
     }
     const zip = await openZip(filePath);
-    const work = await mkdtemp(path.join(tmpdir(), "dynadash-zip-"));
+    const work = await mkdtemp(path.join(tmpdir(), "supabody-zip-"));
     try {
       await new Promise<void>((resolve, reject) => {
         zip.on("error", reject);
@@ -147,7 +147,7 @@ export async function storeUpload(db: Db, userId: string, filename: string, file
 
 /** Streams a request body to a temporary file, enforcing the upload size limit. */
 export async function saveToTempFile(body: ReadableStream<Uint8Array>): Promise<{ filePath: string; cleanup: () => Promise<void> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "dynadash-upload-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "supabody-upload-"));
   const filePath = path.join(dir, "upload");
   const cleanup = () => rm(dir, { recursive: true, force: true });
   let received = 0;

@@ -14,14 +14,14 @@ describe("public endpoints", () => {
     expect(await (await t.app.request("/healthz")).json() as any).toEqual({ status: "ok" });
     expect(await (await t.app.request("/api/config")).json() as any).toEqual({
       signInMethods: { magicLink: true, google: false, apple: false },
-      source: { url: "https://github.com/dynadashcom/dynadash" },
+      source: { url: "https://github.com/supabody/supabody" },
     });
   });
 
   it("names the source of the running version, as the AGPL asks", () => {
     const base = { DATABASE_URL: "postgres://x", PUBLIC_URL: "https://health.example.org", AUTH_SECRET: "x".repeat(32) };
-    expect(loadConfig(base).source).toEqual({ url: "https://github.com/dynadashcom/dynadash", commit: undefined });
-    expect(loadConfig({ ...base, SOURCE_URL: "https://git.example.org/me/dynadash", GIT_COMMIT: "0123abcd" }).source).toEqual({ url: "https://git.example.org/me/dynadash", commit: "0123abcd" });
+    expect(loadConfig(base).source).toEqual({ url: "https://github.com/supabody/supabody", commit: undefined });
+    expect(loadConfig({ ...base, SOURCE_URL: "https://git.example.org/me/supabody", GIT_COMMIT: "0123abcd" }).source).toEqual({ url: "https://git.example.org/me/supabody", commit: "0123abcd" });
     expect(() => loadConfig({ ...base, GIT_COMMIT: "not a commit" })).toThrow(/GIT_COMMIT/);
   });
 

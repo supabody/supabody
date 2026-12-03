@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tool results are checked field by field */
-import { HEADLINE_KEYS, type HeadlineNutrient, type MealType, NUTRITION_GOAL_KEYS, type NutrientValues, type NutritionGoalValues } from "@dynadash/shared";
+import { HEADLINE_KEYS, type HeadlineNutrient, type MealType, NUTRITION_GOAL_KEYS, type NutrientValues, type NutritionGoalValues } from "@supabody/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addDays, localDateInZone } from "../src/ingest/time.js";
 import { WEEKLY_SUMMARY_URI } from "../src/mcp/tools/nutrition-insights.js";

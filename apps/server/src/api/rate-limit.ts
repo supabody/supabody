@@ -5,7 +5,7 @@ export const DEFAULT_MAX_KEYS = 20_000;
 
 /**
  * A sliding-window request counter kept in memory. Good for one process, which is what
- * Dynadash is (one container plus Postgres); with several web processes each keeps its own count.
+ * Supabody is (one container plus Postgres); with several web processes each keeps its own count.
  *
  * At most `maxKeys` keys are tracked. When a new key does not fit, the key whose latest
  * request is oldest is dropped. A key that stays keeps its exact count; a dropped key

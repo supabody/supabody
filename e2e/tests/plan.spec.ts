@@ -5,11 +5,11 @@ import pg from "pg";
 import { allowStorage, noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
-const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
+const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://supabody:supabody@localhost:5437/postgres";
 
 function database() {
   const url = new URL(ADMIN_URL);
-  url.pathname = `/${process.env.E2E_DATABASE_NAME ?? "dynadash_e2e"}`;
+  url.pathname = `/${process.env.E2E_DATABASE_NAME ?? "supabody_e2e"}`;
   return new pg.Client({ connectionString: url.toString() });
 }
 

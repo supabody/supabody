@@ -118,8 +118,8 @@ const CASES: Array<{ key: string; name: string; fixture: string; heading: string
   { key: "weight-trend", name: "weight-trend-empty", fixture: "empty-weight-trend", heading: "Weight", text: "No weight readings in this window." },
   { key: "nutrition-digest", name: "nutrition-digest-day", fixture: "nutrition-digest-day", heading: "Nutrition recap", text: "Against your goals" },
   { key: "nutrition-digest", name: "nutrition-digest-range", fixture: "nutrition-digest-range", heading: "Nutrition recap", text: "Average per day against your goals" },
-  { key: "meal-import", name: "meal-import-no-relay", fixture: "meal-import-start", heading: "Import a food diary", text: /does not let this view talk to Dynadash/ },
-  { key: "meal-import", name: "meal-import-blocked", fixture: "meal-import-start-blocked", heading: "Import a food diary", text: "This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes." },
+  { key: "meal-import", name: "meal-import-no-relay", fixture: "meal-import-start", heading: "Import a food diary", text: /does not let this view talk to Supabody/ },
+  { key: "meal-import", name: "meal-import-blocked", fixture: "meal-import-start-blocked", heading: "Import a food diary", text: "This connection is read-only. To change data, the user needs to reconnect Supabody and allow changes." },
   { key: "nutrition-digest", name: "nutrition-digest-empty", fixture: "empty-nutrition-digest", heading: "Nutrition recap", text: "No meal is logged for this day." },
 ];
 
@@ -152,7 +152,7 @@ test("details open on request, or from the start when the user prefers that", as
   await expect(widget.getByRole("row", { name: /Sodium/ })).toContainText("Under the limit");
 
   const meta = structuredClone(result._meta!) as Record<string, { expanded: boolean }>;
-  meta["dynadash.com/widget"]!.expanded = true;
+  meta["supabody.com/widget"]!.expanded = true;
   widget = await openInHost(page, bundle("goal-progress"), { theme: "dark", result: { ...result, _meta: meta } });
   await expect(widget.getByRole("table", { name: "Every goal" })).toBeVisible();
   await checkShown(page, widget, "goal-progress-expanded", "dark", testInfo.project.name);
@@ -207,7 +207,7 @@ test("weight and digest read another window through the host, and only when the 
 
   // Pounds when the user reads weight in pounds.
   const pounds = fixture("weight-trend");
-  (pounds._meta!["dynadash.com/widget"] as { weightUnit: string }).weightUnit = "lb";
+  (pounds._meta!["supabody.com/widget"] as { weightUnit: string }).weightUnit = "lb";
   widget = await openInHost(page, bundle("weight-trend"), { theme: "light", result: pounds });
   await expect(widget.getByText("172.6 lb").first()).toBeVisible();
   await checkShown(page, widget, "weight-trend-lb", "light", testInfo.project.name);
@@ -252,7 +252,7 @@ test("the importer reads a file from the device, waits for the date order, check
       takesNotes: true,
       replies: {
         preview_meal_import: [checked(98, 2), checked(44, 0)],
-        import_meals: [saved(98, { alreadyImported: 2, from: "2026-01-01", to: "2026-05-02", rows: [{ line: 2, status: "already_imported" }, { line: 3, status: "already_imported" }] }), saved(43, { failed: 1, from: "2026-05-03", to: "2026-06-12", rows: [{ line: 140, status: "failed", problem: "Dynadash could not save this meal. Send it again; meals already imported are skipped." }] })],
+        import_meals: [saved(98, { alreadyImported: 2, from: "2026-01-01", to: "2026-05-02", rows: [{ line: 2, status: "already_imported" }, { line: 3, status: "already_imported" }] }), saved(43, { failed: 1, from: "2026-05-03", to: "2026-06-12", rows: [{ line: 140, status: "failed", problem: "Supabody could not save this meal. Send it again; meals already imported are skipped." }] })],
       },
     });
     await expect(widget.getByRole("heading", { level: 1 })).toHaveText("Import a food diary");
@@ -265,7 +265,7 @@ test("the importer reads a file from the device, waits for the date order, check
     await expect(widget.getByText("File from this device · diary.csv")).toBeVisible();
     await expect(widget.getByText("One of the dates in the file is Fri, 2 Jan 2026 when read day first, and Sun, 1 Feb 2026 when read month first.")).toBeVisible();
     await expect(widget.getByText("MyFitnessPal", { exact: true }).first()).toBeVisible();
-    const check = widget.getByRole("button", { name: "Check against Dynadash" });
+    const check = widget.getByRole("button", { name: "Check against Supabody" });
     await expect(check).toBeDisabled();
     await expect(widget.getByText("The first meals, to check")).toHaveCount(0);
     await expect(widget.getByLabel("Read column Calories as")).toHaveValue("energyKcal");
@@ -326,7 +326,7 @@ test("the importer reads a file from the device, waits for the date order, check
     // The model is told the outcome, in words that hold counts and no food.
     const notes = (await hostState(page)).notes;
     expect(notes).toHaveLength(1);
-    expect(notes[0]!.content[0]!.text).toContain("141 meals were imported, dated 2026-01-01 to 2026-06-12; 2 were already in Dynadash; 1 could not be saved (file lines 140). changeId 41");
+    expect(notes[0]!.content[0]!.text).toContain("141 meals were imported, dated 2026-01-01 to 2026-06-12; 2 were already in Supabody; 1 could not be saved (file lines 140). changeId 41");
     await expect(widget.getByText("Your assistant was told:")).toBeVisible();
     await checkShown(page, widget, "meal-import-done", theme, testInfo.project.name);
   }
@@ -340,9 +340,9 @@ test("the importer shows the tool's refusal and offers nothing more, can be stop
   await pickFile(widget, "diary.csv", ambiguousDiary());
   await widget.getByRole("button", { name: "Month first" }).click();
   await expect(widget.getByText("Sun, 1 Feb 2026 · no time · Breakfast")).toBeVisible();
-  await widget.getByRole("button", { name: "Check against Dynadash" }).click();
+  await widget.getByRole("button", { name: "Check against Supabody" }).click();
   await widget.getByRole("button", { name: "Import 200 meals" }).click();
-  await expect(widget.getByRole("alert")).toHaveText("This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes.");
+  await expect(widget.getByRole("alert")).toHaveText("This connection is read-only. To change data, the user needs to reconnect Supabody and allow changes.");
   await expect(widget.getByText("Nothing was saved.")).toBeVisible();
   await expect(widget.getByRole("button")).toHaveCount(0);
   await expect(widget.locator("input, select")).toHaveCount(0);
@@ -365,7 +365,7 @@ test("the importer shows the tool's refusal and offers nothing more, can be stop
   await expect(widget.getByText("File passed by your assistant")).toBeVisible();
   await expect(widget.getByRole("button", { name: "Day first" })).toHaveAttribute("aria-pressed", "true");
   expect((await hostState(page)).calls).toEqual([]);
-  await widget.getByRole("button", { name: "Check against Dynadash" }).click();
+  await widget.getByRole("button", { name: "Check against Supabody" }).click();
   await expect(widget.getByRole("button", { name: "Import 144 meals" })).toBeVisible();
   await widget.getByRole("button", { name: "Import 144 meals" }).click();
   await widget.getByRole("button", { name: "Stop after this part" }).click();

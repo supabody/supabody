@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type AlcoholUnit, type MealType, NUTRITION_GOAL_KEYS, type NutrientValues, type NutritionGoalValues, type OtherNutrientValues } from "@dynadash/shared";
+import { type AlcoholUnit, type MealType, NUTRITION_GOAL_KEYS, type NutrientValues, type NutritionGoalValues, type OtherNutrientValues } from "@supabody/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import {

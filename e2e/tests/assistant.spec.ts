@@ -37,7 +37,7 @@ test("an assistant connects: sign in, choose what it may do, return with a code"
   await expect(page.getByRole("status")).toContainText(email);
   await page.goto(await latestSignInLink(email));
 
-  await expect(page.getByRole("heading", { name: "Connect Test Assistant to Dynadash?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connect Test Assistant to Supabody?" })).toBeVisible();
   await expect(page.getByText("assistant.example", { exact: true })).toBeVisible();
   await expect(page.getByText("Read your data")).toBeVisible();
   await expect(page.getByText(/sent to the company that runs it/)).toBeVisible();

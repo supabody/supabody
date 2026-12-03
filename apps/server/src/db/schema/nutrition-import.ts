@@ -1,4 +1,4 @@
-import type { ImportApp } from "@dynadash/shared";
+import type { ImportApp } from "@supabody/shared";
 import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";

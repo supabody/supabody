@@ -9,7 +9,7 @@ import { Loading } from "./parts.js";
  * here without asking the server again. On another device it shows again only
  * while steps are still open.
  */
-const storageKey = (userId: string) => `dynadash.first-steps.hidden.${userId}`;
+const storageKey = (userId: string) => `supabody.first-steps.hidden.${userId}`;
 function readHidden(userId: string): boolean {
   try {
     return window.localStorage.getItem(storageKey(userId)) !== null;
@@ -41,7 +41,7 @@ function Step({ number, done, title, children, action }: { number: number; done:
 }
 
 /**
- * First-run guide: the three things that make Dynadash useful, each ticked off
+ * First-run guide: the three things that make Supabody useful, each ticked off
  * when it is done. It disappears when all are done or the user hides it;
  * `fallback` is shown in its place from then on.
  */
@@ -80,7 +80,7 @@ export function FirstSteps({ title, hasData = false, fallback = null }: { title:
         Three steps and your AI assistant can work with your data. {doneCount === 0 ? "None done yet." : `${doneCount} of 3 done.`}
       </p>
       <ol className="steps">
-        <Step number={1} done={storing} title="Choose what Dynadash may store" action={<Link to="/settings/privacy">Choose what to store</Link>}>
+        <Step number={1} done={storing} title="Choose what Supabody may store" action={<Link to="/settings/privacy">Choose what to store</Link>}>
           Nothing is stored until you allow it, one kind of data at a time: activities, sleep, body measurements and so on.
         </Step>
         <Step

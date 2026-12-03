@@ -1,4 +1,4 @@
-import { WIDGET_PROTOCOL_VERSION } from "@dynadash/shared/widgets";
+import { WIDGET_PROTOCOL_VERSION } from "@supabody/shared/widgets";
 
 /**
  * The widget's connection to whatever shows it. One implementation for every host:
@@ -112,7 +112,7 @@ export function connectHost(appName: string): Host {
   const request = (method: string, params: Record<string, unknown>, timeoutMs: number) =>
     new Promise<unknown>((resolve, reject) => {
       if (!parent) return reject(new Error("No host"));
-      const id = `dynadash-${++lastId}`;
+      const id = `supabody-${++lastId}`;
       const timer = window.setTimeout(() => {
         pending.delete(id);
         reject(new Error(`${method}: no answer from the host`));

@@ -1,4 +1,4 @@
-import { type ConsentCategory, type MetricCode, metricByCode } from "@dynadash/shared";
+import { type ConsentCategory, type MetricCode, metricByCode } from "@supabody/shared";
 import { z } from "zod";
 import type { CanonicalDailyValue } from "../../ingest/canonical.js";
 import { addDays, localDateInZone } from "../../ingest/time.js";
@@ -94,7 +94,7 @@ export type HealthBody = z.infer<typeof healthBodySchema>;
 export function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0]!;
   const where = issue.path.map((part, index) => (typeof part === "number" ? `[${part}]` : index ? `.${String(part)}` : String(part))).join("");
-  if (issue.code === "unrecognized_keys") return `${where ? `${where} has` : "The body has"} a field Dynadash does not know: ${issue.keys.join(", ")}.`;
+  if (issue.code === "unrecognized_keys") return `${where ? `${where} has` : "The body has"} a field Supabody does not know: ${issue.keys.join(", ")}.`;
   return where ? `${where} ${issue.message.replace(/^Invalid input.*$/, "is missing or has the wrong type")}.` : "The body must be { tz, days: [{ date, … }] }.";
 }
 
@@ -181,11 +181,11 @@ const CONSENT_LABEL: Partial<Record<ConsentCategory, string>> = { body: "body me
 /** The line a Shortcut shows after a sync started by hand. */
 export function healthSyncMessage(plan: HealthPlan): string {
   const days = new Set(plan.values.map((value) => value.localDate)).size;
-  const parts = [plan.values.length ? `Dynadash stored ${plan.values.length} ${plan.values.length === 1 ? "value" : "values"} for ${days} ${days === 1 ? "day" : "days"}.` : "Dynadash stored nothing new."];
+  const parts = [plan.values.length ? `Supabody stored ${plan.values.length} ${plan.values.length === 1 ? "value" : "values"} for ${days} ${days === 1 ? "day" : "days"}.` : "Supabody stored nothing new."];
   const refused = plan.skipped.filter((skip) => skip.reason === "not_allowed");
   if (refused.length) {
     const kinds = [...new Set(refused.map((skip) => CONSENT_LABEL[fieldConsent(HEALTH_FIELDS.find((field) => field.key === skip.field)!)]))].join(" and ");
-    parts.push(`Storing ${kinds} is switched off in Dynadash under Settings → Privacy and data.`);
+    parts.push(`Storing ${kinds} is switched off in Supabody under Settings → Privacy and data.`);
   }
   if (plan.skipped.some((skip) => skip.reason === "outside_window")) parts.push(`Only today and the ${HEALTH_WINDOW_DAYS - 1} days before are taken.`);
   if (plan.skipped.some((skip) => skip.reason === "implausible")) parts.push("Some values looked wrong and were left out.");

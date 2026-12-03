@@ -1,18 +1,18 @@
 # Apple Health (iPhone Shortcut)
 
-Apple Health keeps its data on the phone and has no web service, so a server cannot fetch from it. The full Apple Health and Health Connect integration comes with the Dynadash mobile app. Until then, a **Shortcut** you build once on your iPhone does the job, without any app:
+Apple Health keeps its data on the phone and has no web service, so a server cannot fetch from it. The full Apple Health and Health Connect integration comes with the Supabody mobile app. Until then, a **Shortcut** you build once on your iPhone does the job, without any app:
 
-- **Apple Health → Dynadash.** The shortcut reads a few daily values from Health and sends them to your Dynadash server.
-- **Dynadash → Apple Health** (optional, off until you switch it on). A second shortcut fetches the nutrition totals of finished days and writes them into Health.
+- **Apple Health → Supabody.** The shortcut reads a few daily values from Health and sends them to your Supabody server.
+- **Supabody → Apple Health** (optional, off until you switch it on). A second shortcut fetches the nutrition totals of finished days and writes them into Health.
 
 There is no ready-made shortcut file to download. A shortcut that reads Health has to be built on the phone it runs on, and a shared one would have to carry your server address anyway. The steps below build it by hand.
 
-> **What has and has not been tested.** The server side is tested (`apps/server/test/apple-health.test.ts`). The Shortcut steps are **not verified on a device**: Dynadash's developers could not run an iPhone. The steps for Active Energy and for writing nutrition totals follow the published build notes of the open-source project whose shortcuts Dynadash's route is modelled on (written for iOS 27); the steps marked *untested extension* go beyond those notes. Action names differ a little between iOS versions. Expect to adjust details, and use "Checks on your phone" at the end.
+> **What has and has not been tested.** The server side is tested (`apps/server/test/apple-health.test.ts`). The Shortcut steps are **not verified on a device**: Supabody's developers could not run an iPhone. The steps for Active Energy and for writing nutrition totals follow the published build notes of the open-source project whose shortcuts Supabody's route is modelled on (written for iOS 27); the steps marked *untested extension* go beyond those notes. Action names differ a little between iOS versions. Expect to adjust details, and use "Checks on your phone" at the end.
 
 ## 1. Create a sync token
 
-1. In Dynadash, open **Data sources**. Under **Apple Health**, select **Create sync token**.
-2. Copy the token (it starts with `ddah_`). It is shown once. Dynadash stores only a hash of it, so nobody can show it to you again; if you lose it, select **Replace token**.
+1. In Supabody, open **Data sources**. Under **Apple Health**, select **Create sync token**.
+2. Copy the token (it starts with `ddah_`). It is shown once. Supabody stores only a hash of it, so nobody can show it to you again; if you lose it, select **Replace token**.
 3. Note the address under **How to set up the shortcut**. It is `<your server>/api/apple-health/sync`.
 
 About the token:
@@ -22,7 +22,7 @@ About the token:
 - **Replace token** makes the old one stop working at once. **Revoke token** disconnects Apple Health; data already received stays until you delete it.
 - The token sits in the shortcut as text. Do not share that shortcut (a shared copy contains the token), and keep it on devices only you use. The Shortcuts app may sync it to your other Apple devices through iCloud. If the token may have leaked, replace it.
 
-## 2. Build the shortcut "Dynadash Sync"
+## 2. Build the shortcut "Supabody Sync"
 
 It sends today and the two days before on every run. Sending the same days again changes nothing: each day's value replaces the earlier one.
 
@@ -30,7 +30,7 @@ Before you start: in **Settings → Apps → Shortcuts**, set new shortcuts to o
 
 ### 2.1 Top of the shortcut
 
-1. **Text**: the sync address, e.g. `https://dynadash.example/api/apple-health/sync`. Then **Set Variable** `SyncURL`.
+1. **Text**: the sync address, e.g. `https://supabody.example/api/apple-health/sync`. Then **Set Variable** `SyncURL`.
 2. **Text**: your sync token. Then **Set Variable** `Token`.
 3. In the **Receive … from …** row at the very top, choose **Text** only, from **Nowhere**, and **If there's no input: Continue**.
 4. **Text** containing only **Shortcut Input** (no space or line break after it). Then **Set Variable** `Input`. Automations pass the text `auto` here, so they can stay quiet.
@@ -45,14 +45,14 @@ Before you start: in **Settings → Apps → Shortcuts**, set new shortcuts to o
    4. **Format Date** `DayStart`, custom format `yyyy-MM-dd` → **Set Variable** `DayText`.
    5. **Active energy.** **Number** `0` → **Set Variable** `Kcal`. Then **Find Health Samples**: type **Active Energy** (iOS 27 calls it **Active Calories**), filter **Start Date is between** `DayStart` and `DayEnd`, unit **kcal**, **Group By Day**. **Set Variable** `Samples`. **If** `Samples` has any value: **Get Details of Health Sample** → **Value**, **Calculate Statistics** → **Sum**, **Round Number** to a whole number, **Set Variable** `Kcal`. **End If**.
    6. *Untested extension — other totals.* Repeat step 5 with its own variable for **Steps** (`Steps`) and, if you want it, **Resting Energy** (`RestingKcal`, unit kcal).
-   7. *Untested extension — readings.* For **Weight** (unit **kg**), **Body Fat Percentage** and **Resting Heart Rate**: **Text** left empty → **Set Variable** `Weight`. **Find Health Samples** of that type between `DayStart` and `DayEnd`, **Sort by Start Date, Latest First**, **Limit** 1, no grouping. **If** it has any value: **Get Details of Health Sample** → **Value** → **Set Variable** `Weight`. **End If**. Check what Body Fat Percentage returns: Dynadash expects per cent (`18.5`). If your phone gives a fraction (`0.185`), multiply by 100 with **Calculate** first.
+   7. *Untested extension — readings.* For **Weight** (unit **kg**), **Body Fat Percentage** and **Resting Heart Rate**: **Text** left empty → **Set Variable** `Weight`. **Find Health Samples** of that type between `DayStart` and `DayEnd`, **Sort by Start Date, Latest First**, **Limit** 1, no grouping. **If** it has any value: **Get Details of Health Sample** → **Value** → **Set Variable** `Weight`. **End If**. Check what Body Fat Percentage returns: Supabody expects per cent (`18.5`). If your phone gives a fraction (`0.185`), multiply by 100 with **Calculate** first.
    8. **Text**, typed exactly, with the variables inserted (leave out the fields you do not read):
 
       ```
       {"date":"DayText","active_kcal":Kcal,"steps":Steps,"weight_kg":"Weight"}
       ```
 
-      Whole numbers go in without quotes. Readings that can have decimals go **inside quotes**: an iPhone set to most European regions writes `70,4`, which is only valid inside quotes. Dynadash reads `70,4` and `70.4` alike, and treats empty quotes as "no value".
+      Whole numbers go in without quotes. Readings that can have decimals go **inside quotes**: an iPhone set to most European regions writes `70,4`, which is only valid inside quotes. Supabody reads `70,4` and `70.4` alike, and treats empty quotes as "no value".
    9. **Add to Variable** `DayItems` (not Set Variable, which would keep only the last day).
 7. After the Repeat: **Combine Text** `DayItems` with the custom separator `,` → **Set Variable** `DaysJSON`.
 
@@ -60,19 +60,19 @@ Before you start: in **Settings → Apps → Shortcuts**, set new shortcuts to o
 
 8. **Text**: `{"tz":"PhoneTZ","days":[DaysJSON]}` with the two variables inserted.
 9. **Get Contents of URL** `SyncURL`: **Method** POST; **Headers** `Authorization` = `Bearer ` (with the space) followed by `Token`, and `Content-Type` = `application/json`; **Request Body** **File**, the Text from step 8. **Set Variable** `Reply`. Then **Text** containing **Contents of URL** → **Set Variable** `ReplyText`.
-10. **If** `Input` **is not** `auto`: **Get Dictionary Value** `message` in `Reply` (pick `Reply` explicitly) → **Show Notification** with it. **End If**. Dynadash always answers with a `message` meant to be shown as it is, for example "Dynadash stored 5 values for 3 days."
-11. **If** `ReplyText` **contains** `invalid_token`: **Show Notification** "The Dynadash sync token no longer works. Create a new one under Settings → Data sources." **End If**.
+10. **If** `Input` **is not** `auto`: **Get Dictionary Value** `message` in `Reply` (pick `Reply` explicitly) → **Show Notification** with it. **End If**. Supabody always answers with a `message` meant to be shown as it is, for example "Supabody stored 5 values for 3 days."
+11. **If** `ReplyText` **contains** `invalid_token`: **Show Notification** "The Supabody sync token no longer works. Create a new one under Settings → Data sources." **End If**.
 
 The first run asks for permission to read each Health type, and then whether the shortcut may send health data to your server. Choose **Always Allow**, or automatic runs stop at that question.
 
 ### 2.4 Run it automatically
 
-1. Create a second shortcut, **Dynadash Sync Auto**, with two actions: **Text** `auto`, then **Run Shortcut** `Dynadash Sync` with that Text as input and **Show While Running** off.
-2. Add automations that run **Dynadash Sync Auto** (in iOS 27 at the top of the shortcut, earlier in the **Automation** tab): for example **App → your assistant app → Is Opened**, **App → Health → Is Opened**, **Charger → Is Connected**, and a few **Time of Day** triggers. Choose **Run Immediately**.
+1. Create a second shortcut, **Supabody Sync Auto**, with two actions: **Text** `auto`, then **Run Shortcut** `Supabody Sync` with that Text as input and **Show While Running** off.
+2. Add automations that run **Supabody Sync Auto** (in iOS 27 at the top of the shortcut, earlier in the **Automation** tab): for example **App → your assistant app → Is Opened**, **App → Health → Is Opened**, **Charger → Is Connected**, and a few **Time of Day** triggers. Choose **Run Immediately**.
 
 Extra runs do no harm, and a missed run is caught up by the next one.
 
-## What Dynadash does with it
+## What Supabody does with it
 
 Request: `POST /api/apple-health/sync`, header `Authorization: Bearer <token>`, at most 8 days and 16 kB.
 
@@ -110,10 +110,10 @@ How it behaves:
 - Each day is written once, as one sample per nutrient at 12:00. If you add food to that day later, the next run writes the difference at 12:01, then 12:02, up to nine times. Changes under 20 kcal, 2 g, 10 mg or 100 mL are ignored.
 - Apple Health cannot be corrected from outside. If a day gets **lower** after it was written, the shortcut shows a notice that says how to delete the entries in Health and which total to enter by hand. Never use "Delete All Data from Shortcuts" in Health for this: it removes what every shortcut ever wrote.
 - A rise of more than half and more than 800 kcal after a day was written is treated as a possible logging mistake and announced instead of written.
-- Each run looks at the last 7 finished days. Dynadash keeps a record of what was written for 8 days; it is part of your data export and is deleted when you revoke the token or delete the account.
+- Each run looks at the last 7 finished days. Supabody keeps a record of what was written for 8 days; it is part of your data export and is deleted when you revoke the token or delete the account.
 - A nutrient where some foods of the day have no figure is sent as the sum of the known figures.
 
-### Build the shortcut "Dynadash Nutrition"
+### Build the shortcut "Supabody Nutrition"
 
 Add every **Log Health Sample** on the iPhone, and do not edit the finished shortcut on a Mac.
 
@@ -142,7 +142,7 @@ Add every **Log Health Sample** on the iPhone, and do not edit the finished shor
 7. **Get Dictionary Value** `notices` in `Reply` → **If** it has any value → **Combine Text** with new lines → **Show Notification**. **End If**.
 8. **If** `Input` **is not** `auto` → **Show Notification** "Apple Health is up to date." **End If**.
 
-For automatic runs, make **Dynadash Nutrition Auto** like in 2.4 (Text `auto` → Run Shortcut `Dynadash Nutrition`) and trigger it when **Health** is opened or an alarm is stopped. The first run by hand asks which Health types Shortcuts may write: allow all seven.
+For automatic runs, make **Supabody Nutrition Auto** like in 2.4 (Text `auto` → Run Shortcut `Supabody Nutrition`) and trigger it when **Health** is opened or an alarm is stopped. The first run by hand asks which Health types Shortcuts may write: allow all seven.
 
 ### How the two calls work
 
@@ -155,9 +155,9 @@ For automatic runs, make **Dynadash Nutrition Auto** like in 2.4 (Text `auto` �
  "notices":[],"status":{"sent_through":"2026-11-30","next_day_ready_at":"2026-12-03T03:00:00.000Z"}}
 ```
 
-- A key missing from `values` means nothing was recorded for it; Dynadash never sends 0 for something no meal carried. `incomplete`, when present, lists nutrients whose total is a lower bound.
+- A key missing from `values` means nothing was recorded for it; Supabody never sends 0 for something no meal carried. `incomplete`, when present, lists nutrients whose total is a lower bound.
 - The call takes a two-minute lease, so two runs never write the same day twice; a second run meanwhile gets `busy`. The final `done` confirmation with that `lease_until` hands it back.
-- `POST /api/apple-health/nutrition/ack` takes the entry exactly as it was received. Confirming is safe to repeat. Dynadash records what the phone says it logged.
+- `POST /api/apple-health/nutrition/ack` takes the entry exactly as it was received. Confirming is safe to repeat. Supabody records what the phone says it logged.
 - An entry fetched three times without being confirmed is no longer offered to automatic runs (`?mode=auto`); a notice asks you to check that Shortcuts may write to Health (Health → Sharing → Apps → Shortcuts). A run by hand offers it again.
 - If the switch is off, or storing nutrition data is not allowed under Settings → Privacy and data, both calls answer `not_enabled`.
 
@@ -166,14 +166,14 @@ For automatic runs, make **Dynadash Nutrition Auto** like in 2.4 (Text `auto` �
 Because none of this was run on a device, check these once:
 
 1. The number the shortcut sends for Active Energy matches **Health → Browse → Activity → Active Energy** for today. If it is higher, grouping by day did not merge overlapping iPhone and Watch samples.
-2. Run it on a day with more than 1,000 kcal or steps. If Dynadash answers that a value "must be a plain number", the phone inserted a thousands separator: round the number and check the Text action.
-3. After a run by hand, **Data sources → Apple Health → Recent updates** shows the run, and the values appear under Health in Dynadash.
-4. Run it twice. Values in Dynadash do not double.
-5. An automation run with the phone locked still sends (Health data is locked while the phone is; a run may then read 0, which Dynadash ignores).
+2. Run it on a day with more than 1,000 kcal or steps. If Supabody answers that a value "must be a plain number", the phone inserted a thousands separator: round the number and check the Text action.
+3. After a run by hand, **Data sources → Apple Health → Recent updates** shows the run, and the values appear under Health in Supabody.
+4. Run it twice. Values in Supabody do not double.
+5. An automation run with the phone locked still sends (Health data is locked while the phone is; a run may then read 0, which Supabody ignores).
 6. For the nutrition shortcut: samples land on the entry's own date, also with the phone set to another language, and the confirmation (`/ack`) answers `"applied":1`. If it answers `bad_request`, show the Text of step 5.5 in an alert to see what was sent.
 
 ## For people running a server
 
 Nothing to configure. The Shortcut calls `PUBLIC_URL`, so the server must be reachable from the phone over HTTPS. The limits are counted in memory per process.
 
-**Behind a reverse proxy, `TRUST_PROXY=true` must be set** (`compose.proxy.yml` sets it; with your own nginx, Traefik or Caddy, put it in `.env`). Dynadash counts requests and wrong tokens per caller address: an IPv4 address, or an IPv6 /64 network. With `TRUST_PROXY=false` it uses the address of the connection, and behind a proxy that is the proxy for every request. All Shortcut users then share one count: together they get 120 requests a minute, and ten wrong tokens from anyone lock everyone out for up to ten minutes. With `TRUST_PROXY=true` Dynadash takes the last address in `X-Forwarded-For`, the one your proxy added, so the proxy has to set that header. Leave it `false` when the container is reached directly; otherwise a caller could send any address in that header.
+**Behind a reverse proxy, `TRUST_PROXY=true` must be set** (`compose.proxy.yml` sets it; with your own nginx, Traefik or Caddy, put it in `.env`). Supabody counts requests and wrong tokens per caller address: an IPv4 address, or an IPv6 /64 network. With `TRUST_PROXY=false` it uses the address of the connection, and behind a proxy that is the proxy for every request. All Shortcut users then share one count: together they get 120 requests a minute, and ten wrong tokens from anyone lock everyone out for up to ten minutes. With `TRUST_PROXY=true` Supabody takes the last address in `X-Forwarded-For`, the one your proxy added, so the proxy has to set that header. Leave it `false` when the container is reached directly; otherwise a caller could send any address in that header.

@@ -26,7 +26,7 @@ export function AppShell({ email, onSignOut, signingOut, children }: { email: st
     <div className="min-h-dvh md:flex">
       <aside className="hidden md:flex md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:flex-col md:border-r md:bg-card md:px-3 md:py-4">
         <Link to="/" className="brand px-3 pb-4 text-lg font-display">
-          Dynadash
+          Supabody
         </Link>
         <nav aria-label="Main" className="flex flex-col gap-1">
           {MAIN_NAV.map((item) => (
@@ -51,7 +51,7 @@ export function AppShell({ email, onSignOut, signingOut, children }: { email: st
 
       <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-4 py-2 md:hidden">
         <Link to="/" className="brand font-display">
-          Dynadash
+          Supabody
         </Link>
         <Link to="/settings" aria-label="Settings" className="rounded-md p-2 text-muted-foreground hover:bg-accent data-[status=active]:bg-accent data-[status=active]:text-foreground">
           <Settings aria-hidden className="size-5" />

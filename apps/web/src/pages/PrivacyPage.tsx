@@ -1,4 +1,4 @@
-import type { ConsentCategory } from "@dynadash/shared";
+import type { ConsentCategory } from "@supabody/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { type ConsentState, api } from "../api.js";
@@ -49,7 +49,7 @@ export function PrivacyPage({ email }: { email: string }) {
     <section className="narrow">
       <h1>Privacy and data</h1>
 
-      <h2>What Dynadash may store</h2>
+      <h2>What Supabody may store</h2>
       <p className="hint">Health data is stored only for the categories you switch on. You can change these at any time.</p>
       {consents.isError && <p role="alert">Could not load your choices.</p>}
       <ul className="consents">

@@ -1,7 +1,7 @@
 import {
   DAILY_GOALS, type DailyGoalKey, type DayValue, ENERGY_ZONE_FLOOR, type HeadlineNutrient, INSIGHT_METRICS, type InsightMetric, MEAL_TYPES, type MealPattern, type MealPatterns, type MealType, type MetricTrend,
   type NutritionTrends, PERIOD_COUNTS, type PatternGroup, type PatternKind, type PeriodAverages, type PeriodRow, TREND_WINDOWS, type TrendGrouping, type WindowStats, isSparseNutrient, judgeGoal,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { events, mealDetails, mealItems } from "../db/schema/index.js";
@@ -15,7 +15,7 @@ import { type NutritionDay, type NutritionGoals, getGoalHistory, getNutritionDay
  * calendar week, month, quarter or year, and meal patterns. The functions named
  * compute* are pure; the get* functions load what they need and call them.
  *
- * The rules, each chosen for Dynadash (missing is not zero):
+ * The rules, each chosen for Supabody (missing is not zero):
  * - A day counts for a nutrient only when it has meals and the nutrient's total is
  *   whole: days with nothing logged, days where the nutrient was not recorded and
  *   days where only some items carry it are left out, and every average says how many

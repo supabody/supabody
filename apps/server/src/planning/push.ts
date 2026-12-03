@@ -23,14 +23,14 @@ const FAILURE_TEXT: Record<string, string> = {
 };
 
 export const PAUSED_TEXT =
-  "Sending is paused because the user switched off \"Activities\" under Settings → Privacy and data in Dynadash. Upcoming workouts already sent are removed from this calendar; sending starts again when they switch it back on.";
+  "Sending is paused because the user switched off \"Activities\" under Settings → Privacy and data in Supabody. Upcoming workouts already sent are removed from this calendar; sending starts again when they switch it back on.";
 
 export interface PushTarget {
   provider: string;
   name: string;
   /** Whether this connection can receive workouts at all. */
   supported: boolean;
-  /** Whether workouts are being sent: the user switched sending on and lets Dynadash keep activity data. */
+  /** Whether workouts are being sent: the user switched sending on and lets Supabody keep activity data. */
   enabled: boolean;
   /** Why nothing is sent (it cannot receive workouts, or sending is paused) and what to do instead. */
   reason?: string;
@@ -101,7 +101,7 @@ export function createPlanning(deps: { db: Db; providers: Pick<Providers, "pushT
       readConsents(db, userId),
     ]);
     // Plans belong to the "activity" category. Without the user's consent to it nothing of the plan leaves
-    // Dynadash, and what was sent for the coming days is taken back, exactly as when sending is switched off.
+    // Supabody, and what was sent for the coming days is taken back, exactly as when sending is switched off.
     const allowed = consents.some((consent) => consent.category === "activity" && consent.granted);
     return connected.map((target) => {
       const switchedOn = target.supported && settings.some((setting) => setting.provider === target.provider && setting.enabled);

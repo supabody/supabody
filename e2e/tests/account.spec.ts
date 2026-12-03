@@ -5,7 +5,7 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
   const email = `e2e-${testInfo.project.name}@example.com`;
   await signIn(page, email);
 
-  await expect(page.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Supabody" })).toBeVisible();
   await noSidewaysScroll(page);
   await openSettings(page, "Profile");
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
@@ -42,7 +42,7 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
   await expect(deleteButton).toBeDisabled();
   await page.getByLabel(`Type ${email} to confirm`).fill(email);
   await deleteButton.click();
-  await expect(page.getByRole("heading", { name: "Sign in to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Supabody" })).toBeVisible();
 });
 
 test("signing out returns to the sign-in page", async ({ page }, testInfo) => {
@@ -50,15 +50,15 @@ test("signing out returns to the sign-in page", async ({ page }, testInfo) => {
   // On phones signing out is under Settings; on wide screens it is in the left menu as well.
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading", { name: "Sign in to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Supabody" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Sign in to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Supabody" })).toBeVisible();
 });
 
 test("every page links to the source of the running version (AGPL-3.0, section 13)", async ({ page }, testInfo) => {
   await page.goto("/");
   const link = page.getByRole("contentinfo").getByRole("link", { name: "Source code" });
-  await expect(link).toHaveAttribute("href", /^https:\/\/github\.com\/dynadashcom\/dynadash/);
+  await expect(link).toHaveAttribute("href", /^https:\/\/github\.com\/supabody\/supabody/);
   await signIn(page, `e2e-source-${testInfo.project.name}@example.com`);
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Source code" })).toBeVisible();
   await noSidewaysScroll(page);

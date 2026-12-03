@@ -3,22 +3,22 @@ import { z } from "zod";
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 const optional = z.preprocess(emptyToUndefined, z.string().optional());
 
-/** The public repository of Dynadash. */
-export const DEFAULT_SOURCE_URL = "https://github.com/dynadashcom/dynadash";
+/** The public repository of Supabody. */
+export const DEFAULT_SOURCE_URL = "https://github.com/supabody/supabody";
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   PUBLIC_URL: z.url(),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   PORT: z.coerce.number().int().positive().default(3000),
-  DYNADASH_ROLE: z.enum(["all", "web", "worker"]).default("all"),
+  SUPABODY_ROLE: z.enum(["all", "web", "worker"]).default("all"),
   SMTP_URL: optional,
-  MAIL_FROM: z.preprocess(emptyToUndefined, z.string().default("Dynadash <no-reply@localhost>")),
+  MAIL_FROM: z.preprocess(emptyToUndefined, z.string().default("Supabody <no-reply@localhost>")),
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
   APPLE_CLIENT_ID: optional,
   APPLE_CLIENT_SECRET: optional,
-  /** Set to true when Dynadash runs behind a reverse proxy that sets X-Forwarded-For. */
+  /** Set to true when Supabody runs behind a reverse proxy that sets X-Forwarded-For. */
   TRUST_PROXY: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("false")),
   /**
    * Header the trusted proxy names the client in, read before X-Forwarded-For when TRUST_PROXY is true:
@@ -101,7 +101,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     publicUrl: e.PUBLIC_URL.replace(/\/$/, ""),
     authSecret: e.AUTH_SECRET,
     port: e.PORT,
-    role: e.DYNADASH_ROLE,
+    role: e.SUPABODY_ROLE,
     smtpUrl: e.SMTP_URL,
     mailFrom: e.MAIL_FROM,
     google:

@@ -20,7 +20,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await page.route("https://assistant.example/**", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Back at the assistant</h1>" }));
 
   const guide = page.getByRole("region", { name: "Getting started" });
-  await expect(guide.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Welcome to Supabody" })).toBeVisible();
   await expect(guide).toContainText("None done yet.");
   await expect(guide.getByRole("listitem")).toHaveCount(3);
   await expect(guide.getByText("Done", { exact: true })).toHaveCount(0);
@@ -34,7 +34,7 @@ test("a new user is guided through the first steps, then sees and disconnects th
   await expect(page.getByRole("checkbox", { name: /^Activities/ })).toBeChecked();
   await openMenu(page, "Today");
   await expect(guide).toContainText("1 of 3 done.");
-  await expect(guide.getByRole("listitem").filter({ hasText: "Choose what Dynadash may store" })).toContainText("Done");
+  await expect(guide.getByRole("listitem").filter({ hasText: "Choose what Supabody may store" })).toContainText("Done");
   await expect(guide.getByRole("link", { name: "Choose what to store" })).toHaveCount(0);
 
   // Step 2: bring in data.
@@ -128,9 +128,9 @@ test("the guide can be hidden and stays hidden", async ({ page }, testInfo) => {
   await guide.getByRole("button", { name: "Hide this guide" }).click();
   await expect(guide).toHaveCount(0);
   // The plain explanation of how data gets in takes its place while there is nothing to show.
-  await expect(page.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Supabody" })).toBeVisible();
   await expect(page.getByText("You can get data in three ways:")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Supabody" })).toBeVisible();
   await expect(guide).toHaveCount(0);
 });

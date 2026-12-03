@@ -1,6 +1,6 @@
 name: Release image
 # Publishes the Docker image for self-hosters when a version tag (v1.2.3) is pushed:
-#   ghcr.io/dynadashcom/dynadash:1.2.3 and :latest
+#   ghcr.io/supabody/supabody:1.2.3 and :latest
 # docker/setup.sh still builds from the checkout; the image is for those who prefer to pull.
 on:
   push:

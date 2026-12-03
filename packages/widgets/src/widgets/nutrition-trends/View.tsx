@@ -1,4 +1,4 @@
-import type { InsightMetric, MetricTrend, NutritionTrends, PeriodRow, TrendGrouping, TrendWindow } from "@dynadash/shared";
+import type { InsightMetric, MetricTrend, NutritionTrends, PeriodRow, TrendGrouping, TrendWindow } from "@supabody/shared";
 import { useState } from "react";
 import { ColumnChart } from "../../lib/charts.js";
 import { amount, isNumber, isRecord, kindWord, labelOf, longDate, orNotRecorded, shortDate, weekday, withUnit } from "../../lib/format.js";
@@ -163,4 +163,4 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Nutr
   );
 }
 
-export const widget = { name: "dynadash-nutrition-trends", accepts, View };
+export const widget = { name: "supabody-nutrition-trends", accepts, View };

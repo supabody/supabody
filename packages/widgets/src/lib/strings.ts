@@ -5,7 +5,7 @@
  */
 export const common = {
   loading: "Loading…",
-  noHost: "This view opens inside an AI assistant, with the result of a Dynadash tool.",
+  noHost: "This view opens inside an AI assistant, with the result of a Supabody tool.",
   cancelled: "The request was cancelled, so there is nothing to show.",
   toolFailed: "The tool did not return a result, so there is nothing to show.",
   cannotShow: "This result cannot be shown here. The assistant has the figures as text.",
@@ -16,7 +16,7 @@ export const common = {
   showTable: "Show as table",
   hideTable: "Hide table",
   estimates: "Figures are estimates.",
-  settings: "Widgets can be switched off in your Dynadash profile, or by asking your assistant.",
+  settings: "Widgets can be switched off in your Supabody profile, or by asking your assistant.",
   updating: "Updating…",
   reloadFailed: "Could not load that view. Ask your assistant for it instead.",
   goal: "goal",

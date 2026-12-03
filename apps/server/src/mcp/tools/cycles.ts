@@ -20,7 +20,7 @@ export function registerCycleTools(server: McpServer, ctx: ToolContext): void {
     },
     run: async (input) => {
       if (!ctx.consents.has("reproductive_health")) {
-        throw new ToolError('Dynadash does not store cycle tracking for this user. If they want it, ask them to open Dynadash, go to Privacy and data, and switch on "Cycle tracking". Data then arrives with the next sync.');
+        throw new ToolError('Supabody does not store cycle tracking for this user. If they want it, ask them to open Supabody, go to Privacy and data, and switch on "Cycle tracking". Data then arrives with the next sync.');
       }
       const range = dateRange(ctx, input.from, input.to, 180, 800);
       const cycles = await listCycles(ctx.db, ctx.userId, range.from, range.to);

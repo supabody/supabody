@@ -9,7 +9,7 @@ test("upload a FIT file and see it on the dashboard and in detail", async ({ pag
   await signIn(page, `upload-${project}@example.com`);
   await allowStorage(page, ["activity"]);
 
-  await expect(page.getByRole("heading", { name: "Welcome to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Supabody" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/${project}-empty.png`, fullPage: true });
   await page.getByRole("link", { name: "Upload activity files" }).click();
   await expect(page.getByRole("heading", { name: "Data sources" })).toBeVisible();
@@ -69,9 +69,9 @@ test("health and assistant pages explain themselves when empty", async ({ page }
   const claude = new URL((await page.getByTestId("claude-link").getAttribute("href"))!);
   expect(claude.origin + claude.pathname).toBe("https://claude.ai/customize/connectors");
   expect(claude.searchParams.get("connectorUrl")).toMatch(/^http:\/\/localhost:\d+\/mcp$/);
-  await expect(page.getByText(/^codex mcp add dynadash --url http:\/\/localhost:\d+\/mcp$/)).toBeVisible();
-  await expect(page.getByText(/^gemini mcp add --transport http dynadash http/)).toBeVisible();
-  const plugin = await page.request.get("/plugins/dynadash-claude.zip");
+  await expect(page.getByText(/^codex mcp add supabody --url http:\/\/localhost:\d+\/mcp$/)).toBeVisible();
+  await expect(page.getByText(/^gemini mcp add --transport http supabody http/)).toBeVisible();
+  const plugin = await page.request.get("/plugins/supabody-claude.zip");
   expect(plugin.headers()["content-type"]).toBe("application/zip");
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-assistant.png`, fullPage: true });

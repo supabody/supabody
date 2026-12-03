@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY, WIDGET_MIME_TYPE, type WidgetKey, defaultProfile, widgetUri } from "@dynadash/shared";
+import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY, WIDGET_MIME_TYPE, type WidgetKey, defaultProfile, widgetUri } from "@supabody/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addDays, localDateInZone } from "../src/ingest/time.js";
 import type { ToolContext } from "../src/mcp/context.js";
@@ -19,7 +19,7 @@ import { startTestApp } from "./harness.js";
  */
 
 let t: Awaited<ReturnType<typeof startTestApp>>;
-const dist = mkdtempSync(path.join(tmpdir(), "dynadash-widgets-"));
+const dist = mkdtempSync(path.join(tmpdir(), "supabody-widgets-"));
 const today = localDateInZone(new Date(), "UTC");
 const CONSENTS = ["activity", "health_metrics", "sleep", "body", "nutrition", "assistant_access"] as const;
 
@@ -67,7 +67,7 @@ describe("widget resources", () => {
   });
 
   it("offers no widget whose bundle is missing, and leaves its tool as it was", () => {
-    const partial = mkdtempSync(path.join(tmpdir(), "dynadash-widgets-partial-"));
+    const partial = mkdtempSync(path.join(tmpdir(), "supabody-widgets-partial-"));
     writeFileSync(path.join(partial, "goal-progress.html"), "<!doctype html><title>goal-progress</title>");
     const store = createWidgetStore(partial);
     expect(WIDGET_KEYS.filter((key) => store.has(key))).toEqual(["goal-progress"]);
@@ -186,7 +186,7 @@ describe("the food diary importer", () => {
     const opened = await a.client.callTool({ name: "start_meal_import", arguments: {} });
     const result = opened.structuredContent as any;
     expect(result).toMatchObject({ importer: "open", setup: { blocked: null, alcoholTracking: false, timeZone: "UTC" } });
-    expect(result.notes[0]).toMatch(/time zone in Dynadash is UTC/);
+    expect(result.notes[0]).toMatch(/time zone in Supabody is UTC/);
     expect(result.next).toMatch(/nothing is saved until they confirm/);
     expect((opened._meta as any)[WIDGET_META_KEY]).toMatchObject({ widget: "meal-import" });
     await a.call("set_alcohol_tracking", { enabled: true });
@@ -215,7 +215,7 @@ describe("the food diary importer", () => {
     const connected = await t.connectAssistant(noStorage.api);
     const blocked = await connected.call<any>("start_meal_import");
     expect(blocked.importer).toBe("blocked");
-    expect(blocked.setup.blocked).toMatch(/has not allowed Dynadash to store "Nutrition" data/);
+    expect(blocked.setup.blocked).toMatch(/has not allowed Supabody to store "Nutrition" data/);
     await expect(connected.call("import_meals", { meals: [part("2026-03-02", 500, 2)] })).rejects.toThrow(blocked.setup.blocked);
   });
 

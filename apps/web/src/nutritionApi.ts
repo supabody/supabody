@@ -1,4 +1,4 @@
-import type { AlcoholUnit, GoalLine, HeadlineNutrient, MealNutrientSources, MealType, NutrientSources, NutrientValues, NutritionGoalValues } from "@dynadash/shared";
+import type { AlcoholUnit, GoalLine, HeadlineNutrient, MealNutrientSources, MealType, NutrientSources, NutrientValues, NutritionGoalValues } from "@supabody/shared";
 
 /** Shapes of the read-only nutrition routes (/api/data/nutrition/*). */
 export interface NutritionGoals extends NutritionGoalValues {

@@ -25,25 +25,25 @@ export function pluginRoutes(config: Config) {
   app.get("/marketplace.json", (c) => {
     const zip = archive("claude");
     return c.json({
-      name: "dynadash",
-      owner: { name: "Dynadash" },
-      metadata: { description: `Dynadash plugin for ${new URL(config.publicUrl).host}` },
+      name: "supabody",
+      owner: { name: "Supabody" },
+      metadata: { description: `Supabody plugin for ${new URL(config.publicUrl).host}` },
       plugins: [
         {
-          name: "dynadash",
+          name: "supabody",
           version: pluginVersion(),
-          description: "Connect Claude to your Dynadash training and health data, with skills for training plans, weekly reviews, daily check-ins and logging.",
-          source: { source: "archive", url: `${config.publicUrl}/plugins/dynadash-claude.zip`, sha256: sha256Hex(zip) },
+          description: "Connect Claude to your Supabody training and health data, with skills for training plans, weekly reviews, daily check-ins and logging.",
+          source: { source: "archive", url: `${config.publicUrl}/plugins/supabody-claude.zip`, sha256: sha256Hex(zip) },
         },
       ],
     });
   });
 
   app.get("/:file", (c) => {
-    const kind = PLUGIN_KINDS.find((candidate) => c.req.param("file") === `dynadash-${candidate}.zip`);
+    const kind = PLUGIN_KINDS.find((candidate) => c.req.param("file") === `supabody-${candidate}.zip`);
     if (!kind) return c.json({ error: "not_found" }, 404);
     return new Response(new Uint8Array(archive(kind)), {
-      headers: { "content-type": "application/zip", "content-disposition": `attachment; filename="dynadash-${kind}.zip"`, "cache-control": "public, max-age=300" },
+      headers: { "content-type": "application/zip", "content-disposition": `attachment; filename="supabody-${kind}.zip"`, "cache-control": "public, max-age=300" },
     });
   });
 

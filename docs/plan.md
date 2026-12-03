@@ -1,8 +1,8 @@
-# Dynadash — project plan
+# Supabody — project plan
 
 ## Context
 
-Dynadash (dynadash.com) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant is the coach and the only editor of health data. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
+Supabody (supabody.com) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant is the coach and the only editor of health data. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
 
 
 ## Decisions made
@@ -10,7 +10,7 @@ Dynadash (dynadash.com) is an AI-native health data foundation: it collects a us
 | Topic | Decision |
 |---|---|
 | License | AGPL-3.0. Note: it does **not** block commercial hosting by others; it only forces them to publish changes. |
-| Hosted and self-hosted | The same code runs dynadash.com and every self-hosted server; hosted-only features are switched on by configuration. |
+| Hosted and self-hosted | The same code runs supabody.com and every self-hosted server; hosted-only features are switched on by configuration. |
 | Surfaces, in order | 1) MCP server + web app, 2) in-chat widgets, 3) iOS/Android apps (React Native + Expo). |
 | Editing rule | Web and mobile apps can edit only profile data (name, location, gender, birth date, units, timezone) and manage connections. All health, activity, nutrition and plan data is changed only through MCP tools. |
 | First release focus | Data foundation: unified model, Garmin, FIT/GPX/TCX file import, Intervals.icu. |
@@ -25,7 +25,7 @@ Dynadash (dynadash.com) is an AI-native health data foundation: it collects a us
 
 One Docker image, one Postgres. `docker compose up` is the whole self-host story.
 
-- **Runtime:** Node 24, Hono, strict TypeScript. One process serves the JSON API, the MCP endpoint (`/mcp`, Streamable HTTP), the built SPA and the widget bundles. Background jobs run in the same image (`DYNADASH_ROLE=all|web|worker`, default `all`).
+- **Runtime:** Node 24, Hono, strict TypeScript. One process serves the JSON API, the MCP endpoint (`/mcp`, Streamable HTTP), the built SPA and the widget bundles. Background jobs run in the same image (`SUPABODY_ROLE=all|web|worker`, default `all`).
 - **Database:** Postgres 17+, Drizzle ORM and migrations. No TimescaleDB, no Redis.
 - **Jobs:** pg-boss (webhook processing, sync, file parsing, metric recomputation).
 - **Auth:** better-auth for user sign-in and as the OAuth 2.1 authorization server for MCP clients (protected-resource metadata, PKCE, CIMD, DCR). Kept behind our own thin `auth` module and version-pinned, because the CIMD plugin is beta.
@@ -38,7 +38,7 @@ One Docker image, one Postgres. `docker compose up` is the whole self-host story
 ### Repository layout (pnpm workspaces)
 
 ```
-dynadash/
+supabody/
   apps/server/        Hono app: api/, mcp/, auth/, jobs/, providers/, ingest/, metrics/, db/
   apps/web/           React/Vite SPA (built into the server image)
   apps/mobile/        Expo app (phase 4)
@@ -59,8 +59,8 @@ Each provider is one folder under `apps/server/src/providers/<name>/` implementi
 
 Every adapter supports two credential modes behind the same interface, selected by configuration. Mapping, storage and MCP tools are identical in both.
 
-- **Partner mode (hosted dynadash.com):** Dynadash's own approved partner/business app per provider, webhooks/push where offered.
-- **Personal mode (self-hosted, the default for self-hosters):** the self-hoster's own personal or self-registered credentials, entered in an admin settings page (or env vars), with polling where the personal tier has no webhooks. No Dynadash credentials ever ship in the repo.
+- **Partner mode (hosted supabody.com):** Supabody's own approved partner/business app per provider, webhooks/push where offered.
+- **Personal mode (self-hosted, the default for self-hosters):** the self-hoster's own personal or self-registered credentials, entered in an admin settings page (or env vars), with polling where the personal tier has no webhooks. No Supabody credentials ever ship in the repo.
 
 | Provider | Hosted (partner mode) | Self-hosted (personal mode) |
 |---|---|---|
@@ -69,13 +69,13 @@ Every adapter supports two credential modes behind the same interface, selected 
 | Polar, Withings, Wahoo | Approved app | Own self-registered developer app (free, self-serve) |
 | Oura, Whoop, Strava | Approved app (subject to each provider's terms) | Own developer app (each allows a small number of users without review) |
 | Coros, Suunto | Partner app (application needed) | No personal tier: file import, or via Intervals.icu / Apple Health / Health Connect |
-| Apple Health, Health Connect | Dynadash mobile app | Same app pointed at the self-hosted server URL |
+| Apple Health, Health Connect | Supabody mobile app | Same app pointed at the self-hosted server URL |
 
 `docs/providers/<name>.md` gives self-hosters step-by-step instructions for obtaining each personal credential. Features a personal tier lacks (e.g. Garmin workout push) are reported by the adapter as capabilities, so the MCP tools and UI explain the alternative instead of failing.
 
 ### Data model (canonical, provider-independent)
 
-Based on a study of Terra's OpenAPI spec (`tryterra/openapi`, Apache-2.0) and the Open Wearables schema (`the-momentum/open-wearables`, MIT). Shape follows Open Wearables (few generic tables, a metric catalogue, priority applied at read time); field vocabulary, the strength model and the planned-workout model follow Terra. Where both have known weaknesses, Dynadash deviates (listed below).
+Based on a study of Terra's OpenAPI spec (`tryterra/openapi`, Apache-2.0) and the Open Wearables schema (`the-momentum/open-wearables`, MIT). Shape follows Open Wearables (few generic tables, a metric catalogue, priority applied at read time); field vocabulary, the strength model and the planned-workout model follow Terra. Where both have known weaknesses, Supabody deviates (listed below).
 
 **Identity and provenance**
 - `users`, `profiles`, `consents` (per data category and provider), better-auth tables for sessions and OAuth clients/grants.
@@ -95,7 +95,7 @@ Based on a study of Terra's OpenAPI spec (`tryterra/openapi`, Apache-2.0) and th
 **Time series and day values**
 - `metric_types`: the catalogue. Stable integer ids in ranges per category, a code, one canonical unit (UCUM), value kind (instant, mean, cumulative). Seeded from Open Wearables' 143 series types, named in IEEE 1752 / Open mHealth style, with mapping tables to HealthKit identifiers, Health Connect record types, Garmin fields and Terra field names. Provider-specific metrics (e.g. Garmin body battery) get their own range.
 - `samples`: (data source, metric type, recorded time, offset, window seconds, value); unique on (data source, metric type, recorded time); monthly partitions. All non-workout series live here: heart rate, HRV, SpO2, respiration, stress, weight and body composition, blood pressure, glucose, temperature, steps.
-- `aggregates`: per data source, metric and period (day/week/month) with sum/avg/min/max/last/count and `computed_by` (`provider` or `dynadash`), so a provider's own daily totals are never mixed with samples. Day values are keyed by local date, not by a UTC instant.
+- `aggregates`: per data source, metric and period (day/week/month) with sum/avg/min/max/last/count and `computed_by` (`provider` or `supabody`), so a provider's own daily totals are never mixed with samples. Day values are keyed by local date, not by a UTC instant.
 - `scores`: provider-computed readiness, recovery, sleep, strain, stress, body battery in one generic table (kind, value, scale, provider, components), not vendor-specific columns.
 - Each metric has exactly one home. "Daily", "body" and "sleep" summaries are computed views over `samples`, `aggregates`, `scores` and `events`, which removes Terra's overlap between its Daily, Body and Sleep objects.
 - **Missing vs zero:** null means not reported; the provider coverage table says whether a provider can report it at all; zero means zero.
@@ -161,7 +161,7 @@ Not covered by any of these and built from scratch: Intervals.icu adapter, Garmi
 - `get_current_time` (user timezone) and `get_overview` (profile, connections, recent load, data freshness) as entry points.
 - `check_in` tool for scheduled assistant tasks: returns what changed since the last check-in.
 - Clinical readings (blood pressure, glucose, SpO2, ECG) sit behind their own scope and can be withheld per client, as athletedata.health does for ChatGPT.
-- "Training information, not medical advice" stated in server instructions and docs; no medical claims anywhere (keeps Dynadash outside EU medical-device rules).
+- "Training information, not medical advice" stated in server instructions and docs; no medical claims anywhere (keeps Supabody outside EU medical-device rules).
 
 ## Phases
 
@@ -190,7 +190,7 @@ Each phase ends in something usable.
 
 **Phase 2.5 — Planning data (inspired by Intervals.icu)**
 
-A study of Intervals.icu (2026-12-02) showed far more analysis than an ordinary person can use. Dynadash takes only
+A study of Intervals.icu (2026-12-02) showed far more analysis than an ordinary person can use. Supabody takes only
 what helps the user's assistant plan training well, and interprets it on the server (a status plus short reasons), so
 any assistant can act on it without sports-science knowledge. Gear tracking and coach/follower sharing are out of scope.
 
@@ -246,7 +246,7 @@ is deployed. Where the build differs from the plan above, and what is not verifi
 ### Deviations
 
 - **TypeScript 7** is the compiler; TypeScript 6 is installed only for the linter.
-- **Hosting:** dynadash.com runs this code; its deployment configuration lives in a separate
+- **Hosting:** supabody.com runs this code; its deployment configuration lives in a separate
   private repository. Self-hosters use plain Compose with the one-command `docker/setup.sh`; see
   [self-hosting.md](self-hosting.md).
 - **MCP scopes** are `data:read`, `data:write`, `clinical:read` and `offline_access`, not one pair per
@@ -308,9 +308,9 @@ is deployed. Where the build differs from the plan above, and what is not verifi
     `packages/shared/src/nutrition-insights.ts`). A day counts for a nutrient only with meals and a
     whole total; a running day is never averaged; each day is judged against the goals in force that
     day, with counted exercise energy taken off the energy figure. The weekly summary is also an MCP
-    resource (`dynadash://nutrition/weekly-summary`).
+    resource (`supabody://nutrition/weekly-summary`).
   - *Import and export:* `preview_meal_import` and `import_meals` read CSV exports from
-    MyFitnessPal, Cronometer, Lose It!, MacroFactor, generic spreadsheets and Dynadash's own
+    MyFitnessPal, Cronometer, Lose It!, MacroFactor, generic spreadsheets and Supabody's own
     `food_diary.csv`: per-meal validation, safe re-sends, figures marked `import_<app>`, one undo per
     import. The account export is also offered as a ZIP of CSV files with a README
     (`/api/account/export-csv`, Privacy and data page). One export runs per user at a time (429
@@ -325,7 +325,7 @@ is deployed. Where the build differs from the plan above, and what is not verifi
     readiness widgets are not built.
   - *In-chat food diary importer* (`meal-import` widget): `start_meal_import` opens it;
     `preview_meal_import` shows it with the file the assistant passed. The file is read in the
-    browser (`@dynadash/shared/diary`, no Zod), checked per part with `preview_meal_import`, and
+    browser (`@supabody/shared/diary`, no Zod), checked per part with `preview_meal_import`, and
     imported per part with `import_meals` only when the user presses the import button.
     `import_meals` is the only write tool a widget may call (`WIDGET_WRITE_TOOLS`). Every tool
     states `_meta.ui.visibility`, because MCP Apps hosts treat an unstated one as open to widgets.

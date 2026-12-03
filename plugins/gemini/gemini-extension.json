@@ -1,10 +1,10 @@
 {
-  "name": "dynadash",
+  "name": "supabody",
   "version": "0.1.0",
-  "description": "Connects your assistant to your Dynadash training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
+  "description": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
   "mcpServers": {
-    "dynadash": {
-      "httpUrl": "https://dynadash.com/mcp"
+    "supabody": {
+      "httpUrl": "https://supabody.com/mcp"
     }
   },
   "contextFileName": "GEMINI.md"

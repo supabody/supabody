@@ -1,5 +1,5 @@
 /**
- * The metric catalogue: every time-series metric Dynadash stores, with a stable
+ * The metric catalogue: every time-series metric Supabody stores, with a stable
  * integer id, one canonical unit (UCUM-style) and how values combine over time.
  *
  * Ids are permanent: never renumber or reuse one. Ranges group categories so new

@@ -1,11 +1,11 @@
 ---
 name: plan
-description: Builds or adjusts the user's training plan in Dynadash: goals, weeks of planned workouts with structured steps, and sending them to their devices. Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
+description: Builds or adjusts the user's training plan in Supabody: goals, weeks of planned workouts with structured steps, and sending them to their devices. Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
 ---
 
 # Planning training
 
-Follow the coach skill for how to read Dynadash. Then:
+Follow the coach skill for how to read Supabody. Then:
 
 1. `get_overview`, `list_notes` and `list_goals`. If the user names an event or target that is not there, add it with `set_goal` (date, sport, distance, priority).
 2. Know where they stand before planning: `get_training_load` for the last 42 days, `list_activities` for the last 4 weeks, `get_athlete_settings` (structured targets need thresholds; if they are missing, offer to set them, using `get_best_efforts` as evidence), and `get_metric_trends`.

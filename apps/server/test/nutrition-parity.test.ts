@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
   DAILY_GOALS, HEADLINE_KEYS, type NutrientValues, alcoholDrinks, alcoholGrams, judgeGoal, mealNutrientSources,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { putSavedMeal } from "../src/ingest/nutrition.js";
 import { addDays, localDateInZone } from "../src/ingest/time.js";

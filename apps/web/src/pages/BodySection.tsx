@@ -1,4 +1,4 @@
-import { type LengthUnit, type WeightUnit, cmTo, kgTo, preferredWeightUnit } from "@dynadash/shared";
+import { type LengthUnit, type WeightUnit, cmTo, kgTo, preferredWeightUnit } from "@supabody/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { type TrendRange, type WeightTrendView, bodyApi } from "../bodyApi.js";

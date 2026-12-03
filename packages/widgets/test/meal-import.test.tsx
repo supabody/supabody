@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { ImportMeal } from "@dynadash/shared/diary";
-import { IMPORT_MEALS_PER_CALL } from "@dynadash/shared/diary";
-import type { MealImportSetup } from "@dynadash/shared/widgets";
+import type { ImportMeal } from "@supabody/shared/diary";
+import { IMPORT_MEALS_PER_CALL } from "@supabody/shared/diary";
+import type { MealImportSetup } from "@supabody/shared/widgets";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { readPrefs } from "../src/lib/host.js";
@@ -75,7 +75,7 @@ describe("before a file", () => {
   it("shows the tool's own message and offers nothing when the connection cannot save", () => {
     const blocked = readSetup(recorded("meal-import-start-blocked").structuredContent.setup)!;
     const markup = draw({ setup: blocked });
-    expect(text(markup)).toContain("This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes.");
+    expect(text(markup)).toContain("This connection is read-only. To change data, the user needs to reconnect Supabody and allow changes.");
     expect(markup).not.toContain("<input");
     expect(buttons(markup)).toEqual([]);
     // Also with a file already read: a blocked connection shows nothing to act on.
@@ -135,7 +135,7 @@ describe("what was detected", () => {
     expect(shown).toMatch(/Meals 3 Food items 5 Days 2/);
     expect(shown).toContain("Oats, rolled, dry (60 g), Coffee, brewed (1 cup)");
     expect(shown).toContain("Mon, 2 Mar 2026 · 07:40 · Breakfast");
-    expect(buttons(markup)).toContain("Check against Dynadash");
+    expect(buttons(markup)).toContain("Check against Supabody");
     // Nothing here saves: the only actions are the check and another file.
     expect(buttons(markup).some((label) => /^Import/.test(label))).toBe(false);
   });
@@ -169,7 +169,7 @@ describe("what was detected", () => {
     expect(alcoholLeftOut(off, SETUP)).toBe("Alcohol (g)");
     expect(JSON.stringify(off.meals)).not.toContain("alcoholG");
     const markup = draw({ preview: off });
-    expect(text(markup)).toContain('The column "Alcohol (g)" holds alcohol. It is left out, because alcohol tracking is off in Dynadash.');
+    expect(text(markup)).toContain('The column "Alcohol (g)" holds alcohol. It is left out, because alcohol tracking is off in Supabody.');
     expect(markup).not.toContain('value="alcoholG"');
     expect(text(markup)).not.toMatch(/Alcohol \d/);
     // Not even by choosing it: the choice is overruled while tracking is off.
@@ -208,7 +208,7 @@ describe("what was detected", () => {
     expect(markup).not.toMatch(/aria-pressed="true"[^>]*>(Year|Day|Month) first/);
     expect(shown).not.toContain("The first meals, to check");
     expect(shown).not.toContain("What the file holds");
-    expect(markup).toMatch(/<button type="button" class="primary" disabled="">Check against Dynadash/);
+    expect(markup).toMatch(/<button type="button" class="primary" disabled="">Check against Supabody/);
 
     const chosen = read("diary-ambiguous.csv", { mapping: {}, dateOrder: "dmy" });
     expect(needsDateOrder(chosen)).toBe(false);
@@ -216,7 +216,7 @@ describe("what was detected", () => {
     expect(after).toMatch(/aria-pressed="true"[^>]*>Day first/);
     expect(text(after)).toContain("First date in the file: 03/04/2026 · Day first: Fri, 3 Apr 2026");
     expect(text(after)).toContain("Fri, 3 Apr 2026 · no time · Breakfast");
-    expect(after).toMatch(/<button type="button" class="primary">Check against Dynadash/);
+    expect(after).toMatch(/<button type="button" class="primary">Check against Supabody/);
     expect(read("diary-ambiguous.csv", { mapping: {}, dateOrder: "mdy" }).meals[0]!.date).toBe("2026-03-04");
   });
 
@@ -238,7 +238,7 @@ describe("what was detected", () => {
     expect(moved.columns.map((column) => column.field)).toEqual(["date", "mealType", null, "energyKcal", "carbsG", "proteinG"]);
     const markup = draw({ preview: { ...dropped, settings: { ...dropped.settings, dateOrderCertain: true } } });
     expect(text(markup)).toContain("No column is read as the food name or the meal.");
-    expect(markup).toMatch(/class="primary" disabled="">Check against Dynadash/);
+    expect(markup).toMatch(/class="primary" disabled="">Check against Supabody/);
   });
 });
 
@@ -260,13 +260,13 @@ describe("the parts a file is sent in", () => {
   });
 });
 
-describe("the check against Dynadash", () => {
+describe("the check against Supabody", () => {
   it("adds up what each part's answer says, and shows new against already there before anything is saved", () => {
     const check = addCheck(addCheck(EMPTY_CHECK, recorded("meal-import-check").structuredContent), recorded("meal-import-check-again").structuredContent);
     expect(check).toMatchObject({ fresh: 3, already: 3, deletedEarlier: 0, problemCount: 2 });
     const markup = draw({ preview: read("diary-ambiguous.csv", { mapping: {}, dateOrder: "dmy" }), run: { ...RUN, check } });
     const shown = text(markup);
-    expect(shown).toMatch(/New meals 3 Already in Dynadash 3 Cannot be imported 2/);
+    expect(shown).toMatch(/New meals 3 Already in Supabody 3 Cannot be imported 2/);
     expect(shown).toContain('Line 5 date "2026-02-30" is not a calendar date.');
     expect(shown).toContain("Nothing is saved yet.");
     expect(buttons(markup)).toEqual(["Import 3 meals", "Change how the file is read"]);
@@ -308,7 +308,7 @@ describe("importing", () => {
     const markup = draw({ run: { ...RUN, phase: "importing", parts: 3, partsDone: 1, wrote: true, result } });
     expect(text(markup)).toContain("Part 1 of 3 saved");
     expect(markup).toMatch(/<progress[^>]*max="3"[^>]*value="1"/);
-    expect(text(markup)).toMatch(/Imported 3 Already in Dynadash 0 Not saved 1/);
+    expect(text(markup)).toMatch(/Imported 3 Already in Supabody 0 Not saved 1/);
     expect(buttons(markup)).toEqual(["Stop after this part"]);
     const stopping = draw({ run: { ...RUN, phase: "importing", parts: 3, partsDone: 1, wrote: true, stopAsked: true, result } });
     expect(stopping).toMatch(/<button[^>]*disabled=""[^>]*>Stopping after this part…/);
@@ -322,14 +322,14 @@ describe("importing", () => {
     const markup = draw({ run: { ...run, note: { text: note, sent: true } } });
     const shown = text(markup);
     expect(shown).toContain("Import finished");
-    expect(shown).toMatch(/Imported 3 Already in Dynadash 0 Not saved 1 Days covered 2 Mar – 3 Mar 2026 Change number \d+/);
+    expect(shown).toMatch(/Imported 3 Already in Supabody 0 Not saved 1 Days covered 2 Mar – 3 Mar 2026 Change number \d+/);
     expect(shown).toContain('Line 5 not saved: date "2026-02-30" is not a calendar date.');
     expect(shown).toContain(`To take this import back, ask your assistant to undo change ${answer.changeId}. That removes every meal this import saved.`);
     expect(shown).toContain("Your assistant was told:");
     expect(buttons(markup)).toEqual(["Import another file"]);
 
     expect(note).toContain("(file from MyFitnessPal) finished.");
-    expect(note).toContain("3 meals were imported, dated 2026-03-02 to 2026-03-03; 0 were already in Dynadash; 1 could not be saved (file lines 5).");
+    expect(note).toContain("3 meals were imported, dated 2026-03-02 to 2026-03-03; 0 were already in Supabody; 1 could not be saved (file lines 5).");
     expect(note).toContain(`changeId ${answer.changeId}: undo_change with it removes every meal this import saved.`);
     // The note holds counts and line numbers, and no food.
     expect(note).not.toMatch(/breakfast|lunch|dinner/i);
@@ -352,7 +352,7 @@ describe("importing", () => {
     expect(refusal.isError).toBe(true);
     const message = refusal.content![0]!.text;
     const before = draw({ preview: read("diary-ambiguous.csv"), run: { ...RUN, phase: "refused", wrote: true, message } });
-    expect(before).toMatch(/role="alert"[^>]*>\s*This connection is read-only\. To change data, the user needs to reconnect Dynadash and allow changes\./);
+    expect(before).toMatch(/role="alert"[^>]*>\s*This connection is read-only\. To change data, the user needs to reconnect Supabody and allow changes\./);
     expect(text(before)).toContain("Nothing was saved.");
     expect(buttons(before)).toEqual([]);
     expect(before).not.toContain("<input");
@@ -363,7 +363,7 @@ describe("importing", () => {
     expect(text(after)).toContain("The parts sent before this were saved.");
     expect(text(after)).toContain(`undo change ${answer.changeId}`);
     expect(buttons(after)).toEqual([]);
-    expect(modelNote(run, null)).toContain(`ended after 1 of 3 parts, because Dynadash answered: "${message}"`);
+    expect(modelNote(run, null)).toContain(`ended after 1 of 3 parts, because Supabody answered: "${message}"`);
     expect(modelNote({ ...RUN, phase: "refused", message }, null)).toContain("Nothing was saved, so there is nothing to undo.");
   });
 });

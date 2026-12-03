@@ -7,7 +7,7 @@ import { signIn } from "./helpers.js";
 
 /**
  * The running server offers the built widget bundles to a connected assistant: every
- * bundle in packages/widgets/dist is listed as a ui://dynadash/ resource and read back
+ * bundle in packages/widgets/dist is listed as a ui://supabody/ resource and read back
  * as the very document the build wrote. (How the widgets look and behave is in widgets.spec.ts.)
  */
 
@@ -61,11 +61,11 @@ test("a connected assistant is offered the built widgets", async ({ page, playwr
 
   await mcp(assistant, token, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "0.0.0" } });
   const listed = (await mcp(assistant, token, "resources/list")).resources as Array<{ uri: string; mimeType?: string }>;
-  const widgets = listed.filter((resource) => resource.uri.startsWith("ui://dynadash/"));
-  expect(widgets.map((resource) => resource.uri).sort()).toEqual(bundles.map((file) => `ui://dynadash/${file}`));
+  const widgets = listed.filter((resource) => resource.uri.startsWith("ui://supabody/"));
+  expect(widgets.map((resource) => resource.uri).sort()).toEqual(bundles.map((file) => `ui://supabody/${file}`));
 
   for (const file of bundles) {
-    const read = await mcp(assistant, token, "resources/read", { uri: `ui://dynadash/${file}` });
+    const read = await mcp(assistant, token, "resources/read", { uri: `ui://supabody/${file}` });
     const [content] = read.contents as Array<{ uri: string; mimeType: string; text: string }>;
     expect(content!.mimeType).toBe(widgets.find((resource) => resource.uri === content!.uri)!.mimeType);
     // The real bundle: a whole document with its script written in, exactly as built.

@@ -1,4 +1,4 @@
-import { TREND_GROUPINGS, type TrendGrouping } from "@dynadash/shared";
+import { TREND_GROUPINGS, type TrendGrouping } from "@supabody/shared";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";
 import { localDateInZone } from "../ingest/time.js";

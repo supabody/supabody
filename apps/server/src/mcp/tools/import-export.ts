@@ -1,7 +1,7 @@
 import {
   CSV_DELIMITERS, CsvFileError, type DiaryPreview, HEADLINE_KEYS, IMPORT_APPS, IMPORT_APP_NAMES, IMPORT_MEALS_PER_CALL, type ImportApp, type ImportMeal, type MealType, checkImportMeal, importMealSchema, importSource,
   readDiaryCsv,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -26,10 +26,10 @@ const sourceInput = {
     .string()
     .optional()
     .describe(
-      `The text of a CSV file exported from another app, header line included, exactly as it is in the file (up to ${IMPORT_CSV_MAX_CHARS} characters). Dynadash reads it itself, so do not reformat, translate or re-type the rows. ` +
+      `The text of a CSV file exported from another app, header line included, exactly as it is in the file (up to ${IMPORT_CSV_MAX_CHARS} characters). Supabody reads it itself, so do not reformat, translate or re-type the rows. ` +
         "For a longer file send parts: each part starts with the header line and is cut between two days, never inside one; give lineOffset so reported lines match the file.",
     ),
-  meals: z.array(importMealSchema).optional().describe(`Instead of csv: up to ${IMPORT_MEALS_PER_CALL} meals already in Dynadash's shape, e.g. from data the user typed out. Each meal is checked on its own.`),
+  meals: z.array(importMealSchema).optional().describe(`Instead of csv: up to ${IMPORT_MEALS_PER_CALL} meals already in Supabody's shape, e.g. from data the user typed out. Each meal is checked on its own.`),
   app: z.enum(IMPORT_APPS).optional().describe("The app the data comes from, when the user says. Detected from the columns when left out; \"other\" for anything else. It is recorded as the source of every imported figure."),
   mapping: z
     .record(z.string(), z.union([z.number().int().min(0), z.string(), z.null()]))
@@ -104,7 +104,7 @@ async function prepare(ctx: ToolContext, input: SourceInput): Promise<Prepared> 
     findMealsByIds(ctx.db, ctx.userId, [...new Set(valid.flatMap((row) => row.meal.sourceMealId?.toLowerCase() ?? []))]),
   ]);
   for (const row of valid) {
-    // A meal from a Dynadash export that is still there is that meal, whatever was edited since.
+    // A meal from a Supabody export that is still there is that meal, whatever was edited since.
     const known = (row.meal.sourceMealId ? byId.get(row.meal.sourceMealId.toLowerCase()) : undefined) ?? byKey.get(row.key);
     if (!known) continue;
     row.known = known;
@@ -142,7 +142,7 @@ function fileProblems(preview: DiaryPreview | null) {
 function zoneNotes(ctx: ToolContext, rows: Row[]): string[] {
   const relied = rows.filter((row) => row.usedProfileZone && row.meal.time !== undefined).length;
   if (relied === 0 || ctx.profile.timeZone !== "UTC") return [];
-  return [`The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of ${relied} ${relied === 1 ? "meal" : "meals"} will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Settings → Profile first.`];
+  return [`The user's time zone in Supabody is UTC. If they do not live on UTC, the times of day of ${relied} ${relied === 1 ? "meal" : "meals"} will be stored against the wrong zone (the dates stay right). They can set their time zone in Supabody under Settings → Profile first.`];
 }
 
 export function registerImportExportTools(server: McpServer, ctx: ToolContext): void {
@@ -153,7 +153,7 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
     title: "Preview a food diary import",
     description:
       "First step of bringing a food diary over from another app (MyFitnessPal, Cronometer, Lose It!, MacroFactor or any CSV export). Give the file's text as \"csv\"; nothing is saved. " +
-      "Returns which app the file looks like, how each column was understood, how dates and energy were read, how many meals would be imported, which are already in Dynadash, the lines that cannot be imported with the reason, and a few meals to check. " +
+      "Returns which app the file looks like, how each column was understood, how dates and energy were read, how many meals would be imported, which are already in Supabody, the lines that cannot be imported with the reason, and a few meals to check. " +
       "Show the user the summary and anything under \"notes\", fix the mapping or settings if something was read wrongly (call again with mapping, dateOrder or energyUnit), and when the user agrees call import_meals with the same arguments. " +
       "Figures the file does not have stay missing; nothing is estimated. " + ESTIMATE,
     access: "read",
@@ -202,7 +202,7 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
     name: "import_meals",
     title: "Import a food diary",
     description:
-      "Writes meals from another app's food diary into Dynadash, after preview_meal_import and the user's agreement. Takes the same arguments as the preview: the file's text as \"csv\" (with the mapping and settings that were previewed), or \"meals\". " +
+      "Writes meals from another app's food diary into Supabody, after preview_meal_import and the user's agreement. Takes the same arguments as the preview: the file's text as \"csv\" (with the mapping and settings that were previewed), or \"meals\". " +
       `One call writes up to ${IMPORT_CSV_MEALS_PER_CALL} meals from csv or ${IMPORT_MEALS_PER_CALL} given as meals; for more, call again with the importId from the first result so that it stays one import. ` +
       "Every meal is checked on its own: the good ones are saved and each of the others is reported with its line and what is wrong. A meal that is already there is skipped, so sending the same file or the same call again is safe, also after the user changed their time zone. " +
       "Figures the file does not have stay missing (never zero), and every imported figure is marked as coming from that app. The result has one changeId for the whole import: undo_change with it removes every meal the import wrote. " + ESTIMATE,
@@ -295,7 +295,7 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
           line: row.meal.line,
           status: status(row),
           id: written.get(row) ?? row.known?.id,
-          problem: lost.has(row) ? "Dynadash could not save this meal. Send it again; meals already imported are skipped." : row.problem,
+          problem: lost.has(row) ? "Supabody could not save this meal. Send it again; meals already imported are skipped." : row.problem,
         });
       const count = (wanted: string) => rows.filter((row) => status(row) === wanted).length;
       const days = [...written.keys()].map((row) => row.meal.date).sort();
@@ -319,7 +319,7 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
           ...(preview?.notes ?? []),
           ...zoneNotes(ctx, [...written.keys()]),
           ...(alcoholHidden ? ["Alcohol figures were saved, but alcohol tracking is off for this user, so they are not shown. set_alcohol_tracking switches it on."] : []),
-          ...(count("deleted_earlier") ? ["Some meals were in Dynadash before and were deleted; they stay deleted."] : []),
+          ...(count("deleted_earlier") ? ["Some meals were in Supabody before and were deleted; they stay deleted."] : []),
         ],
         ...(changeId
           ? { next: `To take this import back, call undo_change with changeId ${changeId}: it removes every meal the import wrote, in all its calls. To send more of the same file, pass importId ${importId}.` }
@@ -334,19 +334,19 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
     name: "export_data",
     title: "How to export all data",
     description:
-      "Tells where the user can download everything Dynadash stores about them, and what the download holds. Use it when the user asks to export, back up or take away their data. " +
-      "It returns instructions, not a link or the data: a link to all of a person's health data does not belong in a chat, so the download is made by the user, signed in, in the Dynadash web app.",
+      "Tells where the user can download everything Supabody stores about them, and what the download holds. Use it when the user asks to export, back up or take away their data. " +
+      "It returns instructions, not a link or the data: a link to all of a person's health data does not belong in a chat, so the download is made by the user, signed in, in the Supabody web app.",
     access: "read",
     input: {},
     run: async () => ({
-      where: "In the Dynadash web app: open \"Privacy and data\" and use \"Download your data\". The user has to be signed in; the download starts at once and nothing is sent by email.",
+      where: "In the Supabody web app: open \"Privacy and data\" and use \"Download your data\". The user has to be signed in; the download starts at once and nothing is sent by email.",
       formats: [
         { name: "CSV files (ZIP)", for: "Spreadsheets and other apps. One CSV file per kind of record and a README.txt that explains every file and column." },
         { name: "JSON", for: "Programs. One file with the same data." },
       ],
       holds: "The account and profile, consents, connections (without keys or tokens), workouts with their recordings, sleep, daily values and measurements, meals with every item and where each figure came from, water, saved meals, custom foods, goals, the training plan, notes, and the record of changes made by assistants.",
       csvFiles: EXPORT_FILE_NOTES,
-      importingBack: "food_diary.csv in the ZIP is the food diary as one table. preview_meal_import and import_meals read it back, into this or another Dynadash account.",
+      importingBack: "food_diary.csv in the ZIP is the food diary as one table. preview_meal_import and import_meals read it back, into this or another Supabody account.",
       note: "Deleting the account is on the same page. Neither can be done through an assistant.",
     }),
   });

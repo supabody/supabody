@@ -1,12 +1,12 @@
 {
-  "name": "dynadash",
+  "name": "supabody",
   "version": "0.1.0",
-  "description": "Connects your assistant to your Dynadash training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
+  "description": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
   "author": {
-    "name": "Dynadash",
-    "url": "https://dynadash.com"
+    "name": "Supabody",
+    "url": "https://supabody.com"
   },
-  "homepage": "https://dynadash.com",
+  "homepage": "https://supabody.com",
   "license": "AGPL-3.0-only",
   "keywords": [
     "health",
@@ -19,19 +19,19 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Dynadash",
+    "displayName": "Supabody",
     "shortDescription": "AI coaching on your own data",
-    "longDescription": "Connects your assistant to your Dynadash training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
-    "developerName": "Dynadash",
+    "longDescription": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
+    "developerName": "Supabody",
     "category": "Health & Fitness",
     "capabilities": [
       "Read",
       "Write"
     ],
-    "websiteURL": "https://dynadash.com",
-    "privacyPolicyURL": "https://dynadash.com/privacy",
-    "termsOfServiceURL": "https://dynadash.com/terms",
-    "supportURL": "https://dynadash.com/support",
+    "websiteURL": "https://supabody.com",
+    "privacyPolicyURL": "https://supabody.com/privacy",
+    "termsOfServiceURL": "https://supabody.com/terms",
+    "supportURL": "https://supabody.com/support",
     "defaultPrompt": [
       "Review my training week.",
       "Should I train hard today?",

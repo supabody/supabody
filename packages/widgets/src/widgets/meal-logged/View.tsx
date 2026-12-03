@@ -59,4 +59,4 @@ export function View({ data, prefs }: ViewProps<MealSavedResult>) {
   );
 }
 
-export const widget = { name: "dynadash-meal-logged", accepts, View };
+export const widget = { name: "supabody-meal-logged", accepts, View };

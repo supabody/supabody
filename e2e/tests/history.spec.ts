@@ -4,8 +4,8 @@ import pg from "pg";
 import { noSidewaysScroll, signIn, openMenu } from "./helpers.js";
 
 const SHOTS = "test-results/screens";
-const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
-const DB_NAME = process.env.E2E_DATABASE_NAME ?? "dynadash_e2e";
+const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://supabody:supabody@localhost:5437/postgres";
+const DB_NAME = process.env.E2E_DATABASE_NAME ?? "supabody_e2e";
 
 const KEYS = ["energyKcal", "proteinG", "carbsG", "fatG", "fibreG", "sugarG", "addedSugarG", "saturatedFatG", "transFatG", "sodiumMg", "caffeineMg", "alcoholG"];
 /** All twelve figures of a saved-meal item, the ones not given as null. */

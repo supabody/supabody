@@ -57,7 +57,7 @@ describe("MCP tools", () => {
       expect(tool.title, tool.name).toBeTruthy();
       expect(tool.description!.length, tool.name).toBeGreaterThan(40);
       expect(typeof tool.annotations?.readOnlyHint, tool.name).toBe("boolean");
-      // Only the food lookups ask services outside Dynadash.
+      // Only the food lookups ask services outside Supabody.
       expect(tool.annotations?.openWorldHint, tool.name).toBe(["search_foods", "get_food"].includes(tool.name));
     }
     expect(tools.find((tool) => tool.name === "get_overview")!.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });

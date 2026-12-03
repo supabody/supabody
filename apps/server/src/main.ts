@@ -59,7 +59,7 @@ if (config.role !== "worker") {
   const auth = createAuth({ db, config, mailer: createMailer(config) });
   const app = createApp({ db, auth, config, jobs, providers, planning });
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
-    console.log(`Dynadash listening on port ${info.port} (${config.publicUrl})`);
+    console.log(`Supabody listening on port ${info.port} (${config.publicUrl})`);
   });
   stops.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
 }

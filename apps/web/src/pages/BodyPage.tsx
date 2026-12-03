@@ -1,4 +1,4 @@
-import { cmTo, kgTo } from "@dynadash/shared";
+import { cmTo, kgTo } from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { bodyApi } from "../bodyApi.js";

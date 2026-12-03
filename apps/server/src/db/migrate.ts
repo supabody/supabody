@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { METRIC_TYPES } from "@dynadash/shared";
+import { METRIC_TYPES } from "@supabody/shared";
 import { sql } from "drizzle-orm";
 import { createDb } from "./client.js";
 import { metricTypes } from "./schema/index.js";

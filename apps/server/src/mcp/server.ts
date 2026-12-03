@@ -20,7 +20,7 @@ import { registerImportExportTools } from "./tools/import-export.js";
 import { registerMealImportStart } from "./tools/meal-import-start.js";
 import { type WidgetStore, createWidgetStore, registerWidgetResources } from "./widgets.js";
 
-const INSTRUCTIONS = `Dynadash holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You are their coach; Dynadash is your memory and data source.
+const INSTRUCTIONS = `Supabody holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You are their coach; Supabody is your memory and data source.
 
 How to work with it
 - Start with get_overview. It gives today's date for the user, what data exists and how fresh it is. Then call list_notes to recall injuries, preferences and agreements from earlier conversations; goals are in the overview and in list_goals.
@@ -31,7 +31,7 @@ How to work with it
 - Save lasting facts (injuries, preferences, agreements) with save_note so the next conversation starts informed. Target events go in set_goal; the schedule goes in plan_workouts, a week at a time, after the user agrees to it.
 - Compare recovery values with the user's own baseline (get_metric_trends), not with population numbers.
 - Body: log weight and tape measurements with log_measurement (pass unit "lb" or "in" as the user said it), correct them with update_measurement, and read get_weight_trend for the smoothed trend. Energy burned in exercise is in get_active_energy; it never changes the calorie target.
-- Nutrition: log food with log_meal, from a description, a photo you look at yourself, a label or a barcode (search_foods finds database figures and Dynadash scales them to the quantity; get_food lists portion sizes), and water with log_water. Check search_meals or get_food_library first for something the user eats often. Give energy, protein, carbohydrate and fat on every item, and estimate fibre, sugar, added sugar, saturated fat and sodium rather than leaving them out; say where figures come from with "source". get_goal_progress judges a day against the user's targets and limits. get_nutrition_digest recaps a day, a week or a month of eating, get_nutrition_trends gives averages over time and get_meal_patterns eating patterns: relay what they say without adding advice. Figures are estimates.
+- Nutrition: log food with log_meal, from a description, a photo you look at yourself, a label or a barcode (search_foods finds database figures and Supabody scales them to the quantity; get_food lists portion sizes), and water with log_water. Check search_meals or get_food_library first for something the user eats often. Give energy, protein, carbohydrate and fat on every item, and estimate fibre, sugar, added sugar, saturated fat and sodium rather than leaving them out; say where figures come from with "source". get_goal_progress judges a day against the user's targets and limits. get_nutrition_digest recaps a day, a week or a month of eating, get_nutrition_trends gives averages over time and get_meal_patterns eating patterns: relay what they say without adding advice. Figures are estimates.
 - A food diary from another app (a CSV export): start_meal_import opens an importer in the chat where the user picks the file and confirms. Where no importer shows, use preview_meal_import, then import_meals once the user agrees: pass the file's text as it is, and never fill in figures the file lacks. export_data says where the user downloads all their data.
 - For a scheduled or recurring update, call check_in: it returns what is new in training, sleep, recovery and the plan since this assistant last asked. It does not cover food: add get_nutrition_digest when the user tracks nutrition.
 
@@ -42,7 +42,7 @@ Limits
 function buildServer(db: Db, grant: McpGrant, version: string, foods: FoodLookup, planning?: Planning, widgets?: WidgetStore): Promise<McpServer> {
   return createToolContext(db, grant).then((base) => {
     const ctx = { ...base, planning, widgets };
-    const server = new McpServer({ name: "dynadash", title: "Dynadash", version }, { instructions: INSTRUCTIONS });
+    const server = new McpServer({ name: "supabody", title: "Supabody", version }, { instructions: INSTRUCTIONS });
     registerReadTools(server, ctx);
     registerWriteTools(server, ctx);
     registerCycleTools(server, ctx);

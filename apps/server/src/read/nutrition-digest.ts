@@ -1,7 +1,7 @@
 import {
   DAILY_GOALS, type DigestDay, type DigestHighlight, type DigestPeriod, type DigestRow, type DigestTrend, type DigestWeight, type GoalLine, INSIGHT_METRICS, type InsightMetric, type MealType, type NutritionDigest,
   isSparseNutrient,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import type { Db } from "../db/client.js";
 import { addDays, localDateInZone, zoneOffsetSeconds } from "../ingest/time.js";
 import { getActiveEnergy, getWeightTrend, presentWeightTrend } from "./body.js";

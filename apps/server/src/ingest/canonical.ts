@@ -1,4 +1,4 @@
-import type { MetricCode, Sport, SubSport } from "@dynadash/shared";
+import type { MetricCode, Sport, SubSport } from "@supabody/shared";
 import type { Streams } from "./streams.js";
 
 /**
@@ -35,7 +35,7 @@ export interface WorkoutSummary {
   poolLengthM?: number | null;
   startLat?: number | null;
   startLng?: number | null;
-  /** Training stress as computed by the provider; used only when Dynadash cannot compute its own. */
+  /** Training stress as computed by the provider; used only when Supabody cannot compute its own. */
   providerTrainingStress?: number | null;
 }
 

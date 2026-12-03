@@ -1,4 +1,4 @@
-import { SPORTS } from "@dynadash/shared";
+import { SPORTS } from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api.js";

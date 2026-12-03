@@ -10,7 +10,7 @@ type Json = Record<string, any>;
  * Deliberately narrow: a cycle's start date and its lengths. Not stored: forecasts of
  * future cycles, fertile-window and ovulation estimates, phases (they follow from the
  * start date), logged symptoms, moods, notes and sexual activity, and anything about a
- * pregnancy. These are more sensitive and nothing in Dynadash uses them.
+ * pregnancy. These are more sensitive and nothing in Supabody uses them.
  */
 
 const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);

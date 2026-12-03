@@ -1,4 +1,4 @@
-import type { GoalStatus, LengthUnit, MealType, NutrientValues, WeightUnit } from "@dynadash/shared";
+import type { GoalStatus, LengthUnit, MealType, NutrientValues, WeightUnit } from "@supabody/shared";
 import { request } from "./api.js";
 
 /** Shapes of the read-only history routes (/api/data/nutrition/history/* and /api/data/body/history/*). */

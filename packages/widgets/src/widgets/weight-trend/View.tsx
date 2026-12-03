@@ -93,4 +93,4 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Weig
   );
 }
 
-export const widget = { name: "dynadash-weight-trend", accepts, View };
+export const widget = { name: "supabody-weight-trend", accepts, View };

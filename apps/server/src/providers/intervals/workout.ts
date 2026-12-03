@@ -1,4 +1,4 @@
-import type { StepTarget, WorkoutBlock, WorkoutStep } from "@dynadash/shared";
+import type { StepTarget, WorkoutBlock, WorkoutStep } from "@supabody/shared";
 import type { PushableWorkout } from "../types.js";
 
 /**

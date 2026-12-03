@@ -1,6 +1,6 @@
-# Dynadash
+# Supabody
 
-An AI-native data foundation for your health. Dynadash collects your activity, health, nutrition and
+An AI-native data foundation for your health. Supabody collects your activity, health, nutrition and
 training-plan data in one place and makes it available to your own AI assistant (Claude, ChatGPT,
 Gemini and others) through an MCP server, so the assistant can act as your coach.
 
@@ -11,17 +11,17 @@ for what is not yet verified against live services.
 
 ## Hosted or self-hosted
 
-[dynadash.com](https://dynadash.com) runs this code as a hosted service: sign up there and connect
+[supabody.com](https://supabody.com) runs this code as a hosted service: sign up there and connect
 your assistant, nothing to install. Or run your own server with the steps under Self-hosting; it
 does the same, with your own provider keys.
 
 ## Connect your assistant
 
-Sign in to Dynadash and open **Assistant**: it shows a one-click link or a one-line command for
+Sign in to Supabody and open **Assistant**: it shows a one-click link or a one-line command for
 Claude, ChatGPT and Gemini. For Claude Code, with the coaching skills:
 
 ```
-/plugin install dynadash --marketplace https://dynadash.com/plugins/marketplace.json
+/plugin install supabody --marketplace https://supabody.com/plugins/marketplace.json
 ```
 
 All routes are described in [docs/assistants.md](docs/assistants.md).
@@ -31,10 +31,10 @@ All routes are described in [docs/assistants.md](docs/assistants.md).
 One container plus Postgres. With Docker installed:
 
 ```
-git clone https://github.com/dynadashcom/dynadash.git dynadash && cd dynadash && ./docker/setup.sh
+git clone https://github.com/supabody/supabody.git supabody && cd supabody && ./docker/setup.sh
 ```
 
-The script asks how Dynadash will be reached: on your own network, at your own domain with HTTPS,
+The script asks how Supabody will be reached: on your own network, at your own domain with HTTPS,
 or through a Cloudflare Tunnel. It then writes the settings and starts everything. Update later
 with `git pull && ./docker/setup.sh`. Details: [docs/self-hosting.md](docs/self-hosting.md).
 
@@ -68,12 +68,12 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests
 
 Copyright (C) 2026 Sebastian Brandes.
 
-Dynadash is free software under the [GNU Affero General Public License v3.0](LICENSE). If you run
+Supabody is free software under the [GNU Affero General Public License v3.0](LICENSE). If you run
 a modified version for others, the licence requires you to offer them its source; set
 `SOURCE_URL` to where you publish it (see [docs/self-hosting.md](docs/self-hosting.md)).
 
-The licence covers the code, not the name. "Dynadash" and the Dynadash logo are trademarks of
-Sebastian Brandes. You may say that your service runs Dynadash, but please give a service you run
-for others its own name and logo, so that people can tell it apart from dynadash.com.
+The licence covers the code, not the name. "Supabody" and the Supabody logo are trademarks of
+Sebastian Brandes. You may say that your service runs Supabody, but please give a service you run
+for others its own name and logo, so that people can tell it apart from supabody.com.
 
-Dynadash provides training and wellness information, not medical advice.
+Supabody provides training and wellness information, not medical advice.

@@ -29,7 +29,7 @@ export function SignInPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">
-            <h1 className="m-0 text-2xl">Sign in to Dynadash</h1>
+            <h1 className="m-0 text-2xl">Sign in to Supabody</h1>
           </CardTitle>
           {isAssistantSignIn && <CardDescription>Sign in to connect your AI assistant. Next, you choose what it may access.</CardDescription>}
         </CardHeader>

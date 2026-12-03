@@ -1,4 +1,4 @@
-import type { MetricCode, Sport, SubSport } from "@dynadash/shared";
+import type { MetricCode, Sport, SubSport } from "@supabody/shared";
 import type { CanonicalDailyValue, CanonicalScore, CanonicalWorkout } from "../../ingest/canonical.js";
 import { num, positive } from "../types.js";
 

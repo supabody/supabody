@@ -1,5 +1,5 @@
 {
-  "name": "dynadash",
+  "name": "supabody",
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.25.1",
@@ -12,11 +12,11 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm -r test",
-    "db:generate": "pnpm --filter @dynadash/server db:generate",
-    "db:migrate": "pnpm --filter @dynadash/server db:migrate",
-    "e2e": "pnpm --filter @dynadash/e2e e2e",
+    "db:generate": "pnpm --filter @supabody/server db:generate",
+    "db:migrate": "pnpm --filter @supabody/server db:migrate",
+    "e2e": "pnpm --filter @supabody/e2e e2e",
     "db:up": "docker compose -f docker/compose.dev.yml up -d --wait",
-    "plugins:build": "pnpm --filter @dynadash/server plugins:build"
+    "plugins:build": "pnpm --filter @supabody/server plugins:build"
   },
   "type": "module",
   "devDependencies": {

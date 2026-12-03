@@ -1,4 +1,4 @@
-import { IMPORT_APP_NAMES, type MealImportSetup } from "@dynadash/shared";
+import { IMPORT_APP_NAMES, type MealImportSetup } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { READ_ONLY_CONNECTION, type ToolContext, ToolError, defineTool } from "../context.js";
@@ -35,7 +35,7 @@ export function registerMealImportStart(server: McpServer, ctx: ToolContext): vo
     title: "Open the food diary importer",
     description:
       `Opens an importer in the chat for a user who has a food diary file from another app (${Object.values(IMPORT_APP_NAMES).slice(0, 4).join(", ")} or any CSV export) on their device. ` +
-      "The user chooses the file there; it is read in their browser, so the rows do not pass through you and cannot be mistyped. The importer shows how the columns, dates and energy were read, lets the user correct them, shows what is new and what is already in Dynadash, and saves only when the user presses its import button. " +
+      "The user chooses the file there; it is read in their browser, so the rows do not pass through you and cannot be mistyped. The importer shows how the columns, dates and energy were read, lets the user correct them, shows what is new and what is already in Supabody, and saves only when the user presses its import button. " +
       "Use it when the user wants to bring their history over and has the file. Takes no arguments, reads no file and saves nothing itself. " +
       "Use preview_meal_import and import_meals instead when the text of the file is already in the conversation, or when the result says the importer is not shown. " +
       "While alcohol tracking is off the importer leaves a file's alcohol column out; if the user wants those figures, switch tracking on with set_alcohol_tracking first.",
@@ -45,7 +45,7 @@ export function registerMealImportStart(server: McpServer, ctx: ToolContext): vo
     run: async () => {
       const setup = mealImportSetup(ctx);
       const shown = widgetShown(ctx, "meal-import");
-      const utc = setup.timeZone === "UTC" ? ["The user's time zone in Dynadash is UTC. If they do not live on UTC, times of day from the file will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Settings → Profile before importing."] : [];
+      const utc = setup.timeZone === "UTC" ? ["The user's time zone in Supabody is UTC. If they do not live on UTC, times of day from the file will be stored against the wrong zone (the dates stay right). They can set their time zone in Supabody under Settings → Profile before importing."] : [];
       if (setup.blocked) {
         return { importer: "blocked", setup, notes: [setup.blocked], next: "Nothing can be imported on this connection until that is changed. Tell the user what to change." };
       }

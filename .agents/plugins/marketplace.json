@@ -1,9 +1,9 @@
 {
-  "name": "dynadash",
-  "interface": { "displayName": "Dynadash" },
+  "name": "supabody",
+  "interface": { "displayName": "Supabody" },
   "plugins": [
     {
-      "name": "dynadash",
+      "name": "supabody",
       "source": { "source": "local", "path": "./plugins/chatgpt" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Health & Fitness"

@@ -1,4 +1,4 @@
-import { WELLBEING_SCALES, metricByCode } from "@dynadash/shared";
+import { WELLBEING_SCALES, metricByCode } from "@supabody/shared";
 import { and, asc, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { dailyLoad, events, strengthExercises, strengthSets, workoutCurves, workoutDetails } from "../db/schema/index.js";

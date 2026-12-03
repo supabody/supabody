@@ -215,7 +215,7 @@ importers:
       '@better-auth/oauth-provider':
         specifier: 1.7.29
         version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))))(better-call@1.4.6(zod@4.6.7))
-      '@dynadash/shared':
+      '@supabody/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@garmin/fitsdk':
@@ -288,7 +288,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@dynadash/shared':
+      '@supabody/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fontsource-variable/host-grotesk':
@@ -401,7 +401,7 @@ importers:
 
   packages/widgets:
     dependencies:
-      '@dynadash/shared':
+      '@supabody/shared':
         specifier: workspace:*
         version: link:../shared
       react:

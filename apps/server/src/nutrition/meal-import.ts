@@ -2,13 +2,13 @@ import { createHash } from "node:crypto";
 import {
   HEADLINE_KEYS, type ImportApp, type ImportMeal, type NutrientSources, type NutrientValues, type OtherNutrientValues, STATED_SOURCES, type StatedSource, importFingerprint,
   importSource,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import type { SavedMealItem } from "../db/schema/index.js";
 import type { EntryTime } from "../ingest/nutrition.js";
 import { localDateAtOffset, parseUserTime } from "../ingest/time.js";
 
 /**
- * From a checked imported meal (see checkImportMeal in @dynadash/shared) to what the
+ * From a checked imported meal (see checkImportMeal in @supabody/shared) to what the
  * writer stores. Pure: no database.
  *
  * Imported meals do not go through checkMealItems. That check asks an assistant to
@@ -31,7 +31,7 @@ export const importKey = (meal: ImportMeal, occurrence: number): string => `impo
 const isStated = (source: string | undefined): source is StatedSource => (STATED_SOURCES as readonly string[]).includes(source ?? "");
 
 /**
- * The items as stored. Every figure is labelled with the app it came from. A Dynadash
+ * The items as stored. Every figure is labelled with the app it came from. A Supabody
  * export says where each figure came from; of those labels only the ones an entry can
  * state itself (label, user, estimate) are kept, because a database label would claim a
  * match that nothing here checked.
@@ -43,7 +43,7 @@ export function importedItems(meal: ImportMeal, app: ImportApp): SavedMealItem[]
     const nutrientSources: NutrientSources = {};
     for (const key of HEADLINE_KEYS) {
       if (nutrients[key] === null) continue;
-      const stated = app === "dynadash" ? item.sources?.[key] : undefined;
+      const stated = app === "supabody" ? item.sources?.[key] : undefined;
       nutrientSources[key] = isStated(stated) ? stated : origin;
     }
     return {
@@ -68,7 +68,7 @@ export function importedTime(meal: ImportMeal, profileTimeZone: string): { at: E
     text += `${meal.utcOffsetMinutes! < 0 ? "-" : "+"}${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
   }
   const at = parseUserTime(text, timeZone);
-  if (!at) return `${text} is not a time Dynadash can read.`;
+  if (!at) return `${text} is not a time Supabody can read.`;
   if (localDateAtOffset(at.instant, at.utcOffsetSeconds) !== meal.date) return `${meal.date}${meal.time ? ` ${meal.time}` : ""} does not exist in ${timeZone} (the clocks skipped it). Check the date and time.`;
   // With only an offset from the source there is no zone to name; the user's own may be another.
   return { at, timeZone: exact && meal.timeZone === undefined ? null : timeZone, usedProfileZone: !exact && meal.timeZone === undefined };

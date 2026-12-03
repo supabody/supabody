@@ -118,4 +118,4 @@ export function View({ data, prefs }: ViewProps<SummaryResult>) {
   );
 }
 
-export const widget = { name: "dynadash-nutrition-summary", accepts, View };
+export const widget = { name: "supabody-nutrition-summary", accepts, View };

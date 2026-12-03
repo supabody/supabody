@@ -1,4 +1,4 @@
-import { preferredLengthUnit, preferredWeightUnit } from "@dynadash/shared";
+import { preferredLengthUnit, preferredWeightUnit } from "@supabody/shared";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";
 import { addDays, localDateInZone } from "../ingest/time.js";

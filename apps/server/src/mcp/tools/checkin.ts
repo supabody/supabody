@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, desc, eq, gt, gte, isNull, lte, sql } from "drizzle-orm";
-import { WELLBEING_SCALES } from "@dynadash/shared";
+import { WELLBEING_SCALES } from "@supabody/shared";
 import { z } from "zod";
 import { assistantCheckIns, connections, dailyLoad, dataSources, events, workoutDetails } from "../../db/schema/index.js";
 import { addDays, localDateInZone } from "../../ingest/time.js";
@@ -171,7 +171,7 @@ export function registerCheckInTool(server: McpServer, ctx: ToolContext): void {
         };
       });
       const attention = [
-        ...links.filter((link) => link.status !== "active").map((link) => `The ${link.provider} connection is not working (${link.status}). The user can reconnect it in Dynadash under Settings → Data sources.`),
+        ...links.filter((link) => link.status !== "active").map((link) => `The ${link.provider} connection is not working (${link.status}). The user can reconnect it in Supabody under Settings → Data sources.`),
         ...links.filter((link) => link.status === "active" && link.lastSyncedAt && now.getTime() - link.lastSyncedAt.getTime() > 48 * HOUR).map((link) => `${link.provider} has not synced for more than two days.`),
       ];
 

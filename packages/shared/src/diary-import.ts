@@ -43,9 +43,9 @@ export interface ImportItem extends Partial<Record<HeadlineNutrient, number | nu
   name: string;
   quantity?: number | null | undefined;
   unit?: string | null | undefined;
-  /** Other nutrients by Dynadash's codes, in that code's unit. */
+  /** Other nutrients by Supabody's codes, in that code's unit. */
   otherNutrients?: Record<string, number> | undefined;
-  /** Only for a Dynadash export: where each figure came from. */
+  /** Only for a Supabody export: where each figure came from. */
   sources?: Record<string, string> | undefined;
 }
 
@@ -63,7 +63,7 @@ export interface ImportMeal {
   note?: string | undefined;
   /** True when the source gives figures for the whole meal and not per food. */
   totalsOnly?: boolean | undefined;
-  /** Only for a Dynadash export: the meal's id in that export. */
+  /** Only for a Supabody export: the meal's id in that export. */
   sourceMealId?: string | undefined;
   items: ImportItem[];
 }
@@ -104,7 +104,7 @@ export function checkImportMeal(meal: ImportMeal, today: string): string | null 
   if (meal.mealType !== undefined && !isMealType(meal.mealType)) return `mealType "${meal.mealType}" is not one of ${MEAL_TYPES.join(", ")}. Leave it out when the source does not say.`;
   if (meal.name !== undefined && (tidy(meal.name) === "" || meal.name.length > IMPORT_MAX_MEAL_NAME)) return `name must be 1 to ${IMPORT_MAX_MEAL_NAME} characters. Shorten it or leave it out.`;
   if (meal.note !== undefined && meal.note.length > IMPORT_MAX_NOTE) return `note is longer than ${IMPORT_MAX_NOTE} characters. Shorten it.`;
-  if (meal.sourceMealId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(meal.sourceMealId)) return "sourceMealId is not an id from a Dynadash export. Leave it out.";
+  if (meal.sourceMealId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(meal.sourceMealId)) return "sourceMealId is not an id from a Supabody export. Leave it out.";
   if (meal.items.length === 0) return "the meal has no items. Give at least one item with a name.";
   if (meal.items.length > IMPORT_MAX_ITEMS) return `the meal has ${meal.items.length} items; one meal holds at most ${IMPORT_MAX_ITEMS}. Split it into several meals.`;
   if (meal.totalsOnly && meal.items.length !== 1) return "a totalsOnly meal has exactly one item holding the meal's figures.";
@@ -193,7 +193,7 @@ export type DiaryMapping = Partial<Record<DiaryField, number>>;
 
 export const DIARY_FIELD_LABELS: Record<DiaryBaseField, string> = {
   date: "Date", time: "Time of day", mealType: "Meal (breakfast, lunch ...)", mealName: "Meal title", name: "Food name", quantity: "Amount", unit: "Unit of the amount", note: "Note",
-  deleted: "Deleted marker", totalsOnly: "Totals-only marker", mealId: "Meal id (Dynadash export)", timeZone: "Time zone", utcOffsetSeconds: "UTC offset in seconds",
+  deleted: "Deleted marker", totalsOnly: "Totals-only marker", mealId: "Meal id (Supabody export)", timeZone: "Time zone", utcOffsetSeconds: "UTC offset in seconds",
 };
 export const DIARY_FIELDS: readonly DiaryField[] = [...DIARY_BASE_FIELDS, ...HEADLINE_KEYS, ...OTHER_NUTRIENTS.map((nutrient) => nutrient.code)];
 const isDiaryField = (value: string): value is DiaryField => (DIARY_FIELDS as readonly string[]).includes(value);
@@ -312,7 +312,7 @@ export function proposeMapping(headers: string[]): DiaryMapping {
 export function detectApp(headers: string[]): ImportApp | null {
   const keys = new Set(headers.map((header) => readHeader(header).key));
   const has = (...wanted: string[]) => wanted.every((key) => keys.has(key));
-  if (has("meal_id", "item_name", "totals_only")) return "dynadash";
+  if (has("meal_id", "item_name", "totals_only")) return "supabody";
   if (has("deleted", "name", "meal") && (has("icon") || has("units"))) return "loseit";
   if (has("food_name", "amount") && (has("day") || has("date")) && (has("group") || has("category"))) return "cronometer";
   if (has("food_name", "serving_size")) return "macrofactor";
@@ -334,7 +334,7 @@ const MEAL_WORDS: Record<string, MealType> = {
   other: "other",
 };
 
-/** The meal type a source's wording stands for, or null when it is none Dynadash knows. Never guessed from a time of day. */
+/** The meal type a source's wording stands for, or null when it is none Supabody knows. Never guessed from a time of day. */
 export function readMealType(label: string | undefined): MealType | null {
   if (isEmptyCell(label)) return null;
   const key = readHeader(label!).key;
@@ -501,12 +501,12 @@ export function readDiaryCsv(input: string | Uint8Array, options: DiaryOptions =
   // What the headers say and the mapping could not use.
   const unmapped = preview.columns.filter((entry) => entry.field === null && entry.header !== "");
   const key = (index: number) => names[index]!.key;
-  if (unmapped.some((entry) => /^(salt|salz|sel|sal)$/.test(key(entry.index)))) notes.push("A salt column is not imported: salt is not sodium (about 2.5 times as much), and Dynadash stores sodium.");
-  if (unmapped.some((entry) => /^net_carbs/.test(key(entry.index)))) notes.push("A net carbs column is not imported: Dynadash stores total carbohydrate.");
+  if (unmapped.some((entry) => /^(salt|salz|sel|sal)$/.test(key(entry.index)))) notes.push("A salt column is not imported: salt is not sodium (about 2.5 times as much), and Supabody stores sodium.");
+  if (unmapped.some((entry) => /^net_carbs/.test(key(entry.index)))) notes.push("A net carbs column is not imported: Supabody stores total carbohydrate.");
   const unreadable = unmapped.filter((entry) => names[entry.index]!.unit === "%" || names[entry.index]!.unit === "IU");
   if (unreadable.length) notes.push(`${unreadable.map((entry) => `"${entry.header}"`).join(", ")} ${unreadable.length === 1 ? "is" : "are"} in percent or international units, which cannot be converted, and ${unreadable.length === 1 ? "is" : "are"} not imported.`);
   const ignored = unmapped.filter((entry) => !unreadable.includes(entry) && !/^(salt|salz|sel|sal|net_carbs.*)$/.test(key(entry.index)));
-  if (ignored.length) notes.push(`Not imported, because Dynadash has no place for ${ignored.length === 1 ? "it" : "them"} or could not tell what ${ignored.length === 1 ? "it is" : "they are"}: ${ignored.map((entry) => `"${entry.header}"`).join(", ")}.`);
+  if (ignored.length) notes.push(`Not imported, because Supabody has no place for ${ignored.length === 1 ? "it" : "them"} or could not tell what ${ignored.length === 1 ? "it is" : "they are"}: ${ignored.map((entry) => `"${entry.header}"`).join(", ")}.`);
   if (!preview.settings.dateOrderCertain) {
     notes.push(
       dateOrder === "ymd"
@@ -519,7 +519,7 @@ export function readDiaryCsv(input: string | Uint8Array, options: DiaryOptions =
   if (table.unevenRows) notes.push(`${table.unevenRows} ${table.unevenRows === 1 ? "line has" : "lines have"} more or fewer cells than the header; missing cells were read as empty.`);
 
   // Own export: where each figure came from, in columns named after the nutrient.
-  const sourceColumns = app === "dynadash" ? HEADLINE_KEYS.flatMap((nutrient) => {
+  const sourceColumns = app === "supabody" ? HEADLINE_KEYS.flatMap((nutrient) => {
     const index = names.findIndex((name) => name.key === `${snake(nutrient)}_source`);
     return index < 0 ? [] : [[nutrient, index] as const];
   }) : [];
@@ -531,8 +531,8 @@ export function readDiaryCsv(input: string | Uint8Array, options: DiaryOptions =
   let badTimes = 0;
   table.rows.forEach((row, at) => {
     const line = table.lines[at]! + offset;
-    // Dynadash's own export puts an apostrophe before text a spreadsheet would run as a formula; it comes off again here.
-    const plain = (cell: string) => (app === "dynadash" && /^'[=+\-@]/.test(cell) ? cell.slice(1) : cell);
+    // Supabody's own export puts an apostrophe before text a spreadsheet would run as a formula; it comes off again here.
+    const plain = (cell: string) => (app === "supabody" && /^'[=+\-@]/.test(cell) ? cell.slice(1) : cell);
     const text = (field: DiaryField) => (column(field) < 0 || isEmptyCell(row[column(field)]) ? null : tidy(plain(row[column(field)]!)) || null);
     if (TRUE_WORDS.has((text("deleted") ?? "").toLowerCase())) {
       preview.skipped.deleted++;
@@ -600,11 +600,11 @@ export function readDiaryCsv(input: string | Uint8Array, options: DiaryOptions =
     if (group) group.push(entry);
     else groups.set(groupKey, [entry]);
   }
-  const origin = app && app !== "dynadash" && app !== "other" ? ` (${IMPORT_APP_NAMES[app]})` : "";
+  const origin = app && app !== "supabody" && app !== "other" ? ` (${IMPORT_APP_NAMES[app]})` : "";
   for (const group of groups.values()) {
     const first = group[0]!;
     const type = readMealType(first.label ?? undefined);
-    // A meal's own wording is kept as its title when it is not one of Dynadash's types.
+    // A meal's own wording is kept as its title when it is not one of Supabody's types.
     const title = first.mealName ?? (first.label !== null && type === null ? first.label : null);
     const times = group.flatMap((entry) => entry.time ?? []).sort();
     const notesOfMeal = [...new Set(group.flatMap((entry) => entry.note ?? []))].join("; ");

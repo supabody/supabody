@@ -15,7 +15,7 @@ export function SourceFooter() {
       <a href={href} rel="noopener">
         Source code
       </a>{" "}
-      {source.commit ? <span>({source.commit.slice(0, 7)})</span> : null} · Dynadash is free software under the AGPL-3.0.
+      {source.commit ? <span>({source.commit.slice(0, 7)})</span> : null} · Supabody is free software under the AGPL-3.0.
     </footer>
   );
 }

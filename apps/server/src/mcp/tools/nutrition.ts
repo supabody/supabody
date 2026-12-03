@@ -1,4 +1,4 @@
-import { HEADLINE_KEYS, type HeadlineNutrient, MEAL_TYPES, NUTRITION_GOAL_KEYS, type NutritionGoalValues } from "@dynadash/shared";
+import { HEADLINE_KEYS, type HeadlineNutrient, MEAL_TYPES, NUTRITION_GOAL_KEYS, type NutritionGoalValues } from "@supabody/shared";
 import { randomUUID } from "node:crypto";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -54,7 +54,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
     openWorld: true,
     description:
       "Finds foods and their nutrient figures: by name (\"query\") or by the barcode on a pack (\"barcode\"). Searches the user's own custom foods, Open Food Facts (packaged products) and, when this server has a key for it, USDA FoodData Central (generic foods). " +
-      "Each result says what amount its figures are for (usually 100 g or 100 ml). To log one, pass its source and id as \"food\" in log_meal with the quantity eaten; Dynadash does the arithmetic. get_food gives one food's listed portion sizes (\"1 medium\", \"1 cup\") in grams. " +
+      "Each result says what amount its figures are for (usually 100 g or 100 ml). To log one, pass its source and id as \"food\" in log_meal with the quantity eaten; Supabody does the arithmetic. get_food gives one food's listed portion sizes (\"1 medium\", \"1 cup\") in grams. " +
       "A food without sugar or added-sugar figures needs yours when you log it. Only the search text or barcode is sent to those databases, never anything about the user. Database entries can be wrong or out of date: treat the figures as estimates.",
     access: "read",
     input: {
@@ -214,7 +214,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
     title: "Get nutrition goals",
     description:
       `Returns the user's nutrition goals in force today and the history of earlier ones. ${GOAL_HELP} Energy is in kcal, water in ml, sodium and caffeine in mg, the rest in grams, weight in kg. ` +
-      "A missing goal means none is set; a limit of 0 means none at all. Goals are the user's own choices; Dynadash does not recommend any. get_goal_progress judges a day against them.",
+      "A missing goal means none is set; a limit of 0 means none at all. Goals are the user's own choices; Supabody does not recommend any. get_goal_progress judges a day against them.",
     access: "read",
     input: {},
     run: async () => {
@@ -415,7 +415,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
             item.otherNutrients = resolved!.otherNutrients;
             item.nutrientSources = resolved!.nutrientSources ?? null;
           } else {
-            throw new ToolError(`"${item.name}": the amount changed in a way Dynadash cannot rescale. Give the new nutrient figures (energyKcal, proteinG, carbsG, fatG and the others you know) along with the new quantity.`);
+            throw new ToolError(`"${item.name}": the amount changed in a way Supabody cannot rescale. Give the new nutrient figures (energyKcal, proteinG, carbsG, fatG and the others you know) along with the new quantity.`);
           }
         }
         if (change.name !== undefined) item.name = change.name;
@@ -544,7 +544,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
       if (previous && given === 0 && input.name === undefined && input.mealType === undefined && input.note === undefined) throw new ToolError("Nothing to change. Give a new name, mealType, note, items, totals or fromMealId.");
       const clash = all.find((meal) => meal.id !== previous?.id && meal.name.trim().toLowerCase() === name.toLowerCase());
       if (clash) throw new ToolError(`The user already has a saved meal named "${clash.name}" (id ${clash.id}). Pass that id to change it, or choose another name.`);
-      if (!previous && all.length >= MAX_SAVED_MEALS) throw new ToolError(`The user has ${all.length} saved meals, which is the most Dynadash keeps. Delete one they no longer use with delete_saved_item first.`);
+      if (!previous && all.length >= MAX_SAVED_MEALS) throw new ToolError(`The user has ${all.length} saved meals, which is the most Supabody keeps. Delete one they no longer use with delete_saved_item first.`);
 
       let items: SavedMealItem[] = previous?.items ?? [];
       let itemised = previous?.itemised ?? true;
@@ -638,7 +638,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
     title: "Set nutrition goals",
     description:
       `Sets the user's nutrition goals from a date. ${GOAL_HELP} Give only the values that change; the others carry over, and null removes one. ` +
-      "Earlier days keep the goals they had. Set only goals the user chose or agreed to; Dynadash does not recommend intakes or weights, and this is not dietary or medical advice.",
+      "Earlier days keep the goals they had. Set only goals the user chose or agreed to; Supabody does not recommend intakes or weights, and this is not dietary or medical advice.",
     access: "write",
     destructive: true,
     input: {

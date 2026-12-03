@@ -1,11 +1,11 @@
 ---
 name: weekly-review
-description: Reviews the user's last training week from their Dynadash data and suggests what to do next. Use when the user asks for a weekly review, a training summary, "how was my week", or what to focus on next week.
+description: Reviews the user's last training week from their Supabody data and suggests what to do next. Use when the user asks for a weekly review, a training summary, "how was my week", or what to focus on next week.
 ---
 
 # Weekly review
 
-Follow the coach skill for how to read Dynadash. Then:
+Follow the coach skill for how to read Supabody. Then:
 
 1. `get_overview` and `list_notes` (goals, injuries, the plan agreed last time).
 2. `get_current_time`, then work out the last full Monday-to-Sunday week and the week before it. If the user says "this week", use the week in progress and say it is incomplete.

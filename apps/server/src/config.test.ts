@@ -3,14 +3,14 @@ import { loadConfig } from "./config.js";
 
 const base = {
   DATABASE_URL: "postgres://u:p@localhost/db",
-  PUBLIC_URL: "https://dynadash.example/",
+  PUBLIC_URL: "https://supabody.example/",
   AUTH_SECRET: "x".repeat(32),
 };
 
 describe("loadConfig", () => {
   it("applies defaults and treats empty optional variables as unset", () => {
     const config = loadConfig({ ...base, SMTP_URL: "", GOOGLE_CLIENT_ID: "" });
-    expect(config).toMatchObject({ port: 3000, role: "all", publicUrl: "https://dynadash.example" });
+    expect(config).toMatchObject({ port: 3000, role: "all", publicUrl: "https://supabody.example" });
     expect(config.smtpUrl).toBeUndefined();
     expect(config.google).toBeUndefined();
   });

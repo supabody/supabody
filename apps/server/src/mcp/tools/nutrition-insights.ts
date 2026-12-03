@@ -1,4 +1,4 @@
-import { DIGEST_PERIODS, PERIOD_COUNTS, TREND_GROUPINGS } from "@dynadash/shared";
+import { DIGEST_PERIODS, PERIOD_COUNTS, TREND_GROUPINGS } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { digestText, getNutritionDigest } from "../../read/nutrition-digest.js";
@@ -6,7 +6,7 @@ import { getMealPatterns, getNutritionTrends } from "../../read/nutrition-trends
 import { type ToolContext, ToolError, defineTool } from "../context.js";
 import { ESTIMATE, localDate } from "./nutrition-shared.js";
 
-export const WEEKLY_SUMMARY_URI = "dynadash://nutrition/weekly-summary";
+export const WEEKLY_SUMMARY_URI = "supabody://nutrition/weekly-summary";
 
 const COUNTING =
   "A day counts for a nutrient only when it has meals and a whole figure for it: days with nothing logged, days where the nutrient was not recorded and days where only some items carry it are left out, never read as zero, and \"daysCounted\" says how many days each average rests on. " +
@@ -118,14 +118,14 @@ export function registerNutritionInsights(server: McpServer, ctx: ToolContext): 
     },
     async (uri) => {
       if (!ctx.consents.has("assistant_access")) {
-        throw new Error("AI assistant access is switched off in the user's Dynadash privacy settings. Ask them to open Dynadash, go to Privacy and data, and switch on \"AI assistant access\".");
+        throw new Error("AI assistant access is switched off in the user's Supabody privacy settings. Ask them to open Supabody, go to Privacy and data, and switch on \"AI assistant access\".");
       }
       try {
         const digest = await getNutritionDigest(db, userId, { period: "last_7_days", now: new Date(), timeZone: ctx.profile.timeZone, alcohol });
         return { contents: [{ uri: uri.href, mimeType: "text/plain", text: digestText(digest) }] };
       } catch (error) {
         console.error("[mcp] weekly nutrition summary failed", error);
-        throw new Error("Dynadash could not build the weekly nutrition summary. Try again, or call get_nutrition_digest with period last_7_days.", { cause: error });
+        throw new Error("Supabody could not build the weekly nutrition summary. Try again, or call get_nutrition_digest with period last_7_days.", { cause: error });
       }
     },
   );

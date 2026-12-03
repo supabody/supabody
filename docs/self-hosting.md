@@ -1,24 +1,24 @@
-# Self-hosting Dynadash
+# Self-hosting Supabody
 
-Dynadash runs as one container plus a Postgres database.
+Supabody runs as one container plus a Postgres database.
 
 ## Quick start
 
 You need a machine with [Docker](https://docs.docker.com/engine/install/) and git. Then:
 
 ```
-git clone <repository URL> dynadash
-cd dynadash
+git clone <repository URL> supabody
+cd supabody
 ./docker/setup.sh
 ```
 
-The script asks how people will reach Dynadash, then does the rest. It creates random secrets in
+The script asks how people will reach Supabody, then does the rest. It creates random secrets in
 `docker/.env`, offers to set up encrypted backups, builds the image and starts the app and its
 database. When it finishes, it prints the address. Open it and sign in with your email address.
 
 | Choice | Use it for | What you need |
 |---|---|---|
-| `local` | Trying it out, or using it at home | Nothing more. Dynadash answers at `http://<this machine>:3000` |
+| `local` | Trying it out, or using it at home | Nothing more. Supabody answers at `http://<this machine>:3000` |
 | `domain` | Your own domain with HTTPS, with Caddy getting the certificate | A domain name whose DNS points at this machine; ports 80 and 443 open |
 | `tunnel` | HTTPS through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/), with no open ports and no public IP address | A free Cloudflare account and a domain on Cloudflare |
 
@@ -26,7 +26,7 @@ Cloud AI assistants (Claude, ChatGPT, Gemini) only connect to an HTTPS address t
 `local` only suits assistants that run on the same computer or network.
 
 For a tunnel, first create one in Cloudflare Zero Trust (**Networks > Tunnels**). Give it a public
-host name, for example `dynadash.example.com`, with service type `HTTP` and URL `app:3000`. The
+host name, for example `supabody.example.com`, with service type `HTTP` and URL `app:3000`. The
 script then asks for that host name and the tunnel's token (the long value after `--token` in its
 install command).
 
@@ -34,8 +34,8 @@ To set up without questions, for example from another script:
 
 ```
 ./docker/setup.sh --yes --access local
-./docker/setup.sh --yes --access domain --url https://dynadash.example.com
-./docker/setup.sh --yes --access tunnel --url https://dynadash.example.com --tunnel-token <token>
+./docker/setup.sh --yes --access domain --url https://supabody.example.com
+./docker/setup.sh --yes --access tunnel --url https://supabody.example.com --tunnel-token <token>
 ```
 
 **Keep a copy of `docker/.env`, and of `docker/backup.pass` if you set up backups, somewhere other
@@ -48,7 +48,7 @@ passphrase is needed to open a backup.
 
 1. In the `docker` folder, create `.env` with at least these three settings:
    ```
-   PUBLIC_URL=https://dynadash.example.com
+   PUBLIC_URL=https://supabody.example.com
    AUTH_SECRET=<output of: openssl rand -base64 32>
    POSTGRES_PASSWORD=<output of: openssl rand -hex 24>
    ```
@@ -76,9 +76,9 @@ All settings are environment variables in `docker/.env`, which `setup.sh` writes
 and never overwrites after that. To change a setting, edit the file and run `./docker/setup.sh`
 again.
 
-To switch to another way of reaching Dynadash later, edit these settings yourself:
+To switch to another way of reaching Supabody later, edit these settings yourself:
 
-- Set `DYNADASH_ACCESS` to `local`, `domain` or `tunnel`.
+- Set `SUPABODY_ACCESS` to `local`, `domain` or `tunnel`.
 - Set `PUBLIC_URL` to the new address.
 - For a tunnel, add `TUNNEL_TOKEN`.
 
@@ -86,18 +86,18 @@ Then run `./docker/setup.sh` again.
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `PUBLIC_URL` | yes | Address users open Dynadash at, without a trailing slash. |
+| `PUBLIC_URL` | yes | Address users open Supabody at, without a trailing slash. |
 | `AUTH_SECRET` | yes | At least 32 random characters. Changing it signs everyone out. |
 | `POSTGRES_PASSWORD` | yes | Password of the bundled database. |
-| `DYNADASH_PORT` | no | Host port to publish (default `3000`). Not used with `domain` or `tunnel`, where nothing reaches the app directly. |
-| `DYNADASH_ACCESS` | no | Only used by `setup.sh`: `local` (default), `domain` (adds `compose.proxy.yml`) or `tunnel` (adds `compose.tunnel.yml`). |
+| `SUPABODY_PORT` | no | Host port to publish (default `3000`). Not used with `domain` or `tunnel`, where nothing reaches the app directly. |
+| `SUPABODY_ACCESS` | no | Only used by `setup.sh`: `local` (default), `domain` (adds `compose.proxy.yml`) or `tunnel` (adds `compose.tunnel.yml`). |
 | `TUNNEL_TOKEN` | with `tunnel` | Token of your Cloudflare Tunnel. |
-| `TRUST_PROXY` | no | Set to `true` when a reverse proxy sits in front, so rate limits apply per visitor: Dynadash then takes the visitor's address from the last entry of `X-Forwarded-For`, which the proxy must set. Without it, behind a proxy, every request counts as coming from the proxy, so all visitors share the sign-in limits and all Apple Health Shortcut users share one rate limit (see [providers/apple-health.md](providers/apple-health.md#for-people-running-a-server)). `compose.proxy.yml` sets it. Leave `false` if the container is reachable directly. |
+| `TRUST_PROXY` | no | Set to `true` when a reverse proxy sits in front, so rate limits apply per visitor: Supabody then takes the visitor's address from the last entry of `X-Forwarded-For`, which the proxy must set. Without it, behind a proxy, every request counts as coming from the proxy, so all visitors share the sign-in limits and all Apple Health Shortcut users share one rate limit (see [providers/apple-health.md](providers/apple-health.md#for-people-running-a-server)). `compose.proxy.yml` sets it. Leave `false` if the container is reachable directly. |
 | `CLIENT_IP_HEADER` | no | A header in which the proxy names the visitor, read before `X-Forwarded-For` when `TRUST_PROXY` is `true`. `compose.tunnel.yml` sets it to `cf-connecting-ip`, because behind a Cloudflare Tunnel the visitor's address is there. Set it only when every request comes through that proxy, otherwise visitors can choose their own address. |
-| `SOURCE_URL` | no | Where the source code of the version you run is published; every page links to it. Defaults to the Dynadash repository. **If you change the code and let others use your server, the AGPL-3.0 requires you to publish your changed source and point this at it.** |
+| `SOURCE_URL` | no | Where the source code of the version you run is published; every page links to it. Defaults to the Supabody repository. **If you change the code and let others use your server, the AGPL-3.0 requires you to publish your changed source and point this at it.** |
 | `RAW_PAYLOAD_RETENTION_DAYS` | no | Days to keep the stored copies of provider responses and webhook bodies (default `90`, `0` keeps them for good). See [Stored provider responses](#stored-provider-responses). |
 | `SMTP_URL` | no | Mail server for sign-in links, e.g. `smtps://user:password@smtp.example.com:465`. |
-| `MAIL_FROM` | no | Sender, e.g. `Dynadash <no-reply@example.com>`. |
+| `MAIL_FROM` | no | Sender, e.g. `Supabody <no-reply@example.com>`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Enables "Continue with Google". Redirect address: `<PUBLIC_URL>/api/auth/callback/google`. |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | no | Enables "Continue with Apple". Redirect address: `<PUBLIC_URL>/api/auth/callback/apple`. |
 | `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`, `GARMIN_WEBHOOK_SECRET` | no | Only if you have your own Garmin Connect Developer Program app. See [providers/garmin.md](providers/garmin.md). |
@@ -118,7 +118,7 @@ Keys are stored encrypted with a key derived from `AUTH_SECRET`. If you change
 
 ## Stored provider responses
 
-Dynadash keeps a copy of everything a connected service sends (API responses and webhook
+Supabody keeps a copy of everything a connected service sends (API responses and webhook
 bodies) before reading it, so a reading mistake can be traced. These copies are deleted by an
 hourly clean-up once they are older than `RAW_PAYLOAD_RETENTION_DAYS` (default 90). The workouts,
 sleep and other records made from them are not affected. Set it to `0` to keep the copies for good;
@@ -130,7 +130,7 @@ deleted.
 
 ## Connecting your AI assistant
 
-Open **Assistant** in Dynadash. It shows a one-click link or a one-line command for Claude,
+Open **Assistant** in Supabody. It shows a one-click link or a one-line command for Claude,
 ChatGPT and Gemini, with your server's address filled in. Your server also hands out the assistant
 plugins (connection plus coaching skills) under `<PUBLIC_URL>/plugins/`; see
 [assistants.md](assistants.md). Cloud assistants need the server to be
@@ -162,7 +162,7 @@ If you said yes to backups in `setup.sh`, the passphrase is in `docker/backup.pa
 run before every update. To back up every night as well, add a cron line (`crontab -e`):
 
 ```
-30 2 * * * /path/to/dynadash/docker/backup.sh
+30 2 * * * /path/to/supabody/docker/backup.sh
 ```
 
 To set backups up by hand instead:

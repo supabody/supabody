@@ -1,4 +1,4 @@
-import { HEADLINE_NUTRIENTS, NUTRIENT_SOURCES, NUTRIENT_SOURCE_LABELS, OTHER_NUTRIENTS } from "@dynadash/shared";
+import { HEADLINE_NUTRIENTS, NUTRIENT_SOURCES, NUTRIENT_SOURCE_LABELS, OTHER_NUTRIENTS } from "@supabody/shared";
 
 /**
  * What the CSV form of the account export says about itself: how sections of the JSON
@@ -42,7 +42,7 @@ export const TABLES: Record<string, TableSpec> = {
   received_payloads: { note: "Files you uploaded and data received from services, listed by name and checksum. Uploaded files are listed, not included." },
   meals: { note: "One line per meal: when it was eaten, its type, title and note. Deleted meals are included, with deleted_at set. The figures are in meal_items.csv.", children: { items: { file: "meal_items", parent: "meal_id" } } },
   meal_items: { note: "One line per food of a meal. Every nutrient figure of a meal is here, each with a column saying where it came from.", spread: itemSpread },
-  food_diary: { note: "The food diary as one table: one line per food, with its meal's date, time and type beside it. Deleted meals are left out. This is the file to open in a spreadsheet, and the one Dynadash can import again." },
+  food_diary: { note: "The food diary as one table: one line per food, with its meal's date, time and type beside it. Deleted meals are left out. This is the file to open in a spreadsheet, and the one Supabody can import again." },
   water: { note: "One line per drink of water logged." },
   custom_foods: { note: "Foods you defined yourself, with figures per serving.", spread: { otherNutrients: [] } },
   saved_meals: { note: "Meals saved to log again. The figures are in saved_meal_items.csv.", children: { items: { file: "saved_meal_items", parent: "saved_meal_id" } } },
@@ -122,7 +122,7 @@ const COLUMNS: Record<string, string> = {
   food_id: "The food's id in that database.",
   barcode: "The product's barcode, when known.",
   volume_ml: "Volume in millilitres.",
-  metric: "What was measured, by Dynadash's code for it.",
+  metric: "What was measured, by Supabody's code for it.",
   value: "The value, in the metric's unit.",
   recorded_at: "When the reading was taken (UTC).",
   effective_from: "The local date from which this setting applies.",
@@ -187,12 +187,12 @@ export interface WrittenFile {
 export function buildReadme(options: { exportedAt: string; files: WrittenFile[]; partRows: number; partBytes?: number }): string {
   const megabytes = options.partBytes === undefined ? null : Math.max(1, Math.round(options.partBytes / 1024 ** 2));
   const lines: string[] = [
-    "Dynadash data export",
+    "Supabody data export",
     "====================",
     "",
     `Made on ${options.exportedAt} (UTC).`,
     "",
-    "This archive holds everything Dynadash stores about you, as one CSV file per kind of",
+    "This archive holds everything Supabody stores about you, as one CSV file per kind of",
     "record. It has the same content as the JSON export; only the form differs.",
     "",
     "Reading the files",

@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { MAX_UPLOAD_BYTES } from "./import.js";
 
 /**
- * Uploads sent in parts. A proxy in front of Dynadash may cap the size of one request
+ * Uploads sent in parts. A proxy in front of Supabody may cap the size of one request
  * (Cloudflare: 100 MB), while an export archive runs to gigabytes. The browser opens an
  * upload, sends the file in parts of at most UPLOAD_PART_BYTES, each saying where it
  * starts, and then finishes it; the server appends the parts to one file on disk and
@@ -27,7 +27,7 @@ export const UPLOAD_PART_BYTES = 32 * 1024 * 1024;
 export const MAX_OPEN_UPLOADS = 3;
 /** An upload with no part for this long is given up and removed. */
 export const STALE_UPLOAD_MS = 6 * 60 * 60 * 1000;
-export const UPLOAD_TMP_PREFIX = "dynadash-parts-";
+export const UPLOAD_TMP_PREFIX = "supabody-parts-";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

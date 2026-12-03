@@ -88,7 +88,7 @@
   "next": "If the user agrees, call import_meals with the same arguments."
  },
  "_meta": {
-  "dynadash.com/widget": {
+  "supabody.com/widget": {
    "v": 1,
    "widget": "meal-import",
    "expanded": false,

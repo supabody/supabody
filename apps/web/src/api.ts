@@ -1,4 +1,4 @@
-import type { Consent, ConsentUpdate, MealPatterns, NutritionTrends, Profile, ProfileUpdate, TrendGrouping } from "@dynadash/shared";
+import type { Consent, ConsentUpdate, MealPatterns, NutritionTrends, Profile, ProfileUpdate, TrendGrouping } from "@supabody/shared";
 import type { NutritionDayView, NutritionTrend } from "./nutritionApi.js";
 
 export class ApiError extends Error {

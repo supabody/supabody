@@ -33,7 +33,7 @@
    }
   ],
   "notes": [
-   "The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of 3 meals will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile first."
+   "The user's time zone in Supabody is UTC. If they do not live on UTC, the times of day of 3 meals will be stored against the wrong zone (the dates stay right). They can set their time zone in Supabody under Profile first."
   ],
   "next": "To take this import back, call undo_change with changeId 10: it removes every meal the import wrote, in all its calls. To send more of the same file, pass importId 2251ff1e-ecfb-42f6-aca0-099c2c4fff93."
  }

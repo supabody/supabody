@@ -1,4 +1,4 @@
-import type { LengthUnit, WeightUnit } from "@dynadash/shared";
+import type { LengthUnit, WeightUnit } from "@supabody/shared";
 import { request } from "./api.js";
 
 export type TrendRange = "7d" | "30d" | "90d" | "1y" | "all";

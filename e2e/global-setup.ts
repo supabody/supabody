@@ -5,8 +5,8 @@ import pg from "pg";
 import { E2E_PORT, E2E_URL } from "./playwright.config.js";
 import { SERVER_LOG } from "./server-log.js";
 
-const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://dynadash:dynadash@localhost:5437/postgres";
-const DB_NAME = process.env.E2E_DATABASE_NAME ?? "dynadash_e2e";
+const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://supabody:supabody@localhost:5437/postgres";
+const DB_NAME = process.env.E2E_DATABASE_NAME ?? "supabody_e2e";
 
 /** Starts the built server (API + web app) against a fresh database. Run `pnpm build` first. */
 export default async function globalSetup() {

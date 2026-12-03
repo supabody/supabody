@@ -1,0 +1,4 @@
+description = "Log a measurement, workout, threshold or note to Supabody"
+prompt = """
+Use the log skill and the Supabody tools to record this: {{args}}
+"""

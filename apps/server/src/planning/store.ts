@@ -1,4 +1,4 @@
-import { type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, estimateWorkout } from "@dynadash/shared";
+import { type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, estimateWorkout } from "@supabody/shared";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { readProfile } from "../api/profile.js";

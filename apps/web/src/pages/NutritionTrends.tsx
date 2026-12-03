@@ -1,6 +1,6 @@
 import {
   INSIGHT_METRICS, type InsightMetric, type MealPattern, type MealPatterns, type MetricTrend, type NutritionTrends as Trends, type PeriodRow, TREND_GROUPINGS, TREND_WINDOWS, type TrendGrouping, type TrendWindow,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api.js";

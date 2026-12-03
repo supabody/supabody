@@ -1,4 +1,4 @@
-import type { NutrientValues } from "@dynadash/shared";
+import type { NutrientValues } from "@supabody/shared";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Db } from "../db/client.js";

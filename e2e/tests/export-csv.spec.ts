@@ -17,7 +17,7 @@ test("download everything as CSV files from Privacy and data", async ({ page }, 
   const started = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download everything as CSV files (ZIP)" }).click();
   const download = await started;
-  expect(download.suggestedFilename()).toBe("dynadash-export.zip");
+  expect(download.suggestedFilename()).toBe("supabody-export.zip");
   const archive = readFileSync(await download.path());
   // A zip: it starts with a file entry and ends with its directory, and names the files a new account has.
   expect(archive.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe(true);
@@ -26,6 +26,6 @@ test("download everything as CSV files from Privacy and data", async ({ page }, 
 
   // Signed out, the same address gives nothing away.
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading", { name: "Sign in to Dynadash" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Supabody" })).toBeVisible();
   expect((await page.request.get("/api/account/export-csv")).status()).toBe(401);
 });

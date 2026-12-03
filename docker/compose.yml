@@ -1,10 +1,10 @@
-# Self-hosting Dynadash. The easy way is `./docker/setup.sh`, which writes docker/.env for you and
+# Self-hosting Supabody. The easy way is `./docker/setup.sh`, which writes docker/.env for you and
 # starts everything. By hand: set the three values marked "change me" (in docker/.env or the
 # environment), then run `docker compose up -d`. See docs/self-hosting.md.
-name: dynadash
+name: supabody
 services:
   app:
-    image: dynadash:local
+    image: supabody:local
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -15,10 +15,10 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${DYNADASH_PORT:-3000}:3000"
+      - "${SUPABODY_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgres://dynadash:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/dynadash
-      # The address you open Dynadash at, e.g. https://dynadash.example.com (change me)
+      DATABASE_URL: postgres://supabody:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/supabody
+      # The address you open Supabody at, e.g. https://supabody.example.com (change me)
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
       # 32+ random characters, e.g. from `openssl rand -base64 32` (change me)
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
@@ -54,14 +54,14 @@ services:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: dynadash
+      POSTGRES_USER: supabody
       # (change me)
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: dynadash
+      POSTGRES_DB: supabody
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dynadash"]
+      test: ["CMD-SHELL", "pg_isready -U supabody"]
       interval: 5s
       timeout: 3s
       retries: 20

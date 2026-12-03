@@ -1,6 +1,6 @@
 import {
   ALCOHOL_UNIT_NAMES, DAILY_GOALS, type GoalLine, HEADLINE_NUTRIENTS, type HeadlineNutrient, type MealNutrientSource, NUTRIENT_SOURCE_LABELS, type NutrientSource, alcoholDrinks,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -296,7 +296,7 @@ export function NutritionPage({ initialDate }: { initialDate?: string | undefine
             <Link to="/settings/assistant">Connect your AI assistant</Link> if you have not yet.
           </li>
           <li>
-            Switch on “Nutrition” under <Link to="/settings/privacy">Privacy and data</Link>, so Dynadash is allowed to store it.
+            Switch on “Nutrition” under <Link to="/settings/privacy">Privacy and data</Link>, so Supabody is allowed to store it.
           </li>
         </ul>
         <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>

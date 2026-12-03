@@ -23,7 +23,7 @@
   "note": "No meal is logged on 2026-12-01. Say so; do not treat it as a day without food."
  },
  "_meta": {
-  "dynadash.com/widget": {
+  "supabody.com/widget": {
    "v": 1,
    "widget": "nutrition-digest",
    "expanded": false,

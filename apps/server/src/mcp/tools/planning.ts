@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENTS, workoutStructureSchema } from "@dynadash/shared";
+import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENTS, workoutStructureSchema } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { z } from "zod";
@@ -35,7 +35,7 @@ export const PLANNING_ENTITIES: ReadonlySet<string> = new Set(["goal", "training
 
 function needActivityConsent(ctx: ToolContext): void {
   if (ctx.consents.has("activity")) return;
-  throw new ToolError("The user has not allowed Dynadash to store \"Activities\" data, which training plans belong to, so nothing was saved. They can switch it on in Dynadash under Settings → Privacy and data.");
+  throw new ToolError("The user has not allowed Supabody to store \"Activities\" data, which training plans belong to, so nothing was saved. They can switch it on in Supabody under Settings → Privacy and data.");
 }
 
 const words = (id: string) => id.replaceAll("_", " ");
@@ -53,7 +53,7 @@ async function settle(ctx: ToolContext, dates: string[], eventIds: string[] = []
   await ctx.planning?.requestPush(ctx.userId);
 }
 
-/** Where planned workouts go besides Dynadash, in words the assistant can act on. */
+/** Where planned workouts go besides Supabody, in words the assistant can act on. */
 async function pushInfo(ctx: ToolContext) {
   const targets = (await ctx.planning?.targets(ctx.userId)) ?? [];
   return {
@@ -619,7 +619,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       durationS: z.number().int().min(60).max(48 * 3600).nullable().optional().describe("Planned duration in seconds; null to take it from the steps."),
       distanceM: z.number().min(0).max(1_000_000).nullable().optional(),
       load: z.number().min(0).max(1000).nullable().optional().describe("Planned training stress; null to estimate it from the steps."),
-      status: z.enum(["planned", "skipped"]).optional().describe("skipped = the user decided not to do it; planned = undo a skip. Completed and missed are set by Dynadash."),
+      status: z.enum(["planned", "skipped"]).optional().describe("skipped = the user decided not to do it; planned = undo a skip. Completed and missed are set by Supabody."),
       statusNote: z.string().min(1).max(500).nullable().optional().describe("Why it was skipped or changed."),
       planId: uuid.nullable().optional().describe("Move into this plan; null takes it out of its plan."),
       completedActivityId: uuid.nullable().optional().describe("Activity id from list_activities to link by hand; null for automatic matching."),
@@ -938,7 +938,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       let changeId: number | undefined;
       if (input.provider !== undefined) {
         const target = (await ctx.planning.targets(userId)).find((candidate) => candidate.provider === input.provider);
-        if (!target) throw new ToolError(`${input.provider} is not connected. The user can connect it in Dynadash under Settings → Data sources.`);
+        if (!target) throw new ToolError(`${input.provider} is not connected. The user can connect it in Supabody under Settings → Data sources.`);
         if (input.enabled && !target.supported) throw new ToolError(target.reason ?? "This service cannot take workouts.");
         // Switching sending on shares plan data with another service: not without the consent the plan itself needs.
         if (input.enabled) needActivityConsent(ctx);
@@ -961,7 +961,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
             ...(report && (target.enabled || report.removed || report.failed.length) ? { sent: report.pushed, unchanged: report.unchanged, removed: report.removed, failed: report.failed, warnings: report.warnings } : {}),
           };
         }),
-        ...(targets.length === 0 ? { note: "No service is connected. Planned workouts stay in Dynadash; a structured workout can be downloaded as a FIT file from its page in the Dynadash web app." } : {}),
+        ...(targets.length === 0 ? { note: "No service is connected. Planned workouts stay in Supabody; a structured workout can be downloaded as a FIT file from its page in the Supabody web app." } : {}),
       };
     },
   });

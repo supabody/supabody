@@ -10,9 +10,9 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/widgets/package.json packages/widgets/
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm --filter @dynadash/web build && pnpm --filter @dynadash/widgets build && pnpm --filter @dynadash/server build
+RUN pnpm --filter @supabody/web build && pnpm --filter @supabody/widgets build && pnpm --filter @supabody/server build
 # Production dependencies of the server only, without the workspace symlinks.
-RUN pnpm --filter @dynadash/server deploy --prod --legacy /out
+RUN pnpm --filter @supabody/server deploy --prod --legacy /out
 
 FROM node:24-slim
 # The commit the image is built from, shown with the source link (AGPL-3.0, section 13).

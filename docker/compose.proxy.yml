@@ -1,4 +1,4 @@
-# Optional: puts Caddy in front of Dynadash for HTTPS with automatic certificates.
+# Optional: puts Caddy in front of Supabody for HTTPS with automatic certificates.
 #   docker compose -f compose.yml -f compose.proxy.yml up -d
 # Needs ports 80 and 443 free and the DNS name in PUBLIC_URL pointing at this machine.
 services:

@@ -1,4 +1,4 @@
-import type { HeadlineNutrient } from "@dynadash/shared";
+import type { HeadlineNutrient } from "@supabody/shared";
 import { z } from "zod";
 import { addDays, localDateInZone, parseUserTime } from "../../ingest/time.js";
 import type { NutritionDay } from "../../read/nutrition.js";
@@ -8,7 +8,7 @@ import { isCalendarDate } from "./map.js";
  * Nutrition totals for the Shortcut to write into Apple Health: the pure rules.
  *
  * Apple Health can be added to but a value in it cannot be lowered from outside. So only
- * days that are over are offered, each as one entry, and Dynadash remembers what the
+ * days that are over are offered, each as one entry, and Supabody remembers what the
  * Shortcut confirmed. A day that grows later gets a top-up entry with the difference; a
  * day that shrinks gets a notice telling the user how to correct it by hand.
  */
@@ -117,7 +117,7 @@ export function ackRange(now: Date, timeZone: string, firstDate: string): { from
 /** What is remembered about one day. */
 export interface SentDay {
   date: string;
-  /** What Apple Health holds from Dynadash; null until the first entry is confirmed. */
+  /** What Apple Health holds from Supabody; null until the first entry is confirmed. */
   sent: DayValues | null;
   topUps: number;
   offers: number;
@@ -235,7 +235,7 @@ export function planOffers(input: { dates: readonly string[]; totals: ReadonlyMa
       if (falls.length) {
         const times = row.topUps ? `12:00 to 12:0${row.topUps}` : "12:00";
         plan.notices.push(
-          `${shortDate(date)} is now lower in Dynadash than in Apple Health (${list(falls.map((key) => amount(key, round(key, (sent[key] ?? 0) - (current[key] ?? 0)))))} less). Health cannot lower a value. To correct it, open Health, Browse, Nutrition, ${list(falls.map((key) => fieldOf(key).healthType))}, Show All Data, delete the ${shortDate(date)} entries from Shortcuts (${times}) and enter the new total by hand: ${list(falls.map((key) => amount(key, current[key] ?? 0)))}.`,
+          `${shortDate(date)} is now lower in Supabody than in Apple Health (${list(falls.map((key) => amount(key, round(key, (sent[key] ?? 0) - (current[key] ?? 0)))))} less). Health cannot lower a value. To correct it, open Health, Browse, Nutrition, ${list(falls.map((key) => fieldOf(key).healthType))}, Show All Data, delete the ${shortDate(date)} entries from Shortcuts (${times}) and enter the new total by hand: ${list(falls.map((key) => amount(key, current[key] ?? 0)))}.`,
         );
       }
       if (Object.keys(rises).length) {

@@ -4,14 +4,14 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Builds the assistant plugins (Claude, ChatGPT, Gemini) from the one source in
- * plugins/src. Each plugin is the connection to a Dynadash server plus the same
+ * plugins/src. Each plugin is the connection to a Supabody server plus the same
  * skills. Every server serves the plugins pointing at itself, so hosted and
  * self-hosted users install the same way; the copies committed under plugins/
  * are this output for the hosted address.
  */
 export type PluginKind = "claude" | "chatgpt" | "gemini";
 export const PLUGIN_KINDS: readonly PluginKind[] = ["claude", "chatgpt", "gemini"];
-export const HOSTED_URL = "https://dynadash.com";
+export const HOSTED_URL = "https://supabody.com";
 
 export interface PluginFile {
   path: string;
@@ -138,7 +138,7 @@ export function buildPlugin(kind: PluginKind, options: { baseUrl: string; source
         contextFileName: "GEMINI.md",
       }),
     },
-    { path: "GEMINI.md", content: `${coach}\n\n## Signing in\n\nIf the Dynadash tools report that sign-in is needed, tell the user to run \`/mcp auth ${listing.name}\` and sign in to Dynadash in the browser window that opens.\n` },
+    { path: "GEMINI.md", content: `${coach}\n\n## Signing in\n\nIf the Supabody tools report that sign-in is needed, tell the user to run \`/mcp auth ${listing.name}\` and sign in to Supabody in the browser window that opens.\n` },
     ...readdirSync(path.join(source, "gemini-commands"))
       .sort()
       .map((file) => ({ path: `commands/${listing.name}/${file}`, content: read("gemini-commands", file) })),

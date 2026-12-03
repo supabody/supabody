@@ -1,4 +1,4 @@
-import { type Sport, type SubSport, toSport, toSubSport } from "@dynadash/shared";
+import { type Sport, type SubSport, toSport, toSubSport } from "@supabody/shared";
 
 /**
  * Garmin activity types → sport and sub-sport. The partner API sends the keys in

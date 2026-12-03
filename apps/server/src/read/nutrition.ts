@@ -1,6 +1,6 @@
 import {
   HEADLINE_KEYS, type HeadlineNutrient, type MealType, NUTRITION_GOAL_KEYS, type NutrientValues, type NutritionGoalValues, type OtherNutrientValues, isSparseNutrient, otherNutrient,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { events, hydrationDetails, mealDetails, mealItemNutrients, mealItems, nutritionGoals, savedMeals, userFoods } from "../db/schema/index.js";

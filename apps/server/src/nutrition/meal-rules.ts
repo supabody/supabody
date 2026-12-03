@@ -1,7 +1,7 @@
 import {
   ALL_OR_NONE_NUTRIENTS, HEADLINE_KEYS, HEADLINE_NUTRIENTS, type HeadlineNutrient, type MealNutrientSources, type NutrientSource, type NutrientSources, type NutrientValues, REQUIRED_ITEM_NUTRIENTS,
   type StatedSource, mealNutrientSources,
-} from "@dynadash/shared";
+} from "@supabody/shared";
 import type { SavedMealItem } from "../db/schema/index.js";
 
 /**

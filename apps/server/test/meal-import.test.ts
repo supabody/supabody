@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tool results are checked field by field */
-import { HEADLINE_KEYS, IMPORT_MEALS_PER_CALL, IMPORT_NUTRIENT_LIMITS } from "@dynadash/shared";
+import { HEADLINE_KEYS, IMPORT_MEALS_PER_CALL, IMPORT_NUTRIENT_LIMITS } from "@supabody/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditLog, events, mealImportMeals, mealImports } from "../src/db/schema/index.js";
@@ -221,7 +221,7 @@ describe("importing a food diary through the assistant", () => {
 
   it("needs the user's consent and write access, and refuses text that is not a diary", async () => {
     const without = await assistant("noconsent@example.com", "Europe/Helsinki", ["assistant_access"]);
-    await expect(without.call("import_meals", { csv: SUMMARY })).rejects.toThrow(/has not allowed Dynadash to store "Nutrition"/);
+    await expect(without.call("import_meals", { csv: SUMMARY })).rejects.toThrow(/has not allowed Supabody to store "Nutrition"/);
     const user = await t.createUser("readonly@example.com", [...ALL]);
     const readOnly = await t.connectAssistant(user.api, ["data:read"]);
     await expect(readOnly.call("import_meals", { csv: SUMMARY })).rejects.toThrow();

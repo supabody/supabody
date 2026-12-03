@@ -37,7 +37,7 @@ function Shell() {
   const path = window.location.pathname;
 
   if (account.isPending) return <main className="page">Loading…</main>;
-  if (account.isError) return <main className="page">Dynadash is not reachable right now. Reload to try again.</main>;
+  if (account.isError) return <main className="page">Supabody is not reachable right now. Reload to try again.</main>;
   if (!account.data)
     return (
       <>

@@ -1,4 +1,4 @@
-import { type StepTarget, type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, flattenBlocks, stepSeconds, targetIntensity } from "@dynadash/shared";
+import { type StepTarget, type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, flattenBlocks, stepSeconds, targetIntensity } from "@supabody/shared";
 import { type Units, distance, duration, hoursMinutes } from "../format.js";
 import { addDays } from "../hooks.js";
 import type { Goal, PlannedTotals, PlannedWorkout } from "../plan-api.js";

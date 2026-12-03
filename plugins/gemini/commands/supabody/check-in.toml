@@ -1,0 +1,5 @@
+description = "Daily readiness check from my Supabody data"
+prompt = """
+Use the check-in skill and the Supabody tools to tell me how I am doing today and what kind of session fits.
+{{args}}
+"""

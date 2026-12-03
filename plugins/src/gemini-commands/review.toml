@@ -1,5 +1,5 @@
-description = "Review my last training week from my Dynadash data"
+description = "Review my last training week from my Supabody data"
 prompt = """
-Use the weekly-review skill and the Dynadash tools to review my last training week.
+Use the weekly-review skill and the Supabody tools to review my last training week.
 Anything I want you to focus on: {{args}}
 """

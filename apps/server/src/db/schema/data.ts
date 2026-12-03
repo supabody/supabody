@@ -154,11 +154,11 @@ export const workoutDetails = pgTable("workout_details", {
   poolLengthM: real("pool_length_m"),
   startLat: doublePrecision("start_lat"),
   startLng: doublePrecision("start_lng"),
-  /** Computed by Dynadash from streams and the athlete settings in force on the day. */
+  /** Computed by Supabody from streams and the athlete settings in force on the day. */
   intensityFactor: real("intensity_factor"),
   trainingStress: real("training_stress"),
   trainingStressMethod: text("training_stress_method", { enum: ["power", "heart_rate", "pace", "provider", "effort"] }),
-  /** The provider's own figure, kept so it can be used again when Dynadash can no longer compute one (thresholds removed). */
+  /** The provider's own figure, kept so it can be used again when Supabody can no longer compute one (thresholds removed). */
   providerTrainingStress: real("provider_training_stress"),
   /** Seconds in each zone, lowest zone first. */
   hrZoneSeconds: jsonb("hr_zone_seconds").$type<number[]>(),
@@ -227,7 +227,7 @@ export const sleepDetails = pgTable("sleep_details", {
   stages: jsonb("stages").$type<Array<{ at: string; stage: "awake" | "light" | "deep" | "rem" | "asleep" | "out_of_bed" }>>(),
 });
 
-/** Catalogue mirror of METRIC_TYPES in @dynadash/shared, kept in sync at startup for SQL joins. */
+/** Catalogue mirror of METRIC_TYPES in @supabody/shared, kept in sync at startup for SQL joins. */
 export const metricTypes = pgTable("metric_types", {
   id: smallint("id").primaryKey(),
   code: text("code").notNull().unique(),
@@ -270,7 +270,7 @@ export const dailyAggregates = pgTable(
       .references(() => dataSources.id, { onDelete: "cascade" }),
     metricId: smallint("metric_id").notNull(),
     localDate: date("local_date", { mode: "string" }).notNull(),
-    computedBy: text("computed_by", { enum: ["provider", "dynadash"] }).notNull(),
+    computedBy: text("computed_by", { enum: ["provider", "supabody"] }).notNull(),
     sum: doublePrecision("sum"),
     avg: doublePrecision("avg"),
     min: doublePrecision("min"),

@@ -2,7 +2,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { inflateRawSync } from "node:zlib";
-import { parseCsv, readDiaryCsv } from "@dynadash/shared";
+import { parseCsv, readDiaryCsv } from "@supabody/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { snake } from "../src/api/export-csv-files.js";
 import { PART_BYTES, PART_ROWS, type Section, csvCell, csvPadder, exportCsvStream, jsonSections, padCsvLines } from "../src/api/export-csv.js";
@@ -169,7 +169,7 @@ const download = async (api: Api) => {
   const response = await api("/api/account/export-csv");
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/zip");
-  expect(response.headers.get("content-disposition")).toBe('attachment; filename="dynadash-export.zip"');
+  expect(response.headers.get("content-disposition")).toBe('attachment; filename="supabody-export.zip"');
   expect(response.headers.get("cache-control")).toBe("no-store");
   const archive = Buffer.from(await response.arrayBuffer());
   if (process.env.KEEP_TEST_ZIPS) {
@@ -286,7 +286,7 @@ describe("the export as CSV files", () => {
 
     // The README names every file, and every column of every file.
     const readme = files.get("README.txt")!.toString("utf8");
-    expect(readme).toMatch(/^Dynadash data export\r\n/);
+    expect(readme).toMatch(/^Supabody data export\r\n/);
     expect(readme).toContain("An empty cell means \"not recorded\"");
     expect(readme).toContain("import_cronometer: imported from Cronometer");
     expect(readme).toContain("label: read off the pack's nutrition label");
@@ -330,19 +330,19 @@ describe("the export as CSV files", () => {
     expect(lines[4]).toMatchObject({ totals_only: "true", meal_name: "Canteen", energy_kcal: "700" });
     expect(lines[0]).toMatchObject({ energy_kcal_source: "import_cronometer" });
 
-    // The shared reader recognises the file as Dynadash's own.
+    // The shared reader recognises the file as Supabody's own.
     const read = readDiaryCsv(diary);
-    expect(read).toMatchObject({ app: "dynadash", usable: true, problems: [] });
+    expect(read).toMatchObject({ app: "supabody", usable: true, problems: [] });
     expect(read.meals).toHaveLength(4);
 
     // In the account it came from, everything is already there.
-    expect(await from.call<any>("preview_meal_import", { csv: diary })).toMatchObject({ app: "dynadash", wouldImport: 0, alreadyImported: 4 });
+    expect(await from.call<any>("preview_meal_import", { csv: diary })).toMatchObject({ app: "supabody", wouldImport: 0, alreadyImported: 4 });
 
     const target = await t.createUser("to@example.com", ["nutrition", "assistant_access"]);
     await target.api("/api/profile", { method: "PATCH", body: JSON.stringify({ timeZone: "America/New_York" }) });
     const to = await t.connectAssistant(target.api);
     const imported = await to.call<any>("import_meals", { csv: diary });
-    expect(imported).toMatchObject({ imported: 4, failed: 0, source: "import_dynadash" });
+    expect(imported).toMatchObject({ imported: 4, failed: 0, source: "import_supabody" });
     expect(imported.linesWithProblems).toBeUndefined();
     const all = async (call: typeof from.call) => ({
       meals: [...(await call<any>("list_meals", { from: "2026-03-02", to: "2026-03-02", detail: "full" })).meals, ...(await call<any>("list_meals", { from: "2026-11-30", to: "2026-12-01", detail: "full" })).meals],
@@ -360,7 +360,7 @@ describe("the export as CSV files", () => {
     const breakfast = mine.meals[2];
     expect(breakfast.items[0].sources).toMatchObject({ label: expect.arrayContaining(["energyKcal"]), estimate: ["addedSugarG"] });
     expect(breakfast.items[1].sources).toBe("user");
-    expect(mine.meals[0].sources).toBe("import_dynadash");
+    expect(mine.meals[0].sources).toBe("import_supabody");
     expect(await to.call<any>("import_meals", { csv: diary })).toMatchObject({ imported: 0, alreadyImported: 4 });
   });
 
@@ -368,7 +368,7 @@ describe("the export as CSV files", () => {
     const user = await t.createUser("tidy@example.com", ["nutrition", "assistant_access"]);
     const { call } = await t.connectAssistant(user.api);
     await call("import_meals", { csv: SERVINGS });
-    const left = () => readdirSync(tmpdir()).filter((name) => name.startsWith("dynadash-export-"));
+    const left = () => readdirSync(tmpdir()).filter((name) => name.startsWith("supabody-export-"));
     const before = left();
     await download(user.api);
     expect(left()).toEqual(before);

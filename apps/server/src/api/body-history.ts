@@ -1,4 +1,4 @@
-import { TAPE_SITES, metricByCode, preferredLengthUnit, preferredWeightUnit } from "@dynadash/shared";
+import { TAPE_SITES, metricByCode, preferredLengthUnit, preferredWeightUnit } from "@supabody/shared";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.js";

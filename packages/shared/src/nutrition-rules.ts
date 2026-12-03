@@ -17,7 +17,7 @@ import type { HeadlineNutrient, NutritionGoalKey } from "./nutrition.js";
  */
 export const NUTRIENT_SOURCES = [
   "label", "open_food_facts", "usda", "user_food", "user", "estimate", "saved_meal",
-  "import_myfitnesspal", "import_cronometer", "import_loseit", "import_macrofactor", "import_fatsecret", "import_nutritionix", "import_dynadash", "import_other",
+  "import_myfitnesspal", "import_cronometer", "import_loseit", "import_macrofactor", "import_fatsecret", "import_nutritionix", "import_supabody", "import_other",
 ] as const;
 export type NutrientSource = (typeof NUTRIENT_SOURCES)[number];
 /** The sources an assistant may state itself. Database sources are set only by the server, from a food reference. */
@@ -40,15 +40,15 @@ export const NUTRIENT_SOURCE_LABELS: Record<NutrientSource, string> = {
   import_macrofactor: "imported from MacroFactor",
   import_fatsecret: "imported from FatSecret",
   import_nutritionix: "imported from Nutritionix",
-  import_dynadash: "imported from a Dynadash export",
+  import_supabody: "imported from a Supabody export",
   import_other: "imported from another app",
 };
 
-/** Apps a food diary can be imported from. "dynadash" is Dynadash's own export; "other" is any other file. */
-export const IMPORT_APPS = ["myfitnesspal", "cronometer", "loseit", "macrofactor", "fatsecret", "nutritionix", "dynadash", "other"] as const;
+/** Apps a food diary can be imported from. "supabody" is Supabody's own export; "other" is any other file. */
+export const IMPORT_APPS = ["myfitnesspal", "cronometer", "loseit", "macrofactor", "fatsecret", "nutritionix", "supabody", "other"] as const;
 export type ImportApp = (typeof IMPORT_APPS)[number];
 export const IMPORT_APP_NAMES: Record<ImportApp, string> = {
-  myfitnesspal: "MyFitnessPal", cronometer: "Cronometer", loseit: "Lose It!", macrofactor: "MacroFactor", fatsecret: "FatSecret", nutritionix: "Nutritionix", dynadash: "Dynadash", other: "another app",
+  myfitnesspal: "MyFitnessPal", cronometer: "Cronometer", loseit: "Lose It!", macrofactor: "MacroFactor", fatsecret: "FatSecret", nutritionix: "Nutritionix", supabody: "Supabody", other: "another app",
 };
 /** The source that marks a figure as taken over from the given app's diary. */
 export const importSource = (app: ImportApp): NutrientSource => `import_${app}`;

@@ -1,4 +1,4 @@
-import type { StepTarget, WorkoutStep } from "@dynadash/shared";
+import type { StepTarget, WorkoutStep } from "@supabody/shared";
 import { boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";

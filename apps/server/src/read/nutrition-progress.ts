@@ -1,4 +1,4 @@
-import { DAILY_GOALS, type GoalLine, HEADLINE_KEYS, type HeadlineNutrient, isSparseNutrient, judgeGoal } from "@dynadash/shared";
+import { DAILY_GOALS, type GoalLine, HEADLINE_KEYS, type HeadlineNutrient, isSparseNutrient, judgeGoal } from "@supabody/shared";
 import type { Db } from "../db/client.js";
 import { addDays } from "../ingest/time.js";
 import { countedActiveEnergy } from "./body.js";

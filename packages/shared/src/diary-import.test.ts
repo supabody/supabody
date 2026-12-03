@@ -59,7 +59,7 @@ describe("recognising the app", () => {
     expect(detectApp(headers(CRONOMETER))).toBe("cronometer");
     expect(detectApp(headers(LOSEIT))).toBe("loseit");
     expect(detectApp(headers(MACROFACTOR))).toBe("macrofactor");
-    expect(detectApp(["meal_id", "date", "item_name", "totals_only"])).toBe("dynadash");
+    expect(detectApp(["meal_id", "date", "item_name", "totals_only"])).toBe("supabody");
     expect(detectApp(["Datum", "Lebensmittel", "Brennwert"])).toBeNull();
   });
 
@@ -363,14 +363,14 @@ describe("meals from lines", () => {
     expect(preview.notes.join(" ")).toMatch(/1 meal has lines without an energy figure; they are imported with it missing, not as zero/);
   });
 
-  it("reads Dynadash's own diary export back, with ids, zones and sources", () => {
+  it("reads Supabody's own diary export back, with ids, zones and sources", () => {
     const csv = `meal_id,date,time,utc_offset_seconds,time_zone,meal_type,meal_name,note,totals_only,item_name,quantity,unit,energy_kcal,protein_g,fibre_g,selenium_ug,energy_kcal_source,protein_g_source,fibre_g_source
 0b0e7c0e-3f6e-4c57-9d0b-1f2f3a4b5c6d,2026-03-01,08:30:00,3600,Europe/Berlin,breakfast,,,false,Oats,60,g,227,8,6,14,usda,usda,
 0b0e7c0e-3f6e-4c57-9d0b-1f2f3a4b5c6d,2026-03-01,08:30:00,3600,Europe/Berlin,breakfast,,,false,Milk,200,ml,92,6.8,,,label,label,
 1c1e7c0e-3f6e-4c57-9d0b-1f2f3a4b5c6d,2026-03-01,13:00:00,3600,Europe/Berlin,lunch,Canteen lunch,quick,true,Canteen lunch,,,650,30,,,estimate,estimate,
 `;
     const preview = readDiaryCsv(csv);
-    expect(preview).toMatchObject({ usable: true, app: "dynadash", problems: [] });
+    expect(preview).toMatchObject({ usable: true, app: "supabody", problems: [] });
     expect(preview.meals).toEqual([
       {
         line: 2, date: "2026-03-01", time: "08:30:00", utcOffsetMinutes: 60, timeZone: "Europe/Berlin", mealType: "breakfast", sourceMealId: "0b0e7c0e-3f6e-4c57-9d0b-1f2f3a4b5c6d",
@@ -419,7 +419,7 @@ describe("checking one meal", () => {
     expect(checkImportMeal(meal({ mealType: "brunch" }), today)).toMatch(/is not one of breakfast/);
     expect(checkImportMeal(meal({ name: "x".repeat(121) }), today)).toMatch(/1 to 120 characters/);
     expect(checkImportMeal(meal({ note: "x".repeat(501) }), today)).toMatch(/longer than 500/);
-    expect(checkImportMeal(meal({ sourceMealId: "17" }), today)).toMatch(/not an id from a Dynadash export/);
+    expect(checkImportMeal(meal({ sourceMealId: "17" }), today)).toMatch(/not an id from a Supabody export/);
   });
 
   it("refuses bad items and figures", () => {

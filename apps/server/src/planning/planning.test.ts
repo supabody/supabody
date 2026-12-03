@@ -1,5 +1,5 @@
 import { Decoder, Stream } from "@garmin/fitsdk";
-import { type WorkoutBlock, estimateWorkout, workoutStructureSchema } from "@dynadash/shared";
+import { type WorkoutBlock, estimateWorkout, workoutStructureSchema } from "@supabody/shared";
 import { describe, expect, it } from "vitest";
 import { computeLoadSeries, projectLoadSeries } from "../metrics/load.js";
 import { toIntervalsEvent, workoutText } from "../providers/intervals/workout.js";

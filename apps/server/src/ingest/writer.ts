@@ -1,5 +1,5 @@
-import type { ConsentCategory, MetricType } from "@dynadash/shared";
-import { metricByCode } from "@dynadash/shared";
+import type { ConsentCategory, MetricType } from "@supabody/shared";
+import { metricByCode } from "@supabody/shared";
 import { and, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { readConsents } from "../api/consents.js";
 import { readProfile } from "../api/profile.js";
@@ -242,7 +242,7 @@ function describeShape(streams: Streams, thresholds: Thresholds, sport: string |
  */
 export const WORKOUT_METRICS_VERSION = 2;
 
-/** Values Dynadash derives from a workout's summary, streams and the thresholds of its day. */
+/** Values Supabody derives from a workout's summary, streams and the thresholds of its day. */
 export function deriveWorkoutMetrics(summary: WorkoutSummary, streams: Streams, thresholds: Thresholds, sport: string | null, perceivedEffort: number | null = null) {
   const elapsed = streams.elapsed_s;
   const stress = trainingStress({
@@ -532,13 +532,13 @@ async function upsertCycle(ctx: IngestContext, cycle: CanonicalCycle): Promise<b
   });
 }
 
-/** Rebuilds Dynadash's own per-day aggregates of one source and metric from its samples in a time range. */
+/** Rebuilds Supabody's own per-day aggregates of one source and metric from its samples in a time range. */
 async function rollUpSamples(db: Db, userId: string, group: { dataSourceId: string; metricId: number; from: Date; to: Date }): Promise<void> {
   await db.execute(sql`
     insert into daily_aggregates (user_id, data_source_id, metric_id, local_date, computed_by, sum, avg, min, max, last, count, updated_at)
     select ${userId}::uuid, data_source_id, metric_id,
            ((recorded_at at time zone 'UTC') + make_interval(secs => utc_offset_seconds))::date as local_date,
-           'dynadash', sum(value), avg(value), min(value), max(value),
+           'supabody', sum(value), avg(value), min(value), max(value),
            (array_agg(value order by recorded_at desc))[1], count(*)::int, now()
     from samples
     where data_source_id = ${group.dataSourceId}::uuid and metric_id = ${group.metricId}
@@ -560,7 +560,7 @@ export async function deleteSample(db: Db, userId: string, key: { dataSourceId: 
   const localDate = localDateAtOffset(key.recordedAt, removed.utcOffsetSeconds ?? 0);
   await db.execute(sql`
     delete from daily_aggregates
-    where data_source_id = ${key.dataSourceId}::uuid and metric_id = ${key.metricId} and computed_by = 'dynadash' and local_date = ${localDate}::date`);
+    where data_source_id = ${key.dataSourceId}::uuid and metric_id = ${key.metricId} and computed_by = 'supabody' and local_date = ${localDate}::date`);
   await rollUpSamples(db, userId, { ...key, from: key.recordedAt, to: key.recordedAt });
   return removed.value;
 }

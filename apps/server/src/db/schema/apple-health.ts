@@ -46,7 +46,7 @@ export const appleHealthSentDays = pgTable(
       .notNull()
       .references(() => connections.id, { onDelete: "cascade" }),
     localDate: date("local_date", { mode: "string" }).notNull(),
-    /** Totals Apple Health holds from Dynadash for the day; null until the first entry is confirmed. */
+    /** Totals Apple Health holds from Supabody for the day; null until the first entry is confirmed. */
     sentValues: jsonb("sent_values").$type<Record<string, number>>(),
     topUps: integer("top_ups").notNull().default(0),
     /** Times the open entry was offered without being confirmed. */

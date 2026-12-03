@@ -1,5 +1,5 @@
 /** Internal header carrying the client address to the auth library's rate limiter. */
-export const CLIENT_IP_HEADER = "x-dynadash-client-ip";
+export const CLIENT_IP_HEADER = "x-supabody-client-ip";
 
 /**
  * Works out the client's address. Behind a trusted reverse proxy that is the last

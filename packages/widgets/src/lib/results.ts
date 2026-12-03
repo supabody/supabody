@@ -4,7 +4,7 @@ import type { GoalLineView } from "./format.js";
  * The parts of tool results the widgets read where the server has no exported type for
  * them. Everything is optional: a widget checks what it uses and shows the rest as
  * "not recorded". The analytics results (trends, digest) use the types from
- * `@dynadash/shared` directly.
+ * `@supabody/shared` directly.
  */
 
 export type Figures = Record<string, number | undefined>;

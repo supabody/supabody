@@ -1,4 +1,4 @@
-import { TAPE_SITES, metricByCode, metricById } from "@dynadash/shared";
+import { TAPE_SITES, metricByCode, metricById } from "@supabody/shared";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { activityCredit, dataSources, events, samples, workoutDetails } from "../db/schema/index.js";

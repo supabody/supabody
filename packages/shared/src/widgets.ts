@@ -19,7 +19,7 @@ export const WIDGET_MIME_TYPE = "text/html;profile=mcp-app";
 /** Version of the MCP Apps protocol the widgets speak to the host. */
 export const WIDGET_PROTOCOL_VERSION = "2026-01-26";
 
-export const widgetUri = (key: WidgetKey): string => `ui://dynadash/${key}.html`;
+export const widgetUri = (key: WidgetKey): string => `ui://supabody/${key}.html`;
 
 export const WIDGETS: Record<WidgetKey, { title: string; description: string }> = {
   "nutrition-summary": { title: "Nutrition summary", description: "Nutrient totals of one day, or the average per day and the days of a range, beside the user's goals. Shown with get_nutrition_summary." },
@@ -36,7 +36,7 @@ export const WIDGETS: Record<WidgetKey, { title: string; description: string }> 
  * beyond the structured result. `_meta` reaches the widget and not the model.
  * A host may drop it, so everything in it is optional to the widget.
  */
-export const WIDGET_META_KEY = "dynadash.com/widget";
+export const WIDGET_META_KEY = "supabody.com/widget";
 
 export interface WidgetResultMeta {
   v: 1;

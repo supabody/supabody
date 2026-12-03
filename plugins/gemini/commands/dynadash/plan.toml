@@ -1,4 +1,0 @@
-description = "Build or adjust my training plan in Dynadash"
-prompt = """
-Use the plan skill and the Dynadash tools to plan my training. What I want: {{args}}
-"""

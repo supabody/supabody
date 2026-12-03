@@ -176,7 +176,7 @@ function Provider({ provider }: { provider: ProviderInfo }) {
         <>
           <p>
             <span className={`badge ${link.status}`}>{link.status === "active" ? "Connected" : link.status === "error" ? "Needs attention" : "Access withdrawn"}</span>{" "}
-            {link.mode === "personal" ? "with your own key" : "through Dynadash"} · {link.lastSyncedAt ? `last updated ${dateTime(link.lastSyncedAt)}` : "first update in progress"}
+            {link.mode === "personal" ? "with your own key" : "through Supabody"} · {link.lastSyncedAt ? `last updated ${dateTime(link.lastSyncedAt)}` : "first update in progress"}
           </p>
           {link.statusDetail && <p role="alert">{link.statusDetail}</p>}
           <div className="row">
@@ -232,7 +232,7 @@ export function ConnectionsPage() {
   return (
     <>
       <h1>Data sources</h1>
-      <p className="hint">Connect the services your devices sync to, or upload files. Dynadash only reads from them; it never changes anything there.</p>
+      <p className="hint">Connect the services your devices sync to, or upload files. Supabody only reads from them; it never changes anything there.</p>
       {connected && <p role="status">{providers.find((provider) => provider.id === connected)?.name ?? "The service"} is connected. Your data is being fetched.</p>}
       {failure && <p role="alert">Connecting did not work: {failure}</p>}
       {connections.isPending ? <Loading /> : connections.isError ? <p className="hint">Connected services are not available on this server yet. You can still upload files.</p> : providers.map((provider) => (provider.methods.some((method) => method.kind === "sync_token") ? <AppleHealthSource key={provider.id} provider={provider} /> : <Provider key={provider.id} provider={provider} />))}

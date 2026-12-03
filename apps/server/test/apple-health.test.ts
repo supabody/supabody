@@ -104,7 +104,7 @@ describe("Apple Health: the sync token", () => {
     for (const token of [null, "", "nonsense", assistant.tokens.access_token, `ddah_${"A".repeat(43)}`, `${user.token}x`]) {
       const refused = await shortcut(token)("/sync", recorded());
       expect(refused.status).toBe(401);
-      expect(refused.json).toEqual({ ok: false, error: "invalid_token", message: "This sync token does not work. Create a new one in Dynadash under Settings → Data sources and put it into the shortcut." });
+      expect(refused.json).toEqual({ ok: false, error: "invalid_token", message: "This sync token does not work. Create a new one in Supabody under Settings → Data sources and put it into the shortcut." });
       expect(refused.headers.get("www-authenticate")).toContain("invalid_token");
       expect(refused.headers.get("cache-control")).toBe("no-store");
       expect(refused.headers.get("access-control-allow-origin")).toBeNull();
@@ -162,7 +162,7 @@ describe("Apple Health: data from the phone", () => {
     const user = await connect("ah-sync@example.com");
     const sent = await user.call("/sync", recorded());
     expect(sent.status).toBe(200);
-    expect(sent.json).toEqual({ ok: true, stored: 8, through: today, skipped: [], message: "Dynadash stored 8 values for 2 days." });
+    expect(sent.json).toEqual({ ok: true, stored: 8, through: today, skipped: [], message: "Supabody stored 8 values for 2 days." });
     // Compact JSON: the Shortcut looks for this exact text.
     expect(sent.text).toContain('"ok":true');
     expect(sent.headers.get("cache-control")).toBe("no-store");
@@ -212,7 +212,7 @@ describe("Apple Health: data from the phone", () => {
   it("stores only the kinds of data the user allows, and keeps none of the rest", async () => {
     const user = await connect("ah-consent@example.com", ["health_metrics"]);
     const sent = await user.call("/sync", recorded());
-    expect(sent.json).toMatchObject({ ok: true, stored: 6, message: "Dynadash stored 6 values for 2 days. Storing body measurements is switched off in Dynadash under Settings → Privacy and data." });
+    expect(sent.json).toMatchObject({ ok: true, stored: 6, message: "Supabody stored 6 values for 2 days. Storing body measurements is switched off in Supabody under Settings → Privacy and data." });
     expect(sent.json.skipped).toEqual([{ date: today, field: "weight_kg", reason: "not_allowed" }, { date: today, field: "body_fat_pct", reason: "not_allowed" }]);
     const metrics = await metricsOf(user.api, "active_energy,weight,body_fat_percentage");
     expect(metrics.active_energy).toHaveLength(2);
@@ -223,7 +223,7 @@ describe("Apple Health: data from the phone", () => {
     expect((await providerOf(user.api)).connection.recentRuns[0].message).toBe("The Shortcut sent 2 days. 2 values were not kept because that kind of data is switched off in Settings → Privacy and data.");
 
     const nothing = await connect("ah-consent-none@example.com", []);
-    expect((await nothing.call("/sync", recorded())).json).toMatchObject({ ok: true, stored: 0, message: "Dynadash stored nothing new. Storing health metrics and body measurements is switched off in Dynadash under Settings → Privacy and data." });
+    expect((await nothing.call("/sync", recorded())).json).toMatchObject({ ok: true, stored: 0, message: "Supabody stored nothing new. Storing health metrics and body measurements is switched off in Supabody under Settings → Privacy and data." });
     const [kept] = await t.db.select().from(rawPayloads).where(eq(rawPayloads.userId, nothing.userId));
     expect((kept!.json as any)[0].body.days).toEqual([]);
   });
@@ -257,7 +257,7 @@ describe("Apple Health: data from the phone", () => {
     await bad({ tz: "UTC" }, /^days /);
     await bad({ tz: "UTC", days: [{ date: "02.12.2026", active_kcal: 5 }] }, "days[0].date must be a date like 2026-12-02.");
     await bad({ tz: "UTC", days: [{ date: today, active_kcal: "1,234" }] }, /thousands separator/);
-    await bad({ tz: "UTC", days: [{ date: today, sleep_h: 7 }] }, "days[0] has a field Dynadash does not know: sleep_h.");
+    await bad({ tz: "UTC", days: [{ date: today, sleep_h: 7 }] }, "days[0] has a field Supabody does not know: sleep_h.");
     await bad({ tz: "UTC", days: [{ date: today, active_kcal: 5 }], user: "someone-else" }, /does not know: user/);
     await bad({ tz: "UTC", days: Array.from({ length: 9 }, () => ({ date: today, steps: 5 })) }, "days must hold at most 8 days.");
     await bad({ tz: "UTC", days: [{ date: today, steps: 5 }], padding: "x".repeat(20_000) }, /too large/, 413, "too_large");
@@ -306,7 +306,7 @@ describe("Apple Health: nutrition totals for the phone", () => {
 
   it("is off until the user switches it on, and needs nutrition data to be allowed", async () => {
     const user = await connect("ah-n-off@example.com", ["health_metrics", "assistant_access"]);
-    const off = { ok: false, error: "not_enabled", message: "Writing nutrition totals to Apple Health is switched off. Switch it on in Dynadash under Settings → Data sources." };
+    const off = { ok: false, error: "not_enabled", message: "Writing nutrition totals to Apple Health is switched off. Switch it on in Supabody under Settings → Data sources." };
     expect((await user.call("/nutrition")).json).toEqual(off);
     expect((await user.call("/nutrition/ack", { done: true })).json).toEqual(off);
     expect((await enable(user.api, { enabled: true })).status).toBe(400);
@@ -379,7 +379,7 @@ describe("Apple Health: nutrition totals for the phone", () => {
     const fourth = await user.call("/nutrition");
     expect(fourth.json.entries).toEqual([]);
     expect(fourth.json.notices).toHaveLength(1);
-    expect(fourth.json.notices[0]).toMatch(/is now lower in Dynadash than in Apple Health \(650 kcal Dietary Energy, .* less\)\. Health cannot lower a value\./);
+    expect(fourth.json.notices[0]).toMatch(/is now lower in Supabody than in Apple Health \(650 kcal Dietary Energy, .* less\)\. Health cannot lower a value\./);
     await user.call("/nutrition/ack", { done: true, lease_until: fourth.json.lease_until });
     expect((await user.call("/nutrition")).json.notices).toEqual([]);
   });

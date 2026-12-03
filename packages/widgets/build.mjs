@@ -62,7 +62,7 @@ for (const key of keys) {
       write: false,
       minify: true,
       cssCodeSplit: false,
-      lib: { entry: path.join(source, key, "main.tsx"), formats: ["iife"], name: "DynadashWidget", fileName: key, cssFileName: key },
+      lib: { entry: path.join(source, key, "main.tsx"), formats: ["iife"], name: "SupabodyWidget", fileName: key, cssFileName: key },
     },
   });
   const output = (Array.isArray(result) ? result : [result]).flatMap((item) => item.output);

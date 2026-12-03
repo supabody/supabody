@@ -1,5 +1,5 @@
 import { Decoder, Profile, Stream } from "@garmin/fitsdk";
-import { toSport, toSubSport } from "@dynadash/shared";
+import { toSport, toSubSport } from "@supabody/shared";
 import type { CanonicalLap, CanonicalStrengthExercise, CanonicalWorkout, SourceDevice } from "../canonical.js";
 import type { Streams } from "../streams.js";
 

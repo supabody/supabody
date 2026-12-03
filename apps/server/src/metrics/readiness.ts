@@ -3,7 +3,7 @@ import { type TrendOptions, trendOn } from "./trends.js";
 
 /**
  * One plain daily answer to "how recovered is this person today?", built from
- * values Dynadash already stores, each compared with the person's own recent
+ * values Supabody already stores, each compared with the person's own recent
  * past rather than with population norms:
  *
  * - HRV (rMSSD) and resting heart rate: the last three days against the 28

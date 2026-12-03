@@ -1,4 +1,4 @@
-description = "Build or adjust my training plan in Dynadash"
+description = "Build or adjust my training plan in Supabody"
 prompt = """
-Use the plan skill and the Dynadash tools to plan my training. What I want: {{args}}
+Use the plan skill and the Supabody tools to plan my training. What I want: {{args}}
 """

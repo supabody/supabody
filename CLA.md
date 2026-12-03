@@ -1,12 +1,12 @@
-# Dynadash Contributor License Agreement
+# Supabody Contributor License Agreement
 
 > **Draft, awaiting legal review.** Until the reviewed version replaces this text, pull requests
 > from outside contributors are not merged.
 
 This agreement is between you ("you") and Sebastian Brandes ("we"), the maintainer of
-Dynadash. It applies to every contribution you submit to Dynadash, now or later.
+Supabody. It applies to every contribution you submit to Supabody, now or later.
 
-1. **Contribution.** A "contribution" is any work you submit to us for inclusion in Dynadash, in
+1. **Contribution.** A "contribution" is any work you submit to us for inclusion in Supabody, in
    any form: code, documentation, designs or other material, including changes to existing work.
 
 2. **Your copyright stays yours.** You keep the copyright in your contributions. Nothing in this
@@ -22,9 +22,9 @@ Dynadash. It applies to every contribution you submit to Dynadash, now or later.
    worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent licence to make, have
    made, use, sell, offer for sale, import and otherwise transfer your contributions, for patent
    claims you can license that are necessarily infringed by your contribution alone or by its
-   combination with Dynadash.
+   combination with Supabody.
 
-5. **Our commitment.** For as long as we distribute Dynadash, we will also make every
+5. **Our commitment.** For as long as we distribute Supabody, we will also make every
    contribution we include available under the GNU Affero General Public License, version 3 or
    later.
 

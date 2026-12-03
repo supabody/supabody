@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up and starts a self-hosted Dynadash, or updates one: the one command self-hosters need.
+# Sets up and starts a self-hosted Supabody, or updates one: the one command self-hosters need.
 #
 #   ./docker/setup.sh                 first run: asks a few questions, writes docker/.env, starts everything
 #   git pull && ./docker/setup.sh     update: backs up the database (if backups are set up), rebuilds, restarts
@@ -10,8 +10,8 @@
 #
 # Without questions (scripts, CI):
 #   ./docker/setup.sh --yes --access local  [--url http://192.168.1.20:3000] [--port 3000]
-#   ./docker/setup.sh --yes --access domain --url https://dynadash.example.com
-#   ./docker/setup.sh --yes --access tunnel --url https://dynadash.example.com --tunnel-token <token>
+#   ./docker/setup.sh --yes --access domain --url https://supabody.example.com
+#   ./docker/setup.sh --yes --access tunnel --url https://supabody.example.com --tunnel-token <token>
 # Add --no-start to only write docker/.env. See docs/self-hosting.md.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -64,13 +64,13 @@ setting() { # setting <name>: its value in docker/.env, empty if unset
 
 if [ -f "$env_file" ]; then
   say "Using the settings in docker/.env."
-  saved="$(setting DYNADASH_ACCESS)"
+  saved="$(setting SUPABODY_ACCESS)"
   [ -z "$access" ] || [ "$access" = "${saved:-local}" ] \
-    || fail "docker/.env is set up for '${saved:-local}' access. To switch, change DYNADASH_ACCESS and the related settings there (docs/self-hosting.md)."
+    || fail "docker/.env is set up for '${saved:-local}' access. To switch, change SUPABODY_ACCESS and the related settings there (docs/self-hosting.md)."
   access="${saved:-local}"
 else
   if [ -z "$access" ]; then
-    say "How will people reach Dynadash?"
+    say "How will people reach Supabody?"
     say "  local   on this machine or your home network, over plain HTTP"
     say "  domain  at your own domain, with HTTPS (needs ports 80 and 443 open to the internet)"
     say "  tunnel  through a Cloudflare Tunnel, with HTTPS and no open ports"
@@ -79,7 +79,7 @@ else
   case "$access" in
     local)
       port="${port:-3000}"
-      url="${url:-$(ask "Address you will open Dynadash at" "http://localhost:$port")}"
+      url="${url:-$(ask "Address you will open Supabody at" "http://localhost:$port")}"
       ;;
     domain)
       [ -n "$url" ] || url="https://$(ask "Your domain name (its DNS must point at this machine)" "")"
@@ -87,7 +87,7 @@ else
     tunnel)
       say "In Cloudflare Zero Trust, create a tunnel (Networks > Tunnels), add a public hostname for it"
       say "and set that hostname's service to http://app:3000."
-      [ -n "$url" ] || url="https://$(ask "The tunnel's public host name, e.g. dynadash.example.com" "")"
+      [ -n "$url" ] || url="https://$(ask "The tunnel's public host name, e.g. supabody.example.com" "")"
       [ -n "$tunnel_token" ] || tunnel_token="$(ask "The tunnel token (the long value after --token in its install command)" "")"
       [ -n "$tunnel_token" ] || fail "a tunnel needs its token (--tunnel-token)."
       ;;
@@ -96,7 +96,7 @@ else
   url="${url%/}"
   case "$url" in
     http://?*|https://?*) ;;
-    *) fail "'$url' is not an address like https://dynadash.example.com." ;;
+    *) fail "'$url' is not an address like https://supabody.example.com." ;;
   esac
   case "$url" in https://) fail "a host name is needed." ;; esac
   [ "$access" = local ] || case "$url" in https://*) ;; *) fail "$access access needs an https:// address." ;; esac
@@ -106,12 +106,12 @@ else
     {
       say "# Written by docker/setup.sh on $(date -u +%Y-%m-%d). Settings: docs/self-hosting.md."
       say "# Keep a copy of AUTH_SECRET somewhere safe: without it, a restored backup cannot be used."
-      say "DYNADASH_ACCESS=$access"
+      say "SUPABODY_ACCESS=$access"
       say "PUBLIC_URL=$url"
       say "AUTH_SECRET=$(random_base64 32)"
       say "POSTGRES_PASSWORD=$(random_hex 24)"
       case "$access" in
-        local) say "DYNADASH_PORT=$port" ;;
+        local) say "SUPABODY_PORT=$port" ;;
         tunnel) say "TUNNEL_TOKEN=$tunnel_token" ;;
       esac
       say ""
@@ -154,12 +154,12 @@ if [ -f "$here/backup.env" ] && [ -n "$("${compose[@]}" ps --quiet db 2>/dev/nul
 fi
 
 # --- Start -----------------------------------------------------------------------------------
-say "Building and starting Dynadash (the first build takes a few minutes)..."
+say "Building and starting Supabody (the first build takes a few minutes)..."
 "${compose[@]}" up -d --build --wait --remove-orphans
 
 url="$(setting PUBLIC_URL)"
 say ""
-say "Dynadash is running at $url"
+say "Supabody is running at $url"
 if [ -z "$(setting SMTP_URL)" ]; then
   say "No email is set up, so sign-in links appear in the log:"
   say "  ${compose[*]} logs app | grep -A4 '\\[mail\\]'"

@@ -1,4 +1,4 @@
-import type { WorkoutBlock, WorkoutThresholds } from "@dynadash/shared";
+import type { WorkoutBlock, WorkoutThresholds } from "@supabody/shared";
 import { type ActivitySummary, request } from "./api.js";
 
 export interface PlannedTotals {

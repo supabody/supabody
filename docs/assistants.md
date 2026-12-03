@@ -1,23 +1,23 @@
 # Connecting an AI assistant
 
-The **Assistant** page of a Dynadash server shows these steps with that server's own address
+The **Assistant** page of a Supabody server shows these steps with that server's own address
 filled in, including a one-click link for Claude. This page is the reference behind it.
 
-Replace `https://dynadash.com` with your own address if you self-host. Assistants that run in the
+Replace `https://supabody.com` with your own address if you self-host. Assistants that run in the
 cloud (Claude, ChatGPT, the Gemini app) can only reach a server on a public HTTPS address;
 command-line assistants on your own computer can also use `http://localhost`.
 
-On first use the assistant opens Dynadash in your browser. You sign in and choose what it may do:
+On first use the assistant opens Supabody in your browser. You sign in and choose what it may do:
 read your data (always), add and change data (on by default), read clinical readings (off by
 default). You can switch off all assistant access under **Privacy and data**.
 
 ## What a plugin adds
 
-The connection alone gives the assistant the Dynadash tools. The plugins add five skills on top:
+The connection alone gives the assistant the Supabody tools. The plugins add five skills on top:
 
 | Skill | What it does |
 |---|---|
-| `coach` | How to read Dynadash data well: where to start, units, gaps, training load, what never to guess |
+| `coach` | How to read Supabody data well: where to start, units, gaps, training load, what never to guess |
 | `plan` | Building and adjusting a training plan: goals, weeks of structured workouts, sending them to devices |
 | `weekly-review` | A review of the last week against the weeks before |
 | `check-in` | A short daily look at sleep, recovery and load, with a suggestion for the day |
@@ -28,64 +28,64 @@ The connection alone gives the assistant the Dynadash tools. The plugins add fiv
 **Claude app (web, desktop, phone), connection only.** Open this link, choose Add, then Connect:
 
 ```
-https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Dynadash&connectorUrl=https%3A%2F%2Fdynadash.com%2Fmcp
+https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Supabody&connectorUrl=https%3A%2F%2Fsupabody.com%2Fmcp
 ```
 
-**Claude app, with skills.** Download `https://dynadash.com/plugins/dynadash-claude.zip` and upload it
+**Claude app, with skills.** Download `https://supabody.com/plugins/supabody-claude.zip` and upload it
 under Customize → Plugins → Add → Upload plugin. Or add the marketplace
-`https://dynadash.com/plugins/marketplace.json` there and install Dynadash from it.
+`https://supabody.com/plugins/marketplace.json` there and install Supabody from it.
 
 **Claude Code.**
 
 ```
-claude plugin install dynadash --marketplace https://dynadash.com/plugins/marketplace.json
+claude plugin install supabody --marketplace https://supabody.com/plugins/marketplace.json
 ```
 
-Then run `/mcp`, pick `dynadash` and sign in. Connection only:
-`claude mcp add --transport http dynadash https://dynadash.com/mcp`.
+Then run `/mcp`, pick `supabody` and sign in. Connection only:
+`claude mcp add --transport http supabody https://supabody.com/mcp`.
 
 ## ChatGPT
 
 **ChatGPT on the web.** Open <https://chatgpt.com/plugins>, choose the plus button, then "Add custom
-MCP server". Paste `https://dynadash.com/mcp`, keep sign-in on OAuth, sign in, then choose "Create as
+MCP server". Paste `https://supabody.com/mcp`, keep sign-in on OAuth, sign in, then choose "Create as
 a plugin". It then also works in the phone and desktop apps. This needs a paid plan; on some plans
 custom servers can read but not change data. ChatGPT has no link that fills the form in for you.
 
 **Codex and the ChatGPT desktop app.**
 
 ```
-codex mcp add dynadash --url https://dynadash.com/mcp
+codex mcp add supabody --url https://supabody.com/mcp
 ```
 
 This opens the sign-in page. With skills, once the repository is public:
-`codex plugin marketplace add dynadashcom/dynadash` and `codex plugin add dynadash@dynadash`.
+`codex plugin marketplace add supabody/supabody` and `codex plugin add supabody@supabody`.
 
 ## Gemini
 
 **Gemini CLI.**
 
 ```
-gemini mcp add --transport http dynadash https://dynadash.com/mcp
+gemini mcp add --transport http supabody https://supabody.com/mcp
 ```
 
-Then run `/mcp auth dynadash` inside Gemini CLI. With skills and the `/dynadash:review`,
-`/dynadash:check-in`, `/dynadash:plan` and `/dynadash:log` commands: download
-`https://dynadash.com/plugins/dynadash-gemini.zip`, unzip it and run
+Then run `/mcp auth supabody` inside Gemini CLI. With skills and the `/supabody:review`,
+`/supabody:check-in`, `/supabody:plan` and `/supabody:log` commands: download
+`https://supabody.com/plugins/supabody-gemini.zip`, unzip it and run
 `gemini extensions install <folder>`.
 
 **Gemini app.** Settings → Connected Apps → Custom apps → Add a custom app, then paste
-`https://dynadash.com/mcp`. Google offers this only to personal accounts in the United States.
+`https://supabody.com/mcp`. Google offers this only to personal accounts in the United States.
 
 **Antigravity.** Add to `~/.gemini/config/mcp_config.json`:
 
 ```json
-{ "mcpServers": { "dynadash": { "serverUrl": "https://dynadash.com/mcp" } } }
+{ "mcpServers": { "supabody": { "serverUrl": "https://supabody.com/mcp" } } }
 ```
 
 ## Other assistants
 
 Anything that supports remote MCP servers with OAuth sign-in works (Le Chat, for example): add a
-custom connector with the address `https://dynadash.com/mcp`.
+custom connector with the address `https://supabody.com/mcp`.
 
 ## Daily updates
 
@@ -97,7 +97,7 @@ Assistants that can run scheduled tasks can send a daily update using the `check
 - The plugins are generated from `plugins/src` by `apps/server/src/plugins/bundles.ts`. After a
   change run `pnpm plugins:build`, which rewrites `plugins/claude`, `plugins/chatgpt` and
   `plugins/gemini` (the copies for the hosted service). A test fails if they are out of date.
-- Every server serves its own copies at `/plugins/dynadash-<assistant>.zip` and a Claude
+- Every server serves its own copies at `/plugins/supabody-<assistant>.zip` and a Claude
   marketplace at `/plugins/marketplace.json`, built for its `PUBLIC_URL`.
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` make the repository
   itself a marketplace for Claude Code and Codex once it is public.
@@ -114,7 +114,7 @@ Not checked, because they need the public HTTPS address or an account: installin
 served marketplace in Claude Code and claude.ai, the claude.ai link, ChatGPT on the web, and the
 Gemini app. 
 
-Known gap: Google asks that renewing access returns the same renewal token, but Dynadash issues a
+Known gap: Google asks that renewing access returns the same renewal token, but Supabody issues a
 new one on every renewal (the safer default, and the sign-in library has no switch for it). The
 Gemini app may therefore ask its users to sign in again; this needs a test with a US account.
 
@@ -123,6 +123,6 @@ Gemini app may therefore ask its users to sign in again; this needs a test with 
 | Directory | Needs |
 |---|---|
 | Claude | Submission at claude.ai/directory/manage; privacy policy; answers about handling health data |
-| ChatGPT | Submission at platform.openai.com/plugins of `dynadash-chatgpt.zip`; proof of domain ownership (`OPENAI_APPS_CHALLENGE`); website, support, privacy and terms pages; a demo account that signs in with a password (Dynadash has only links and Google/Apple sign-in today); OpenAI's policy restricts health data, so review may refuse; projects with EU data residency cannot submit |
+| ChatGPT | Submission at platform.openai.com/plugins of `supabody-chatgpt.zip`; proof of domain ownership (`OPENAI_APPS_CHALLENGE`); website, support, privacy and terms pages; a demo account that signs in with a password (Supabody has only links and Google/Apple sign-in today); OpenAI's policy restricts health data, so review may refuse; projects with EU data residency cannot submit |
 | Gemini app | Application to Google's Connected Apps Platform; proof of domain ownership (`GOOGLE_CONNECTED_APPS_VERIFICATION`) |
 | Gemini CLI gallery | A public repository with the extension at its top level (a copy of `plugins/gemini`), the topic `gemini-cli-extension` and a tagged release |

@@ -1,4 +1,4 @@
-import { CLINICAL_METRIC_CODES, type MetricCode, type Profile, TAPE_SITES, WELLBEING_SCALES, cmFrom, kgFrom, lengthUnitSchema, metricByCode, preferredLengthUnit, preferredWeightUnit, unitSystemSchema, weightUnitSchema } from "@dynadash/shared";
+import { CLINICAL_METRIC_CODES, type MetricCode, type Profile, TAPE_SITES, WELLBEING_SCALES, cmFrom, kgFrom, lengthUnitSchema, metricByCode, preferredLengthUnit, preferredWeightUnit, unitSystemSchema, weightUnitSchema } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -19,7 +19,7 @@ const localDate = z
 
 export const measurementUnit = z
   .enum(["kg", "lb", "cm", "in"])
-  .describe("Unit of the value when it is not the metric's own: \"lb\" for weights, \"in\" for lengths. Pass the number as the user said it; Dynadash converts and stores kg or cm.");
+  .describe("Unit of the value when it is not the metric's own: \"lb\" for weights, \"in\" for lengths. Pass the number as the user said it; Supabody converts and stores kg or cm.");
 export const measurementNote = z.string().max(200).describe("A short remark, e.g. \"after breakfast\", \"left arm\", \"morning run\".");
 
 /** How the user wants values shown. Tools return metric values; convert to these when talking to the user. */
@@ -79,7 +79,7 @@ export function registerBodyTools(server: McpServer, ctx: ToolContext): void {
       if (unknown.length) throw new ToolError(`Single readings are not listed for: ${unknown.join(", ")}. Use one of: ${LOGGABLE_CODES.join(", ")}, or "body_measurements". Other metrics are in get_daily_metrics.`);
       const clinical = codes.filter((code) => CLINICAL_METRIC_CODES.has(code));
       if (clinical.length && !ctx.scopes.has("clinical:read")) {
-        throw new ToolError(`This connection is not allowed to read clinical readings (${clinical.join(", ")}). The user can allow it by reconnecting Dynadash and ticking clinical readings.`);
+        throw new ToolError(`This connection is not allowed to read clinical readings (${clinical.join(", ")}). The user can allow it by reconnecting Supabody and ticking clinical readings.`);
       }
       const range = dateRange(ctx, input.date ?? input.from, input.date ?? input.to, 30, 366);
       const { entries, truncated } = await listMeasurements(db, userId, codes, range.from, range.to);
@@ -256,7 +256,7 @@ export function registerBodyTools(server: McpServer, ctx: ToolContext): void {
     description:
       "Changes how the user wants values shown, and their time zone: the general unit system (metric or imperial), a separate unit for body weight (kg or lb) and for tape measurements (cm or in), and the IANA time zone used for \"today\" and for times given without an offset. " +
       "Also switches the in-chat widgets on or off (the cards and charts some assistants show with nutrition and weight results) and sets whether they open with their details shown. With widgets off the same tools return text and data only. A change to widgets shows in new conversations. " +
-      "Give only what changes. Stored data is not converted or moved: units affect display only, and a new time zone applies to what is logged from now on. Change these only when the user asks; they can also edit them on their Dynadash profile page.",
+      "Give only what changes. Stored data is not converted or moved: units affect display only, and a new time zone applies to what is logged from now on. Change these only when the user asks; they can also edit them on their Supabody profile page.",
     access: "write",
     destructive: true,
     input: {

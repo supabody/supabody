@@ -1,4 +1,4 @@
-import type { DigestPeriod, DigestRow, NutritionDigest } from "@dynadash/shared";
+import type { DigestPeriod, DigestRow, NutritionDigest } from "@supabody/shared";
 import { ColumnChart } from "../../lib/charts.js";
 import { amount, dateSpan, isNumber, isRecord, labelOf, orNotRecorded, shortDate, statusText, weekday, weight, withUnit } from "../../lib/format.js";
 import type { ViewProps } from "../../lib/host.js";
@@ -156,4 +156,4 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Nutr
   );
 }
 
-export const widget = { name: "dynadash-nutrition-digest", accepts, View };
+export const widget = { name: "supabody-nutrition-digest", accepts, View };

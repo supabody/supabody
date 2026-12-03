@@ -1,4 +1,4 @@
-import { HEADLINE_KEYS, type NutrientValues, type OtherNutrientCode, type OtherNutrientValues } from "@dynadash/shared";
+import { HEADLINE_KEYS, type NutrientValues, type OtherNutrientCode, type OtherNutrientValues } from "@supabody/shared";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
@@ -13,7 +13,7 @@ import { type Http, ProviderError, providerFetch, readJson } from "../providers/
  */
 
 /** Sent with every lookup. Names the software only; no contact or user details. */
-export const FOOD_LOOKUP_USER_AGENT = "Dynadash-FoodLookup/1.0 (open-source self-hosted server; cached lookups)";
+export const FOOD_LOOKUP_USER_AGENT = "Supabody-FoodLookup/1.0 (open-source self-hosted server; cached lookups)";
 
 const OFF_PRODUCT_URL = "https://world.openfoodfacts.org/api/v2/product";
 const OFF_SEARCH_URL = "https://search.openfoodfacts.org/search";
