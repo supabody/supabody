@@ -1,0 +1,16 @@
+{
+ "structuredContent": {
+  "date": "2026-12-02",
+  "meals": 0,
+  "progress": null,
+  "note": "No nutrition goals applied on this day. set_nutrition_goals records the ones the user chooses."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "goal-progress",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

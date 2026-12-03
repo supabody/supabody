@@ -1,0 +1,21 @@
+# Optional: reach Dynadash through a Cloudflare Tunnel, with no open ports and no certificates
+# to manage. docker/setup.sh sets this up; by hand:
+#   docker compose -f compose.yml -f compose.tunnel.yml up -d
+# Needs TUNNEL_TOKEN (the token of a tunnel you create in Cloudflare Zero Trust) and PUBLIC_URL
+# set to the public host name you give that tunnel, whose service must be http://app:3000.
+services:
+  app:
+    # Only the tunnel talks to the app; it is no longer published on the host.
+    ports: !reset []
+    environment:
+      TRUST_PROXY: "true"
+      # Every request arrives through Cloudflare, which puts the visitor's address here.
+      CLIENT_IP_HEADER: cf-connecting-ip
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}

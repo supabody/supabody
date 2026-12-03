@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+allowBuilds:
+  esbuild: true
+  '@tanstack/react-router': false
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-react@6.3.1'
+  - vite@8.4.1
+  - '@playwright/test@1.65.2'
+  - playwright-core@1.65.2
+  - playwright@1.65.2
+  - '@garmin/fitsdk@21.223.0'

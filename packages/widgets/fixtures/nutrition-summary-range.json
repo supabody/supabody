@@ -1,0 +1,310 @@
+{
+ "structuredContent": {
+  "from": "2026-11-19",
+  "to": "2026-12-02",
+  "days": [
+   {
+    "date": "2026-11-20",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1860,
+     "proteinG": 106,
+     "carbsG": 208,
+     "fatG": 60,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1750,
+     "caffeineMg": 95
+    }
+   },
+   {
+    "date": "2026-11-21",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 2070,
+     "proteinG": 113,
+     "carbsG": 220,
+     "fatG": 63,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1885,
+     "caffeineMg": 95
+    },
+    "waterMl": 2100
+   },
+   {
+    "date": "2026-11-22",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1796,
+     "proteinG": 92,
+     "carbsG": 247,
+     "fatG": 62,
+     "fibreG": 17,
+     "sugarG": 30,
+     "addedSugarG": 2,
+     "saturatedFatG": 8,
+     "sodiumMg": 870,
+     "caffeineMg": 95
+    },
+    "incomplete": [
+     "fibreG",
+     "sugarG",
+     "addedSugarG",
+     "saturatedFatG",
+     "sodiumMg"
+    ],
+    "waterMl": 1800
+   },
+   {
+    "date": "2026-11-23",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1790,
+     "proteinG": 104,
+     "carbsG": 204,
+     "fatG": 59,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1705,
+     "caffeineMg": 95
+    }
+   },
+   {
+    "date": "2026-11-24",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 2000,
+     "proteinG": 111,
+     "carbsG": 216,
+     "fatG": 62,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1840,
+     "caffeineMg": 95
+    },
+    "waterMl": 1200
+   },
+   {
+    "date": "2026-11-25",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 2210,
+     "proteinG": 118,
+     "carbsG": 228,
+     "fatG": 65,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1975,
+     "caffeineMg": 95
+    },
+    "waterMl": 2100
+   },
+   {
+    "date": "2026-11-26",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1720,
+     "proteinG": 101,
+     "carbsG": 200,
+     "fatG": 58,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1660,
+     "caffeineMg": 95
+    }
+   },
+   {
+    "date": "2026-11-27",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 2214,
+     "proteinG": 104,
+     "carbsG": 267,
+     "fatG": 67,
+     "fibreG": 17,
+     "sugarG": 30,
+     "addedSugarG": 2,
+     "saturatedFatG": 8,
+     "sodiumMg": 1095,
+     "caffeineMg": 95
+    },
+    "incomplete": [
+     "fibreG",
+     "sugarG",
+     "addedSugarG",
+     "saturatedFatG",
+     "sodiumMg"
+    ],
+    "waterMl": 1500
+   },
+   {
+    "date": "2026-11-29",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1650,
+     "proteinG": 99,
+     "carbsG": 196,
+     "fatG": 57,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1615,
+     "caffeineMg": 95
+    }
+   },
+   {
+    "date": "2026-11-30",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 1860,
+     "proteinG": 106,
+     "carbsG": 208,
+     "fatG": 60,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1750,
+     "caffeineMg": 95
+    },
+    "waterMl": 1800
+   },
+   {
+    "date": "2026-12-01",
+    "meals": 3,
+    "totals": {
+     "energyKcal": 2070,
+     "proteinG": 113,
+     "carbsG": 220,
+     "fatG": 63,
+     "fibreG": 24,
+     "sugarG": 36,
+     "addedSugarG": 2,
+     "saturatedFatG": 14,
+     "sodiumMg": 1885,
+     "caffeineMg": 95
+    },
+    "waterMl": 1500
+   },
+   {
+    "date": "2026-12-02",
+    "meals": 1,
+    "totals": {
+     "energyKcal": 460,
+     "proteinG": 16,
+     "carbsG": 75,
+     "fatG": 10,
+     "fibreG": 9,
+     "sugarG": 21,
+     "addedSugarG": 0,
+     "saturatedFatG": 3,
+     "sodiumMg": 150,
+     "caffeineMg": 95
+    },
+    "waterMl": 500
+   }
+  ],
+  "daysWithMeals": 12,
+  "averagePerDayWithMeals": {
+   "energyKcal": 1808.3,
+   "proteinG": 98.6,
+   "carbsG": 207.4,
+   "fatG": 57.2,
+   "fibreG": 22.5,
+   "sugarG": 34.5,
+   "addedSugarG": 1.8,
+   "saturatedFatG": 12.9,
+   "sodiumMg": 1621.5,
+   "caffeineMg": 95
+  },
+  "averageDaysCounted": {
+   "fibreG": 10,
+   "sugarG": 10,
+   "addedSugarG": 10,
+   "saturatedFatG": 10,
+   "sodiumMg": 10
+  },
+  "goals": {
+   "effectiveFrom": "2026-10-03",
+   "energyKcal": 2200,
+   "proteinG": 110,
+   "fibreG": 30,
+   "waterMl": 2000,
+   "sugarG": 60,
+   "caffeineMg": 300,
+   "sodiumMg": 2300,
+   "targetWeightKg": 76
+  },
+  "goalProgress": {
+   "date": "2026-12-02",
+   "energyKcal": {
+    "kind": "budget",
+    "goal": 2200,
+    "actual": 460,
+    "status": "under",
+    "remaining": 1740
+   },
+   "proteinG": {
+    "kind": "target",
+    "goal": 110,
+    "actual": 16,
+    "status": "to_go",
+    "remaining": 94
+   },
+   "fibreG": {
+    "kind": "target",
+    "goal": 30,
+    "actual": 9,
+    "status": "to_go",
+    "remaining": 21
+   },
+   "sugarG": {
+    "kind": "limit",
+    "goal": 60,
+    "actual": 21,
+    "status": "under"
+   },
+   "sodiumMg": {
+    "kind": "limit",
+    "goal": 2300,
+    "actual": 150,
+    "status": "under"
+   },
+   "caffeineMg": {
+    "kind": "limit",
+    "goal": 300,
+    "actual": 95,
+    "status": "under"
+   },
+   "waterMl": {
+    "kind": "target",
+    "goal": 2000,
+    "actual": 500,
+    "status": "to_go",
+    "remaining": 1500
+   }
+  }
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-summary",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

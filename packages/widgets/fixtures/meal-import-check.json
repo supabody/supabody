@@ -1,0 +1,67 @@
+{
+ "structuredContent": {
+  "usable": true,
+  "app": "myfitnesspal",
+  "appName": "MyFitnessPal",
+  "wouldImport": 3,
+  "alreadyImported": 0,
+  "mealsWithProblems": 1,
+  "mealProblems": [
+   {
+    "line": 5,
+    "problem": "date \"2026-02-30\" is not a calendar date. Use YYYY-MM-DD."
+   }
+  ],
+  "sample": [
+   {
+    "line": 2,
+    "date": "2026-03-02",
+    "time": "07:30",
+    "mealType": "breakfast",
+    "totalsOnly": true,
+    "figures": {
+     "energyKcal": 412,
+     "proteinG": 20
+    }
+   },
+   {
+    "line": 3,
+    "date": "2026-03-02",
+    "time": "12:40",
+    "mealType": "lunch",
+    "totalsOnly": true,
+    "figures": {
+     "energyKcal": 655,
+     "proteinG": 20
+    }
+   },
+   {
+    "line": 4,
+    "date": "2026-03-03",
+    "time": "19:05",
+    "mealType": "dinner",
+    "totalsOnly": true,
+    "figures": {}
+   }
+  ],
+  "notes": [
+   "The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of 3 meals will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile first."
+  ],
+  "next": "If the user agrees, call import_meals with the same arguments."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-import",
+   "expanded": false,
+   "weightUnit": "kg",
+   "data": {
+    "setup": {
+     "blocked": null,
+     "alcoholTracking": false,
+     "timeZone": "UTC"
+    }
+   }
+  }
+ }
+}

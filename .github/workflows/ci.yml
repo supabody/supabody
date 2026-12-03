@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: dynadash
+          POSTGRES_PASSWORD: dynadash
+          POSTGRES_DB: dynadash
+        ports:
+          - 5437:5432
+        options: >-
+          --health-cmd "pg_isready -U dynadash" --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @dynadash/e2e exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: e2e/test-results
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the self-hosting scripts
+        run: shellcheck docker/*.sh
+      - name: Set up and start the self-hosting stack from a clean checkout, as a self-hoster would
+        run: |
+          ./docker/setup.sh --yes --access local
+          curl --fail http://localhost:3000/healthz
+          curl --fail http://localhost:3000/ | grep -q "<title>Dynadash</title>"
+      - name: A second run is an update that keeps the settings
+        run: |
+          before="$(sha256sum docker/.env)"
+          ./docker/setup.sh
+          [ "$before" = "$(sha256sum docker/.env)" ]
+          curl --fail http://localhost:3000/healthz

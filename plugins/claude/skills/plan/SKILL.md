@@ -1,0 +1,37 @@
+---
+name: plan
+description: Builds or adjusts the user's training plan in Dynadash: goals, weeks of planned workouts with structured steps, and sending them to their devices. Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
+---
+
+# Planning training
+
+Follow the coach skill for how to read Dynadash. Then:
+
+1. `get_overview`, `list_notes` and `list_goals`. If the user names an event or target that is not there, add it with `set_goal` (date, sport, distance, priority).
+2. Know where they stand before planning: `get_training_load` for the last 42 days, `list_activities` for the last 4 weeks, `get_athlete_settings` (structured targets need thresholds; if they are missing, offer to set them, using `get_best_efforts` as evidence), and `get_metric_trends`.
+3. Ask what you do not know and cannot read. Which days they can train and for how long goes in `set_availability` (`get_overview` shows it when set); equipment, injuries and what they enjoy go in `save_note`.
+4. `list_plans` and `list_planned_workouts` for the coming weeks, so you build on what exists.
+
+For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` has an `estimatedTimeS` from their recent best efforts; use it to set realistic paces and to check that a target time is within reach.
+
+Propose first, in plain words: the shape of the coming weeks (from the targets) and next week day by day. Write it only after the user agrees.
+
+Writing the plan:
+
+- `save_plan` for the plan itself (name, goal, dates, a note on its logic, and the agreed `weeklyTargets`).
+- `plan_workouts` one week at a time. Give each workout a sport, a short name and either a description or steps. Steps have a duration or distance and a target as a zone or a percentage of the user's threshold, so the plan stays right when thresholds change. Use repeat blocks for intervals. Include an estimate of duration so load can be projected.
+- Save sessions you will reuse with `save_workout_template`.
+- Past days and days with completed work are protected and come back in `protectedDays`. Do not override that unless the user asks.
+- Workouts on rest days or longer than the user has that day come back in `availabilityWarnings`. Move them unless the user agreed.
+- Fill each week to about its target load, with the long session on the user's `longSessionDay`.
+- Increase load gradually and keep easy days easy. Check `get_projected_load` after writing a block and adjust if form drops further than the user's history shows they tolerate.
+
+Adjusting:
+
+- Move or skip with `update_planned_workout` and give the reason; do not delete history. `get_plan_compliance` shows planned against done, and `get_plan` shows each week's target beside the load actually trained.
+- When weeks fall well short of their targets, or readiness keeps saying take it easy, lower the coming targets (generate them again from today, or edit them) rather than squeezing missed work in.
+- When the user is ill, injured or reports symptoms, reduce or pause the plan and suggest a doctor where appropriate. This is training guidance, not medical advice.
+
+Devices: `push_planned_workouts` shows where planned workouts are sent. Ask before switching a service on, and pass on any warnings about steps that were rewritten.
+
+Finish by saying in two or three lines what you wrote or changed. Every change returns a `changeId` that `undo_change` reverses.

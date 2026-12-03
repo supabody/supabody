@@ -1,0 +1,177 @@
+{
+ "fdcId": 173944,
+ "description": "Bananas, raw",
+ "dataType": "SR Legacy",
+ "foodNutrients": [
+  {
+   "nutrient": {
+    "number": "208",
+    "name": "Energy",
+    "unitName": "kcal"
+   },
+   "amount": 89
+  },
+  {
+   "nutrient": {
+    "number": "203",
+    "name": "Protein",
+    "unitName": "g"
+   },
+   "amount": 1.09
+  },
+  {
+   "nutrient": {
+    "number": "204",
+    "name": "Total lipid (fat)",
+    "unitName": "g"
+   },
+   "amount": 0.33
+  },
+  {
+   "nutrient": {
+    "number": "205",
+    "name": "Carbohydrate, by difference",
+    "unitName": "g"
+   },
+   "amount": 22.84
+  },
+  {
+   "nutrient": {
+    "number": "291",
+    "name": "Fiber, total dietary",
+    "unitName": "g"
+   },
+   "amount": 2.6
+  },
+  {
+   "nutrient": {
+    "number": "269",
+    "name": "Total Sugars",
+    "unitName": "g"
+   },
+   "amount": 12.23
+  },
+  {
+   "nutrient": {
+    "number": "306",
+    "name": "Potassium, K",
+    "unitName": "mg"
+   },
+   "amount": 358
+  },
+  {
+   "nutrient": {
+    "number": "307",
+    "name": "Sodium, Na",
+    "unitName": "mg"
+   },
+   "amount": 1
+  },
+  {
+   "nutrient": {
+    "number": "401",
+    "name": "Vitamin C, total ascorbic acid",
+    "unitName": "mg"
+   },
+   "amount": 8.7
+  },
+  {
+   "nutrient": {
+    "number": "606",
+    "name": "Fatty acids, total saturated",
+    "unitName": "g"
+   },
+   "amount": 0.112
+  },
+  {
+   "nutrient": {
+    "number": "605",
+    "name": "Fatty acids, total trans",
+    "unitName": "g"
+   },
+   "amount": 0
+  },
+  {
+   "nutrient": {
+    "number": "221",
+    "name": "Alcohol, ethyl",
+    "unitName": "g"
+   },
+   "amount": 0
+  },
+  {
+   "nutrient": {
+    "number": "262",
+    "name": "Caffeine",
+    "unitName": "mg"
+   },
+   "amount": 0
+  }
+ ],
+ "foodPortions": [
+  {
+   "gramWeight": 126,
+   "amount": 1,
+   "modifier": "NLEA serving",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 152,
+   "amount": 1,
+   "modifier": "extra large (9\" or longer)",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 136,
+   "amount": 1,
+   "modifier": "large (8\" to 8-7/8\" long)",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 150,
+   "amount": 1,
+   "modifier": "cup, sliced",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 101,
+   "amount": 1,
+   "modifier": "small (6\" to 6-7/8\" long)",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 81,
+   "amount": 1,
+   "modifier": "extra small (less than 6\" long)",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 118,
+   "amount": 1,
+   "modifier": "medium (7\" to 7-7/8\" long)",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  },
+  {
+   "gramWeight": 225,
+   "amount": 1,
+   "modifier": "cup, mashed",
+   "measureUnit": {
+    "name": "undetermined"
+   }
+  }
+ ]
+}

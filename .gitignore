@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+docker/backups/
+docker/backup.env
+.claude/worktrees/
+docker/backup.pass

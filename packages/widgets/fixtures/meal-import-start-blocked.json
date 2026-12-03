@@ -1,0 +1,22 @@
+{
+ "structuredContent": {
+  "importer": "blocked",
+  "setup": {
+   "blocked": "This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes.",
+   "alcoholTracking": false,
+   "timeZone": "UTC"
+  },
+  "notes": [
+   "This connection is read-only. To change data, the user needs to reconnect Dynadash and allow changes."
+  ],
+  "next": "Nothing can be imported on this connection until that is changed. Tell the user what to change."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-import",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

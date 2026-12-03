@@ -1,0 +1,17 @@
+/* Nutrition history and Body pages. The calendar grid itself comes from plan.css. */
+.hist-day { border-left-color: var(--series-1); }
+.hist-day:hover strong, .hist-day:focus-visible strong { text-decoration: underline; }
+.hist-none { margin: 0; }
+.cal-day.outside .hist-none { display: none; }
+.hist-foot { margin-top: 0.75rem; }
+.hist-search { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 0.75rem; }
+.hist-search label { flex: 1 1 16rem; max-width: 28rem; }
+.hist-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.hist-list > li { border-top: 1px solid var(--border); padding: 0.6rem 0; margin: 0; overflow-wrap: anywhere; }
+.hist-list > li:first-child { border-top: none; padding-top: 0; }
+.hist-list details { margin-top: 0.25rem; }
+.hist-list summary { cursor: pointer; width: fit-content; }
+.hist-list details ul { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+.card h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+.hist-site { min-width: 0; }
+.hist-site .chart { margin: 0.5rem 0 0; }

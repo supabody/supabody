@@ -1,0 +1,69 @@
+{
+ "structuredContent": {
+  "date": "2026-12-02",
+  "meals": 1,
+  "goalsFrom": "2026-10-03",
+  "progress": {
+   "energyKcal": {
+    "kind": "budget",
+    "goal": 2200,
+    "actual": 460,
+    "status": "under",
+    "remaining": 1740
+   },
+   "proteinG": {
+    "kind": "target",
+    "goal": 110,
+    "actual": 16,
+    "status": "to_go",
+    "remaining": 94
+   },
+   "fibreG": {
+    "kind": "target",
+    "goal": 30,
+    "actual": 9,
+    "status": "to_go",
+    "remaining": 21
+   },
+   "sugarG": {
+    "kind": "limit",
+    "goal": 60,
+    "actual": 21,
+    "status": "under"
+   },
+   "sodiumMg": {
+    "kind": "limit",
+    "goal": 2300,
+    "actual": 150,
+    "status": "under"
+   },
+   "caffeineMg": {
+    "kind": "limit",
+    "goal": 300,
+    "actual": 95,
+    "status": "under"
+   },
+   "waterMl": {
+    "kind": "target",
+    "goal": 2000,
+    "actual": 500,
+    "status": "to_go",
+    "remaining": 1500
+   }
+  },
+  "weight": {
+   "latestKg": 78.3,
+   "measuredOn": "2026-12-02",
+   "targetKg": 76,
+   "targetMinusLatestKg": -2.3
+  }
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "goal-progress",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

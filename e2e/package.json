@@ -1,0 +1,19 @@
+{
+  "name": "@dynadash/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "pg": "^8.23.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}

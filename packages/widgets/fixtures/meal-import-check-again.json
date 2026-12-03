@@ -1,0 +1,39 @@
+{
+ "structuredContent": {
+  "usable": false,
+  "app": "myfitnesspal",
+  "appName": "MyFitnessPal",
+  "wouldImport": 0,
+  "alreadyImported": 3,
+  "alreadyThereLines": [
+   2,
+   3,
+   4
+  ],
+  "mealsWithProblems": 1,
+  "mealProblems": [
+   {
+    "line": 5,
+    "problem": "date \"2026-02-30\" is not a calendar date. Use YYYY-MM-DD."
+   }
+  ],
+  "sample": [],
+  "notes": [],
+  "next": "Nothing new would be imported."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-import",
+   "expanded": false,
+   "weightUnit": "kg",
+   "data": {
+    "setup": {
+     "blocked": null,
+     "alcoholTracking": false,
+     "timeZone": "UTC"
+    }
+   }
+  }
+ }
+}

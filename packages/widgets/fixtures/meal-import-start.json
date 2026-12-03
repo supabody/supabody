@@ -1,0 +1,22 @@
+{
+ "structuredContent": {
+  "importer": "open",
+  "setup": {
+   "blocked": null,
+   "alcoholTracking": false,
+   "timeZone": "UTC"
+  },
+  "notes": [
+   "The user's time zone in Dynadash is UTC. If they do not live on UTC, times of day from the file will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile before importing."
+  ],
+  "next": "Tell the user to choose their file in the importer shown with this answer; nothing is saved until they confirm there. The importer reports the outcome when it is done. If the user sees no importer in this assistant, ask them to paste the text of the file and use preview_meal_import."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-import",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

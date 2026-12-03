@@ -1,0 +1,73 @@
+import { serve } from "@hono/node-server";
+import { removeStaleExportFolders } from "./api/export-guard.js";
+import { createChunkedUploads } from "./ingest/chunked-upload.js";
+import { createApp } from "./app.js";
+import { createAuth } from "./auth/index.js";
+import { loadConfig } from "./config.js";
+import { createDb } from "./db/client.js";
+import { runMigrations } from "./db/migrate.js";
+import { backfillWorkoutCurves } from "./ingest/curves.js";
+import { createJobHandlers, startJobs } from "./jobs/index.js";
+import { createMailer } from "./mail.js";
+import { markMissedPlanned } from "./planning/match.js";
+import { createPlanning } from "./planning/push.js";
+import { createProviders } from "./providers/service.js";
+
+const config = loadConfig();
+await runMigrations(config.databaseUrl);
+
+const { db, pool } = createDb(config.databaseUrl);
+const stops: Array<() => Promise<void>> = [];
+
+// Providers queue jobs and jobs call providers, so each gets the other lazily.
+const providers = createProviders({ db, config, jobs: () => jobs });
+const planning = createPlanning({ db, providers, jobs: () => jobs });
+const handlers = createJobHandlers(
+  { db },
+  {
+    "provider-sync": ({ connectionId, trigger }) => providers.runSync(connectionId, trigger),
+    "provider-webhook": ({ rawPayloadId }) => providers.runPush(rawPayloadId),
+    "provider-backfill": ({ connectionId, start }) => providers.runBackfill(connectionId, start),
+    "push-planned-workouts": ({ userId }) => planning.syncPushes(userId).then(() => undefined),
+  },
+);
+const jobs = await startJobs({
+  db,
+  databaseUrl: config.databaseUrl,
+  handlers: () => handlers,
+  runWorkers: config.role !== "web",
+  pollProviders: () => providers.enqueueDueSyncs(),
+  housekeeping: { rawPayloadRetentionDays: config.rawPayloadRetentionDays },
+  hourly: [
+    ["settling past planned workouts", () => markMissedPlanned(db)],
+    ["queueing planned-workout pushes", () => planning.syncAllPushes()],
+  ],
+});
+stops.push(() => jobs.stop());
+if (config.role !== "web") console.log("Background jobs started");
+// Workouts stored before best efforts existed (or computed by an older version) are caught up in the background.
+if (config.role !== "web") void backfillWorkoutCurves(db).then((count) => count && console.log(`Best efforts computed for ${count} stored workouts`), (error: unknown) => console.error("[curves] backfill failed", error));
+
+if (config.role !== "worker") {
+  // What an export left in the temporary directory when the process was killed.
+  void removeStaleExportFolders().then((removed) => removed.length && console.log(`Removed ${removed.length} leftover export folders`));
+  // Uploads sent in parts that were never finished (each new upload also clears these).
+  void createChunkedUploads().removeStale().then((removed) => removed.length && console.log(`Removed ${removed.length} unfinished uploads`));
+  const auth = createAuth({ db, config, mailer: createMailer(config) });
+  const app = createApp({ db, auth, config, jobs, providers, planning });
+  const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
+    console.log(`Dynadash listening on port ${info.port} (${config.publicUrl})`);
+  });
+  stops.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+}
+
+let stopping = false;
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  for (const stop of stops) await stop().catch((error: unknown) => console.error(error));
+  await pool.end();
+  process.exit(0);
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

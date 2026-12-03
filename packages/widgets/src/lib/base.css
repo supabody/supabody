@@ -1,0 +1,123 @@
+/*
+ * One stylesheet for every widget. Colours follow the host: its theme (data-theme on the
+ * root, set from what the host reports) and, where the host sends them, its own colour and
+ * font variables; each has a Dynadash fallback, the same values as the web app.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: var(--color-background-primary, light-dark(#ffffff, #1d1f21));
+  --text: var(--color-text-primary, light-dark(#1a1c1e, #e8e9ea));
+  --muted: var(--color-text-secondary, light-dark(#5c6268, #a0a6ac));
+  --border: var(--color-border-secondary, light-dark(#d9dcdf, #3a3e42));
+  --control-border: light-dark(#8a9097, #7b8188);
+  --accent: light-dark(#0b6e4f, #4ac59a);
+  /* Chart colours: the web app's first series colour, checked on both surfaces. */
+  --series: light-dark(#257de0, #338ced);
+  --track: light-dark(#dbe9fa, #1f3550);
+  --grid: light-dark(#e6e8ea, #2b2f33);
+  --hover: light-dark(#f1f3f4, #26292c);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.45;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); }
+.card { padding: 14px 16px 12px; max-width: 720px; margin: 0 auto; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 10px; }
+h1 { font-size: 1.05rem; margin: 0; }
+h2 { font-size: 0.95rem; margin: 16px 0 6px; }
+p { margin: 0; }
+.sub, .note, .foot, .meter-status, .readout, .x-axis, .y-axis, caption { color: var(--muted); }
+.sub { font-size: 0.93rem; }
+.note { font-weight: 400; font-size: 0.86rem; }
+.notice { padding: 16px; color: var(--muted); }
+.foot { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.79rem; }
+.hero { font-size: 1.7rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hero small { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+.lead { margin-bottom: 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+
+button, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.6; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quiet { background: none; border: 1px solid var(--control-border); border-radius: 6px; padding: 5px 10px; margin-top: 10px; }
+.quiet:hover { background: var(--hover); }
+.quiet.small { font-size: 0.86rem; padding: 3px 8px; margin-top: 4px; }
+select { background: var(--bg); border: 1px solid var(--control-border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+label.field { display: inline-flex; align-items: center; gap: 6px; }
+
+.segmented { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--control-border); border-radius: 6px; overflow: hidden; }
+.segmented button { background: none; border: 0; border-right: 1px solid var(--border); padding: 5px 10px; min-height: 30px; }
+.segmented button:last-child { border-right: 0; }
+.segmented button:hover:not(:disabled) { background: var(--hover); }
+.segmented button[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 600; opacity: 1; }
+.segmented button:focus-visible { outline-offset: -3px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px 14px; margin: 0 0 10px; }
+.stats div { min-width: 0; }
+.stats dt { color: var(--muted); font-size: 0.86rem; }
+.stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.meters { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.meter-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
+.meter-figure { font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 8px; border-radius: 4px; background: var(--track); margin: 4px 0 2px; }
+.meter-fill { height: 100%; border-radius: 4px; background: var(--series); }
+.meter-goal { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); box-shadow: 0 0 0 1px var(--bg); }
+.meter-status { font-size: 0.86rem; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--border); }
+.list li:first-child { border-top: 0; }
+.list .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plain { margin: 0; padding-left: 1.1rem; }
+.plain li { margin: 3px 0; }
+
+.table-wrap { overflow-x: auto; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-size: 0.86rem; padding-bottom: 2px; }
+th, td { text-align: left; padding: 4px 10px 4px 0; border-top: 1px solid var(--border); font-weight: 400; vertical-align: top; }
+thead th { border-top: 0; color: var(--muted); font-size: 0.86rem; }
+.num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+.chart { margin: 4px 0 0; }
+.plot-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 150px auto; column-gap: 6px; }
+.y-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 0.79rem; min-width: 2.2em; margin: -0.6em 0; font-variant-numeric: tabular-nums; }
+.plot { position: relative; min-width: 0; border-bottom: 1px solid var(--control-border); border-radius: 2px; }
+.plot.columns { display: flex; align-items: flex-end; }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+.slot { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; }
+.slot.active { background: var(--hover); }
+.column { width: 100%; max-width: 24px; background: var(--series); border-radius: 4px 4px 0 0; position: relative; }
+.goal-line { position: absolute; left: 0; right: 0; border-top: 2px solid var(--text); pointer-events: none; z-index: 1; }
+.goal-line span { position: absolute; right: 0; bottom: 2px; font-size: 0.79rem; background: var(--bg); padding: 0 3px; border-radius: 3px; }
+.plot.lines svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trend { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot.lines .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+.plot.lines .dot.active { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.cursor { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--control-border); pointer-events: none; }
+.x-axis { display: flex; grid-column: 2; font-size: 0.79rem; padding-top: 2px; }
+/* A label wider than its slot is centred on it; the last one ends at the plot's edge so nothing sticks out of the frame. */
+.x-axis span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.x-axis:not(.ends) span:last-child { justify-content: flex-end; }
+.x-axis:not(.ends) span:first-child { justify-content: flex-start; }
+.x-axis.ends span:first-child { justify-content: flex-start; }
+.x-axis.ends span:last-child { justify-content: flex-end; }
+.readout { min-height: 1.45em; font-size: 0.86rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; padding: 0; font-size: 0.86rem; }
+.key { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.key.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.key.line { width: 16px; height: 2px; background: var(--series); }
+
+@media (forced-colors: active) {
+  .meter, .meter-fill, .column { forced-color-adjust: none; }
+  .meter { background: Canvas; border: 1px solid CanvasText; }
+  .meter-fill, .column { background: Highlight; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter-fill { transition: width 0.2s; }
+}

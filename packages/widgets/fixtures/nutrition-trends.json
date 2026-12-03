@@ -1,0 +1,1431 @@
+{
+ "structuredContent": {
+  "to": "2026-12-02",
+  "today": "2026-12-02",
+  "completeThrough": "2026-12-01",
+  "todaySoFar": {
+   "meals": 1,
+   "energyKcal": 460,
+   "proteinG": 16,
+   "carbsG": 75,
+   "fatG": 10,
+   "fibreG": 9,
+   "sugarG": 21,
+   "addedSugarG": 0,
+   "saturatedFatG": 3,
+   "sodiumMg": 150,
+   "caffeineMg": 95,
+   "waterMl": 500
+  },
+  "windows": [
+   {
+    "days": 7,
+    "from": "2026-11-25",
+    "to": "2026-12-01",
+    "daysWithMeals": 6,
+    "daysWithWater": 4
+   },
+   {
+    "days": 14,
+    "from": "2026-11-18",
+    "to": "2026-12-01",
+    "daysWithMeals": 12,
+    "daysWithWater": 8
+   },
+   {
+    "days": 30,
+    "from": "2026-11-02",
+    "to": "2026-12-01",
+    "daysWithMeals": 27,
+    "daysWithWater": 17
+   }
+  ],
+  "logging": {
+   "currentStreakDays": 4,
+   "longestStreakDays": 8,
+   "lookbackDays": 366
+  },
+  "metrics": [
+   {
+    "key": "energyKcal",
+    "unit": "kcal",
+    "kind": "budget",
+    "goal": 2200,
+    "windows": [
+     {
+      "days": 7,
+      "average": 1954,
+      "daysCounted": 6,
+      "stdDev": 246,
+      "daysJudged": 6,
+      "daysMet": 1,
+      "daysOver": 2
+     },
+     {
+      "days": 14,
+      "average": 1948,
+      "daysCounted": 12,
+      "stdDev": 194,
+      "daysJudged": 12,
+      "daysMet": 4,
+      "daysOver": 2
+     },
+     {
+      "days": 30,
+      "average": 1952,
+      "daysCounted": 27,
+      "stdDev": 200,
+      "daysJudged": 27,
+      "daysMet": 8,
+      "daysOver": 6
+     }
+    ],
+    "highest": {
+     "date": "2026-11-07",
+     "value": 2214
+    },
+    "lowest": {
+     "date": "2026-11-09",
+     "value": 1650
+    },
+    "metStreakDays": 1
+   },
+   {
+    "key": "proteinG",
+    "unit": "g",
+    "kind": "target",
+    "goal": 110,
+    "windows": [
+     {
+      "days": 7,
+      "average": 106.8,
+      "daysCounted": 6,
+      "stdDev": 7.3,
+      "daysJudged": 6,
+      "daysMet": 2
+     },
+     {
+      "days": 14,
+      "average": 106.9,
+      "daysCounted": 12,
+      "stdDev": 7.6,
+      "daysJudged": 12,
+      "daysMet": 5
+     },
+     {
+      "days": 30,
+      "average": 106.3,
+      "daysCounted": 27,
+      "stdDev": 7.9,
+      "daysJudged": 27,
+      "daysMet": 11
+     }
+    ],
+    "highest": {
+     "date": "2026-11-05",
+     "value": 118
+    },
+    "lowest": {
+     "date": "2026-11-02",
+     "value": 92
+    },
+    "metStreakDays": 1
+   },
+   {
+    "key": "carbsG",
+    "unit": "g",
+    "kind": null,
+    "goal": null,
+    "windows": [
+     {
+      "days": 7,
+      "average": 219.8,
+      "daysCounted": 6,
+      "stdDev": 26
+     },
+     {
+      "days": 14,
+      "average": 219.8,
+      "daysCounted": 12,
+      "stdDev": 20.3
+     },
+     {
+      "days": 30,
+      "average": 222.3,
+      "daysCounted": 27,
+      "stdDev": 21.8
+     }
+    ],
+    "highest": {
+     "date": "2026-11-07",
+     "value": 267
+    },
+    "lowest": {
+     "date": "2026-11-09",
+     "value": 196
+    }
+   },
+   {
+    "key": "fatG",
+    "unit": "g",
+    "kind": null,
+    "goal": null,
+    "windows": [
+     {
+      "days": 7,
+      "average": 61.7,
+      "daysCounted": 6,
+      "stdDev": 4
+     },
+     {
+      "days": 14,
+      "average": 61.7,
+      "daysCounted": 12,
+      "stdDev": 3
+     },
+     {
+      "days": 30,
+      "average": 61.9,
+      "daysCounted": 27,
+      "stdDev": 3.1
+     }
+    ],
+    "highest": {
+     "date": "2026-11-07",
+     "value": 67
+    },
+    "lowest": {
+     "date": "2026-11-09",
+     "value": 57
+    }
+   },
+   {
+    "key": "fibreG",
+    "unit": "g",
+    "kind": "target",
+    "goal": 30,
+    "windows": [
+     {
+      "days": 7,
+      "average": 24,
+      "daysCounted": 5,
+      "stdDev": 0,
+      "daysJudged": 5,
+      "daysMet": 0
+     },
+     {
+      "days": 14,
+      "average": 24,
+      "daysCounted": 10,
+      "stdDev": 0,
+      "daysJudged": 10,
+      "daysMet": 0
+     },
+     {
+      "days": 30,
+      "average": 24,
+      "daysCounted": 21,
+      "stdDev": 0,
+      "daysJudged": 21,
+      "daysMet": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-03",
+     "value": 24
+    },
+    "lowest": {
+     "date": "2026-11-03",
+     "value": 24
+    },
+    "metStreakDays": 0
+   },
+   {
+    "key": "sugarG",
+    "unit": "g",
+    "kind": "limit",
+    "goal": 60,
+    "windows": [
+     {
+      "days": 7,
+      "average": 36,
+      "daysCounted": 5,
+      "stdDev": 0,
+      "daysJudged": 5,
+      "daysMet": 5,
+      "daysOver": 0
+     },
+     {
+      "days": 14,
+      "average": 36,
+      "daysCounted": 10,
+      "stdDev": 0,
+      "daysJudged": 10,
+      "daysMet": 10,
+      "daysOver": 0
+     },
+     {
+      "days": 30,
+      "average": 36,
+      "daysCounted": 21,
+      "stdDev": 0,
+      "daysJudged": 21,
+      "daysMet": 21,
+      "daysOver": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-03",
+     "value": 36
+    },
+    "lowest": {
+     "date": "2026-11-03",
+     "value": 36
+    },
+    "metStreakDays": 3
+   },
+   {
+    "key": "addedSugarG",
+    "unit": "g",
+    "kind": null,
+    "goal": null,
+    "windows": [
+     {
+      "days": 7,
+      "average": 2,
+      "daysCounted": 5,
+      "stdDev": 0
+     },
+     {
+      "days": 14,
+      "average": 2,
+      "daysCounted": 10,
+      "stdDev": 0
+     },
+     {
+      "days": 30,
+      "average": 2,
+      "daysCounted": 21,
+      "stdDev": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-03",
+     "value": 2
+    },
+    "lowest": {
+     "date": "2026-11-03",
+     "value": 2
+    }
+   },
+   {
+    "key": "saturatedFatG",
+    "unit": "g",
+    "kind": null,
+    "goal": null,
+    "windows": [
+     {
+      "days": 7,
+      "average": 14,
+      "daysCounted": 5,
+      "stdDev": 0
+     },
+     {
+      "days": 14,
+      "average": 14,
+      "daysCounted": 10,
+      "stdDev": 0
+     },
+     {
+      "days": 30,
+      "average": 14,
+      "daysCounted": 21,
+      "stdDev": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-03",
+     "value": 14
+    },
+    "lowest": {
+     "date": "2026-11-03",
+     "value": 14
+    }
+   },
+   {
+    "key": "sodiumMg",
+    "unit": "mg",
+    "kind": "limit",
+    "goal": 2300,
+    "windows": [
+     {
+      "days": 7,
+      "average": 1777,
+      "daysCounted": 5,
+      "stdDev": 151,
+      "daysJudged": 5,
+      "daysMet": 5,
+      "daysOver": 0
+     },
+     {
+      "days": 14,
+      "average": 1800,
+      "daysCounted": 10,
+      "stdDev": 121,
+      "daysJudged": 10,
+      "daysMet": 10,
+      "daysOver": 0
+     },
+     {
+      "days": 30,
+      "average": 1799,
+      "daysCounted": 21,
+      "stdDev": 125,
+      "daysJudged": 21,
+      "daysMet": 21,
+      "daysOver": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-05",
+     "value": 1975
+    },
+    "lowest": {
+     "date": "2026-11-09",
+     "value": 1615
+    },
+    "metStreakDays": 3
+   },
+   {
+    "key": "caffeineMg",
+    "unit": "mg",
+    "kind": "limit",
+    "goal": 300,
+    "windows": [
+     {
+      "days": 7,
+      "average": 95,
+      "daysCounted": 6,
+      "stdDev": 0,
+      "daysJudged": 6,
+      "daysMet": 6,
+      "daysOver": 0
+     },
+     {
+      "days": 14,
+      "average": 95,
+      "daysCounted": 12,
+      "stdDev": 0,
+      "daysJudged": 12,
+      "daysMet": 12,
+      "daysOver": 0
+     },
+     {
+      "days": 30,
+      "average": 95,
+      "daysCounted": 27,
+      "stdDev": 0,
+      "daysJudged": 27,
+      "daysMet": 27,
+      "daysOver": 0
+     }
+    ],
+    "highest": {
+     "date": "2026-11-02",
+     "value": 95
+    },
+    "lowest": {
+     "date": "2026-11-02",
+     "value": 95
+    },
+    "metStreakDays": 3
+   },
+   {
+    "key": "waterMl",
+    "unit": "ml",
+    "kind": "target",
+    "goal": 2000,
+    "windows": [
+     {
+      "days": 7,
+      "average": 1725,
+      "daysCounted": 4,
+      "stdDev": 287,
+      "daysJudged": 4,
+      "daysMet": 1
+     },
+     {
+      "days": 14,
+      "average": 1725,
+      "daysCounted": 8,
+      "stdDev": 311,
+      "daysJudged": 8,
+      "daysMet": 2
+     },
+     {
+      "days": 30,
+      "average": 1641,
+      "daysCounted": 17,
+      "stdDev": 337,
+      "daysJudged": 17,
+      "daysMet": 4
+     }
+    ],
+    "highest": {
+     "date": "2026-11-09",
+     "value": 2100
+    },
+    "lowest": {
+     "date": "2026-11-04",
+     "value": 1200
+    },
+    "metStreakDays": 0
+   }
+  ],
+  "energyDays": {
+   "closestToGoal": {
+    "date": "2026-11-05",
+    "value": 2210,
+    "goal": 2200
+   },
+   "furthestFromGoal": {
+    "date": "2026-11-29",
+    "value": 1650,
+    "goal": 2200
+   }
+  },
+  "energyJudgedNet": false,
+  "series": {
+   "dates": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01"
+   ],
+   "meals": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0,
+    3,
+    3,
+    3
+   ],
+   "values": {
+    "energyKcal": [
+     1796,
+     1790,
+     2000,
+     2210,
+     1720,
+     2214,
+     2140,
+     1650,
+     null,
+     2070,
+     1796,
+     1790,
+     2000,
+     2210,
+     1720,
+     2214,
+     2140,
+     null,
+     1860,
+     2070,
+     1796,
+     1790,
+     2000,
+     2210,
+     1720,
+     2214,
+     null,
+     1650,
+     1860,
+     2070
+    ],
+    "proteinG": [
+     92,
+     104,
+     111,
+     118,
+     101,
+     104,
+     116,
+     99,
+     null,
+     113,
+     92,
+     104,
+     111,
+     118,
+     101,
+     104,
+     116,
+     null,
+     106,
+     113,
+     92,
+     104,
+     111,
+     118,
+     101,
+     104,
+     null,
+     99,
+     106,
+     113
+    ],
+    "carbsG": [
+     247,
+     204,
+     216,
+     228,
+     200,
+     267,
+     224,
+     196,
+     null,
+     220,
+     247,
+     204,
+     216,
+     228,
+     200,
+     267,
+     224,
+     null,
+     208,
+     220,
+     247,
+     204,
+     216,
+     228,
+     200,
+     267,
+     null,
+     196,
+     208,
+     220
+    ],
+    "fatG": [
+     62,
+     59,
+     62,
+     65,
+     58,
+     67,
+     64,
+     57,
+     null,
+     63,
+     62,
+     59,
+     62,
+     65,
+     58,
+     67,
+     64,
+     null,
+     60,
+     63,
+     62,
+     59,
+     62,
+     65,
+     58,
+     67,
+     null,
+     57,
+     60,
+     63
+    ],
+    "fibreG": [
+     null,
+     24,
+     24,
+     24,
+     24,
+     null,
+     24,
+     24,
+     null,
+     24,
+     null,
+     24,
+     24,
+     24,
+     24,
+     null,
+     24,
+     null,
+     24,
+     24,
+     null,
+     24,
+     24,
+     24,
+     24,
+     null,
+     null,
+     24,
+     24,
+     24
+    ],
+    "sugarG": [
+     null,
+     36,
+     36,
+     36,
+     36,
+     null,
+     36,
+     36,
+     null,
+     36,
+     null,
+     36,
+     36,
+     36,
+     36,
+     null,
+     36,
+     null,
+     36,
+     36,
+     null,
+     36,
+     36,
+     36,
+     36,
+     null,
+     null,
+     36,
+     36,
+     36
+    ],
+    "addedSugarG": [
+     null,
+     2,
+     2,
+     2,
+     2,
+     null,
+     2,
+     2,
+     null,
+     2,
+     null,
+     2,
+     2,
+     2,
+     2,
+     null,
+     2,
+     null,
+     2,
+     2,
+     null,
+     2,
+     2,
+     2,
+     2,
+     null,
+     null,
+     2,
+     2,
+     2
+    ],
+    "saturatedFatG": [
+     null,
+     14,
+     14,
+     14,
+     14,
+     null,
+     14,
+     14,
+     null,
+     14,
+     null,
+     14,
+     14,
+     14,
+     14,
+     null,
+     14,
+     null,
+     14,
+     14,
+     null,
+     14,
+     14,
+     14,
+     14,
+     null,
+     null,
+     14,
+     14,
+     14
+    ],
+    "sodiumMg": [
+     null,
+     1705,
+     1840,
+     1975,
+     1660,
+     null,
+     1930,
+     1615,
+     null,
+     1885,
+     null,
+     1705,
+     1840,
+     1975,
+     1660,
+     null,
+     1930,
+     null,
+     1750,
+     1885,
+     null,
+     1705,
+     1840,
+     1975,
+     1660,
+     null,
+     null,
+     1615,
+     1750,
+     1885
+    ],
+    "caffeineMg": [
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     null,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     null,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     95,
+     null,
+     95,
+     95,
+     95
+    ],
+    "waterMl": [
+     null,
+     1500,
+     1200,
+     null,
+     1800,
+     1500,
+     null,
+     2100,
+     null,
+     null,
+     1200,
+     2100,
+     null,
+     1500,
+     1200,
+     null,
+     1800,
+     null,
+     null,
+     2100,
+     1800,
+     null,
+     1200,
+     2100,
+     null,
+     1500,
+     null,
+     null,
+     1800,
+     1500
+    ]
+   },
+   "energyGoal": [
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200,
+    2200
+   ]
+  },
+  "periods": {
+   "groupBy": "week",
+   "metrics": [
+    "energyKcal",
+    "proteinG",
+    "carbsG",
+    "fatG",
+    "fibreG",
+    "sugarG",
+    "sodiumMg",
+    "caffeineMg",
+    "waterMl"
+   ],
+   "rows": [
+    {
+     "key": "2026-11-30",
+     "from": "2026-11-30",
+     "to": "2026-12-06",
+     "calendarDays": 2,
+     "partial": true,
+     "daysWithMeals": 2,
+     "average": {
+      "energyKcal": 1965,
+      "proteinG": 109.5,
+      "carbsG": 214,
+      "fatG": 61.5,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1818,
+      "caffeineMg": 95,
+      "waterMl": 1650
+     },
+     "daysCounted": {
+      "energyKcal": 2,
+      "proteinG": 2,
+      "carbsG": 2,
+      "fatG": 2,
+      "fibreG": 2,
+      "sugarG": 2,
+      "sodiumMg": 2,
+      "caffeineMg": 2,
+      "waterMl": 2
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 2,
+       "met": 1,
+       "over": 0
+      },
+      "proteinG": {
+       "days": 2,
+       "met": 1
+      },
+      "fibreG": {
+       "days": 2,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 2,
+       "met": 2,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 2,
+       "met": 2,
+       "over": 0
+      },
+      "caffeineMg": {
+       "days": 2,
+       "met": 2,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 2,
+       "met": 0
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    },
+    {
+     "key": "2026-11-23",
+     "from": "2026-11-23",
+     "to": "2026-11-29",
+     "calendarDays": 7,
+     "partial": false,
+     "daysWithMeals": 6,
+     "average": {
+      "energyKcal": 1931,
+      "proteinG": 106.2,
+      "carbsG": 218.5,
+      "fatG": 61.3,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1759,
+      "caffeineMg": 95,
+      "waterMl": 1600
+     },
+     "daysCounted": {
+      "energyKcal": 6,
+      "proteinG": 6,
+      "carbsG": 6,
+      "fatG": 6,
+      "fibreG": 5,
+      "sugarG": 5,
+      "sodiumMg": 5,
+      "caffeineMg": 6,
+      "waterMl": 3
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 6,
+       "met": 1,
+       "over": 2
+      },
+      "proteinG": {
+       "days": 6,
+       "met": 2
+      },
+      "fibreG": {
+       "days": 5,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "caffeineMg": {
+       "days": 6,
+       "met": 6,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 3,
+       "met": 1
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    },
+    {
+     "key": "2026-11-16",
+     "from": "2026-11-16",
+     "to": "2026-11-22",
+     "calendarDays": 7,
+     "partial": false,
+     "daysWithMeals": 6,
+     "average": {
+      "energyKcal": 1967,
+      "proteinG": 105.3,
+      "carbsG": 227.7,
+      "fatG": 62.3,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1806,
+      "caffeineMg": 95,
+      "waterMl": 1725
+     },
+     "daysCounted": {
+      "energyKcal": 6,
+      "proteinG": 6,
+      "carbsG": 6,
+      "fatG": 6,
+      "fibreG": 4,
+      "sugarG": 4,
+      "sodiumMg": 4,
+      "caffeineMg": 6,
+      "waterMl": 4
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 6,
+       "met": 2,
+       "over": 1
+      },
+      "proteinG": {
+       "days": 6,
+       "met": 2
+      },
+      "fibreG": {
+       "days": 4,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 4,
+       "met": 4,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 4,
+       "met": 4,
+       "over": 0
+      },
+      "caffeineMg": {
+       "days": 6,
+       "met": 6,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 4,
+       "met": 1
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    },
+    {
+     "key": "2026-11-09",
+     "from": "2026-11-09",
+     "to": "2026-11-15",
+     "calendarDays": 7,
+     "partial": false,
+     "daysWithMeals": 6,
+     "average": {
+      "energyKcal": 1919,
+      "proteinG": 106.2,
+      "carbsG": 218.5,
+      "fatG": 61.3,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1804,
+      "caffeineMg": 95,
+      "waterMl": 1725
+     },
+     "daysCounted": {
+      "energyKcal": 6,
+      "proteinG": 6,
+      "carbsG": 6,
+      "fatG": 6,
+      "fibreG": 5,
+      "sugarG": 5,
+      "sodiumMg": 5,
+      "caffeineMg": 6,
+      "waterMl": 4
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 6,
+       "met": 2,
+       "over": 1
+      },
+      "proteinG": {
+       "days": 6,
+       "met": 3
+      },
+      "fibreG": {
+       "days": 5,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "caffeineMg": {
+       "days": 6,
+       "met": 6,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 4,
+       "met": 2
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    },
+    {
+     "key": "2026-11-02",
+     "from": "2026-11-02",
+     "to": "2026-11-08",
+     "calendarDays": 7,
+     "partial": false,
+     "daysWithMeals": 7,
+     "average": {
+      "energyKcal": 1981,
+      "proteinG": 106.6,
+      "carbsG": 226.6,
+      "fatG": 62.4,
+      "caffeineMg": 95,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1822,
+      "waterMl": 1500
+     },
+     "daysCounted": {
+      "energyKcal": 7,
+      "proteinG": 7,
+      "carbsG": 7,
+      "fatG": 7,
+      "caffeineMg": 7,
+      "fibreG": 5,
+      "sugarG": 5,
+      "sodiumMg": 5,
+      "waterMl": 4
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 7,
+       "met": 2,
+       "over": 2
+      },
+      "proteinG": {
+       "days": 7,
+       "met": 3
+      },
+      "caffeineMg": {
+       "days": 7,
+       "met": 7,
+       "over": 0
+      },
+      "fibreG": {
+       "days": 5,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 4,
+       "met": 0
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    },
+    {
+     "key": "2026-10-26",
+     "from": "2026-10-26",
+     "to": "2026-11-01",
+     "calendarDays": 7,
+     "partial": false,
+     "daysWithMeals": 6,
+     "average": {
+      "energyKcal": 1966,
+      "proteinG": 107.3,
+      "carbsG": 220.5,
+      "fatG": 61.8,
+      "fibreG": 24,
+      "sugarG": 36,
+      "sodiumMg": 1786,
+      "caffeineMg": 95,
+      "waterMl": 1650
+     },
+     "daysCounted": {
+      "energyKcal": 6,
+      "proteinG": 6,
+      "carbsG": 6,
+      "fatG": 6,
+      "fibreG": 5,
+      "sugarG": 5,
+      "sodiumMg": 5,
+      "caffeineMg": 6,
+      "waterMl": 4
+     },
+     "goals": {
+      "energyKcal": 2200,
+      "proteinG": 110,
+      "fibreG": 30,
+      "sugarG": 60,
+      "sodiumMg": 2300,
+      "caffeineMg": 300,
+      "waterMl": 2000
+     },
+     "goalsChanged": false,
+     "judged": {
+      "energyKcal": {
+       "days": 6,
+       "met": 1,
+       "over": 2
+      },
+      "proteinG": {
+       "days": 6,
+       "met": 2
+      },
+      "fibreG": {
+       "days": 5,
+       "met": 0
+      },
+      "sugarG": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "sodiumMg": {
+       "days": 5,
+       "met": 5,
+       "over": 0
+      },
+      "caffeineMg": {
+       "days": 6,
+       "met": 6,
+       "over": 0
+      },
+      "waterMl": {
+       "days": 4,
+       "met": 1
+      }
+     },
+     "daysAllMet": 0,
+     "daysUnderHalfEnergyGoal": 0
+    }
+   ]
+  }
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-trends",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

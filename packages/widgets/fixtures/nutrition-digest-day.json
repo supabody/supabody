@@ -1,0 +1,222 @@
+{
+ "structuredContent": {
+  "period": "yesterday",
+  "mode": "day",
+  "from": "2026-12-01",
+  "to": "2026-12-01",
+  "asOf": null,
+  "calendarDays": 1,
+  "daysWithMeals": 1,
+  "sparse": false,
+  "hasGoals": true,
+  "comparedWith": {
+   "from": "2026-11-30",
+   "to": "2026-11-30",
+   "daysWithMeals": 1
+  },
+  "rows": [
+   {
+    "key": "energyKcal",
+    "unit": "kcal",
+    "kind": "budget",
+    "value": 2070,
+    "daysCounted": 1,
+    "goal": 2200,
+    "status": "under",
+    "remaining": 130,
+    "previous": 1860,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "proteinG",
+    "unit": "g",
+    "kind": "target",
+    "value": 113,
+    "daysCounted": 1,
+    "goal": 110,
+    "status": "reached",
+    "previous": 106,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "carbsG",
+    "unit": "g",
+    "kind": null,
+    "value": 220,
+    "daysCounted": 1,
+    "goal": null,
+    "previous": 208,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "fatG",
+    "unit": "g",
+    "kind": null,
+    "value": 63,
+    "daysCounted": 1,
+    "goal": null,
+    "previous": 60,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "fibreG",
+    "unit": "g",
+    "kind": "target",
+    "value": 24,
+    "daysCounted": 1,
+    "goal": 30,
+    "status": "to_go",
+    "remaining": 6,
+    "previous": 24,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "sugarG",
+    "unit": "g",
+    "kind": "limit",
+    "value": 36,
+    "daysCounted": 1,
+    "goal": 60,
+    "status": "under",
+    "previous": 36,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "addedSugarG",
+    "unit": "g",
+    "kind": null,
+    "value": 2,
+    "daysCounted": 1,
+    "goal": null,
+    "previous": 2,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "saturatedFatG",
+    "unit": "g",
+    "kind": null,
+    "value": 14,
+    "daysCounted": 1,
+    "goal": null,
+    "previous": 14,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "sodiumMg",
+    "unit": "mg",
+    "kind": "limit",
+    "value": 1885,
+    "daysCounted": 1,
+    "goal": 2300,
+    "status": "under",
+    "previous": 1750,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "caffeineMg",
+    "unit": "mg",
+    "kind": "limit",
+    "value": 95,
+    "daysCounted": 1,
+    "goal": 300,
+    "status": "under",
+    "previous": 95,
+    "previousDays": 1,
+    "trend": "steady"
+   },
+   {
+    "key": "waterMl",
+    "unit": "ml",
+    "kind": "target",
+    "value": 1500,
+    "daysCounted": 1,
+    "goal": 2000,
+    "status": "to_go",
+    "remaining": 500,
+    "previous": 1800,
+    "previousDays": 1,
+    "trend": "steady"
+   }
+  ],
+  "activeEnergy": null,
+  "netEnergyKcal": 2070,
+  "weight": {
+   "range": "7d",
+   "daysWithReadings": 2,
+   "latest": {
+    "date": "2026-11-30",
+    "kg": 78.4
+   },
+   "trendKg": 78.92,
+   "weeklyRateKg": -0.33,
+   "change": {
+    "kg": -0.5,
+    "from": {
+     "date": "2026-11-26",
+     "kg": 78.9
+    }
+   },
+   "targetKg": 76,
+   "remainingKg": 2.4
+  },
+  "meals": [
+   {
+    "id": "00bdee61-3c02-4880-92a7-02d507e35fc0",
+    "time": "07:40",
+    "mealType": "breakfast",
+    "name": "Porridge with banana",
+    "energyKcal": 460,
+    "proteinG": 16,
+    "carbsG": 75,
+    "fatG": 10
+   },
+   {
+    "id": "faa3db90-d4ad-4ae9-875b-3a1623baf8cb",
+    "time": "12:30",
+    "mealType": "lunch",
+    "name": "Chicken, rice and vegetables",
+    "energyKcal": 828,
+    "proteinG": 55,
+    "carbsG": 90,
+    "fatG": 23
+   },
+   {
+    "id": "2a2b5146-ce99-475c-9ff9-0e25b50a187e",
+    "time": "19:10",
+    "mealType": "dinner",
+    "name": "Salmon with potatoes",
+    "energyKcal": 782,
+    "proteinG": 42,
+    "carbsG": 55,
+    "fatG": 30
+   }
+  ],
+  "highlights": [
+   {
+    "code": "sugar_source",
+    "name": "Porridge with banana",
+    "amount": 18,
+    "times": 1,
+    "sharePercent": 50,
+    "text": "The largest source of sugar logged: Porridge with banana, 18 g, 50% of that day."
+   }
+  ]
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-digest",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

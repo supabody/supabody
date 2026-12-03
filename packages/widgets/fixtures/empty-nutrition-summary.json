@@ -1,0 +1,19 @@
+{
+ "structuredContent": {
+  "from": "2026-12-02",
+  "to": "2026-12-02",
+  "days": [],
+  "daysWithMeals": 0,
+  "averagePerDayWithMeals": {},
+  "goals": null,
+  "goalProgress": null
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-summary",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

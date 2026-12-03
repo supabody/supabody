@@ -1,0 +1,40 @@
+{
+ "structuredContent": {
+  "saved": true,
+  "importId": "2251ff1e-ecfb-42f6-aca0-099c2c4fff93",
+  "changeId": 10,
+  "app": "myfitnesspal",
+  "source": "import_myfitnesspal",
+  "imported": 3,
+  "alreadyImported": 0,
+  "failed": 1,
+  "from": "2026-03-02",
+  "to": "2026-03-03",
+  "rows": [
+   {
+    "line": 2,
+    "status": "imported",
+    "id": "36d6d06b-2e69-4db6-9bdd-fa5060766e01"
+   },
+   {
+    "line": 3,
+    "status": "imported",
+    "id": "c8fbc982-7bf2-485d-8d1d-db73b7439374"
+   },
+   {
+    "line": 4,
+    "status": "imported",
+    "id": "6ba83756-518c-4a1b-a903-341aae50291f"
+   },
+   {
+    "line": 5,
+    "status": "failed",
+    "problem": "date \"2026-02-30\" is not a calendar date. Use YYYY-MM-DD."
+   }
+  ],
+  "notes": [
+   "The user's time zone in Dynadash is UTC. If they do not live on UTC, the times of day of 3 meals will be stored against the wrong zone (the dates stay right). They can set their time zone in Dynadash under Profile first."
+  ],
+  "next": "To take this import back, call undo_change with changeId 10: it removes every meal the import wrote, in all its calls. To send more of the same file, pass importId 2251ff1e-ecfb-42f6-aca0-099c2c4fff93."
+ }
+}

@@ -1,0 +1,8 @@
+Day,Time,Group,Food Name,Amount,Energy (kcal),Alcohol (g),Caffeine (mg),Sodium (mg),Carbs (g),Fiber (g),Sugars (g),Fat (g),Protein (g),Salt (g),Category
+2026-03-02,7:40 AM,Breakfast,"Oats, rolled, dry",60.00 g,227.40,,0.00,3.60,40.62,6.06,0.59,3.90,7.92,0.01,Breakfast Cereals
+2026-03-02,7:40 AM,Breakfast,"Coffee, brewed",1.00 cup,2.37,,94.80,4.74,0.00,0.00,0.00,0.05,0.28,0.01,Beverages
+2026-03-02,12:55 PM,Lunch,Lentil soup,1.50 cup,279.00,,,1140.00,40.50,12.00,3.90,5.40,18.00,2.9,Soups
+2026-03-03,7:15 PM,Dinner,Rice bowl,1.00 bowl,520.00,,,,,,,,,,Mixed
+2026-03-03,7:15 PM,Dinner,Red wine,1.00 glass,125.00,15.6,,,3.8,,,,,,Beverages
+2026-03-03,9:00 PM,Dinner,Mystery,1.00 each,minus,,,,,,,,,,Mixed
+,9:30 PM,Snack,Apple,1.00 each,95,,,,,,,,,,Fruit

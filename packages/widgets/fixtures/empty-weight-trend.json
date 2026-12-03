@@ -1,0 +1,27 @@
+{
+ "structuredContent": {
+  "range": "30d",
+  "from": "2026-11-03",
+  "to": "2026-12-02",
+  "unit": "kg",
+  "daysWithReadings": 0,
+  "latest": null,
+  "trendKg": null,
+  "weeklyRateKg": null,
+  "change": null,
+  "min": null,
+  "max": null,
+  "sinceFirst": null,
+  "target": null,
+  "preferredUnit": "kg",
+  "note": "No weight readings in this window. Try a longer range, or log one with log_measurement."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "weight-trend",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

@@ -1,0 +1,26 @@
+# Optional: puts Caddy in front of Dynadash for HTTPS with automatic certificates.
+#   docker compose -f compose.yml -f compose.proxy.yml up -d
+# Needs ports 80 and 443 free and the DNS name in PUBLIC_URL pointing at this machine.
+services:
+  app:
+    # Only the proxy talks to the app; it is no longer published on the host.
+    ports: !reset []
+    environment:
+      TRUST_PROXY: "true"
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+    # Caddy takes the host name from PUBLIC_URL and obtains the certificate itself.
+    command: caddy reverse-proxy --from ${PUBLIC_URL} --to app:3000
+    volumes:
+      - caddy:/data
+volumes:
+  caddy:

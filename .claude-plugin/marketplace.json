@@ -1,0 +1,12 @@
+{
+  "name": "dynadash",
+  "owner": { "name": "Dynadash", "url": "https://dynadash.com" },
+  "metadata": { "description": "Connect Claude to your Dynadash training and health data." },
+  "plugins": [
+    {
+      "name": "dynadash",
+      "source": "./plugins/claude",
+      "description": "Connect Claude to your Dynadash training and health data, with skills for training plans, weekly reviews, daily check-ins and logging."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+ "structuredContent": {
+  "usable": true,
+  "app": "myfitnesspal",
+  "appName": "MyFitnessPal",
+  "appDetected": true,
+  "file": {
+   "delimiter": ",",
+   "decimalComma": false,
+   "encoding": "utf-8",
+   "dataLines": 2
+  },
+  "columns": [
+   {
+    "index": 0,
+    "header": "Date",
+    "readAs": "date",
+    "example": "2026-03-10"
+   },
+   {
+    "index": 1,
+    "header": "Meal",
+    "readAs": "mealType",
+    "example": "Breakfast"
+   },
+   {
+    "index": 2,
+    "header": "Calories",
+    "readAs": "energyKcal",
+    "example": "400"
+   },
+   {
+    "index": 3,
+    "header": "Protein (g)",
+    "readAs": "proteinG",
+    "example": "20"
+   }
+  ],
+  "settings": {
+   "dateOrder": "ymd",
+   "dateOrderCertain": true,
+   "energyUnit": "kcal",
+   "energyUnitFrom": "header",
+   "grouping": "meals"
+  },
+  "found": {
+   "meals": 2,
+   "items": 0,
+   "days": 1,
+   "from": "2026-03-10",
+   "to": "2026-03-10",
+   "withoutTime": 2,
+   "withoutEnergy": 0,
+   "energyKcal": 1000
+  },
+  "skipped": {
+   "blank": 0,
+   "totals": 0,
+   "deleted": 0
+  },
+  "wouldImport": 2,
+  "alreadyImported": 0,
+  "sample": [
+   {
+    "line": 2,
+    "date": "2026-03-10",
+    "mealType": "breakfast",
+    "totalsOnly": true,
+    "figures": {
+     "energyKcal": 400,
+     "proteinG": 20
+    }
+   },
+   {
+    "line": 3,
+    "date": "2026-03-10",
+    "mealType": "lunch",
+    "totalsOnly": true,
+    "figures": {
+     "energyKcal": 600,
+     "proteinG": 35
+    }
+   }
+  ],
+  "notes": [
+   "2 of 2 meals have no time of day in the file; they are placed at 12:00 on their date."
+  ],
+  "next": "If the user agrees, call import_meals with the same arguments."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-import",
+   "expanded": false,
+   "weightUnit": "kg",
+   "data": {
+    "setup": {
+     "blocked": null,
+     "alcoholTracking": false,
+     "timeZone": "UTC"
+    }
+   }
+  }
+ }
+}

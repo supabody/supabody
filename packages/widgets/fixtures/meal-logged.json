@@ -1,0 +1,138 @@
+{
+ "structuredContent": {
+  "saved": true,
+  "changeId": 155,
+  "meal": {
+   "id": "729c9148-4221-4fbc-97bc-310ba9d371c2",
+   "date": "2026-12-02",
+   "localTime": "2026-12-02T22:10",
+   "mealType": "breakfast",
+   "name": "Porridge with banana",
+   "totals": {
+    "energyKcal": 460,
+    "proteinG": 16,
+    "carbsG": 75,
+    "fatG": 10,
+    "fibreG": 9,
+    "sugarG": 21,
+    "addedSugarG": 0,
+    "saturatedFatG": 3,
+    "sodiumMg": 150,
+    "caffeineMg": 95
+   },
+   "sources": "estimate",
+   "items": [
+    {
+     "id": "137e5e66-24e6-4840-8ba7-077453c51bab",
+     "name": "Porridge with banana",
+     "quantity": 350,
+     "unit": "g",
+     "nutrients": {
+      "energyKcal": 420,
+      "proteinG": 14,
+      "carbsG": 72,
+      "fatG": 8,
+      "fibreG": 9,
+      "sugarG": 18,
+      "addedSugarG": 0,
+      "saturatedFatG": 2,
+      "sodiumMg": 120
+     }
+    },
+    {
+     "id": "ab275dbc-8a4c-4dfd-847d-4363d5f29486",
+     "name": "Coffee with milk",
+     "quantity": 250,
+     "unit": "ml",
+     "nutrients": {
+      "energyKcal": 40,
+      "proteinG": 2,
+      "carbsG": 3,
+      "fatG": 2,
+      "fibreG": 0,
+      "sugarG": 3,
+      "addedSugarG": 0,
+      "saturatedFatG": 1,
+      "sodiumMg": 30,
+      "caffeineMg": 95
+     }
+    }
+   ]
+  },
+  "daySoFar": {
+   "date": "2026-12-02",
+   "meals": 1,
+   "totals": {
+    "energyKcal": 460,
+    "proteinG": 16,
+    "carbsG": 75,
+    "fatG": 10,
+    "fibreG": 9,
+    "sugarG": 21,
+    "addedSugarG": 0,
+    "saturatedFatG": 3,
+    "sodiumMg": 150,
+    "caffeineMg": 95
+   },
+   "waterMl": 500
+  }
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "meal-logged",
+   "expanded": false,
+   "weightUnit": "kg",
+   "data": {
+    "goalProgress": {
+     "energyKcal": {
+      "kind": "budget",
+      "goal": 2200,
+      "status": "under",
+      "actual": 460,
+      "remaining": 1740
+     },
+     "proteinG": {
+      "kind": "target",
+      "goal": 110,
+      "status": "to_go",
+      "actual": 16,
+      "remaining": 94
+     },
+     "fibreG": {
+      "kind": "target",
+      "goal": 30,
+      "status": "to_go",
+      "actual": 9,
+      "remaining": 21
+     },
+     "sugarG": {
+      "kind": "limit",
+      "goal": 60,
+      "status": "under",
+      "actual": 21
+     },
+     "sodiumMg": {
+      "kind": "limit",
+      "goal": 2300,
+      "status": "under",
+      "actual": 150
+     },
+     "caffeineMg": {
+      "kind": "limit",
+      "goal": 300,
+      "status": "under",
+      "actual": 95
+     },
+     "waterMl": {
+      "kind": "target",
+      "goal": 2000,
+      "status": "to_go",
+      "actual": 500,
+      "remaining": 1500
+     }
+    }
+   }
+  }
+ }
+}

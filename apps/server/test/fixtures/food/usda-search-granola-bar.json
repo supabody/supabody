@@ -1,0 +1,125 @@
+{
+ "totalHits": 19442,
+ "foods": [
+  {
+   "fdcId": 522183,
+   "description": "GRANOLA BAR",
+   "dataType": "Branded",
+   "gtinUpc": "628451529095",
+   "publishedDate": "2019-04-01",
+   "brandOwner": "GLUTENULL",
+   "ingredients": "BUCKWHEAT*, ALMONDS*, PUMPKIN SEEDS*, SUNFLOWER SEEDS*, RAISINS*, CRANBERRIES* (CRANBERRIES, SUGAR, SUNFLOWER OIL), FLAX SEEDS*, AGAVE SYRUP*, GRAPE SEED OIL.",
+   "marketCountry": "United States",
+   "foodCategory": "Snack, Energy & Granola Bars",
+   "modifiedDate": "2017-10-13",
+   "dataSource": "LI",
+   "servingSizeUnit": "g",
+   "servingSize": 20.0,
+   "householdServingFullText": "20 GRM",
+   "tradeChannels": [
+    "NO_TRADE_CHANNEL"
+   ],
+   "score": 1326.7886,
+   "foodNutrients": [
+    {
+     "nutrientId": 1087,
+     "nutrientName": "Calcium, Ca",
+     "nutrientNumber": "301",
+     "unitName": "MG",
+     "value": 300
+    },
+    {
+     "nutrientId": 1089,
+     "nutrientName": "Iron, Fe",
+     "nutrientNumber": "303",
+     "unitName": "MG",
+     "value": 5.4
+    },
+    {
+     "nutrientId": 1104,
+     "nutrientName": "Vitamin A, IU",
+     "nutrientNumber": "318",
+     "unitName": "IU",
+     "value": 0.0
+    },
+    {
+     "nutrientId": 1162,
+     "nutrientName": "Vitamin C, total ascorbic acid",
+     "nutrientNumber": "401",
+     "unitName": "MG",
+     "value": 0.0
+    },
+    {
+     "nutrientId": 1253,
+     "nutrientName": "Cholesterol",
+     "nutrientNumber": "601",
+     "unitName": "MG",
+     "value": 0.0
+    },
+    {
+     "nutrientId": 1003,
+     "nutrientName": "Protein",
+     "nutrientNumber": "203",
+     "unitName": "G",
+     "value": 10.0
+    },
+    {
+     "nutrientId": 1004,
+     "nutrientName": "Total lipid (fat)",
+     "nutrientNumber": "204",
+     "unitName": "G",
+     "value": 20.0
+    },
+    {
+     "nutrientId": 1005,
+     "nutrientName": "Carbohydrate, by difference",
+     "nutrientNumber": "205",
+     "unitName": "G",
+     "value": 20.0
+    },
+    {
+     "nutrientId": 1008,
+     "nutrientName": "Energy",
+     "nutrientNumber": "208",
+     "unitName": "KCAL",
+     "value": 300
+    },
+    {
+     "nutrientId": 2000,
+     "nutrientName": "Total Sugars",
+     "nutrientNumber": "269",
+     "unitName": "G",
+     "value": 5.0
+    },
+    {
+     "nutrientId": 1079,
+     "nutrientName": "Fiber, total dietary",
+     "nutrientNumber": "291",
+     "unitName": "G",
+     "value": 5.0
+    },
+    {
+     "nutrientId": 1093,
+     "nutrientName": "Sodium, Na",
+     "nutrientNumber": "307",
+     "unitName": "MG",
+     "value": 5.0
+    },
+    {
+     "nutrientId": 1257,
+     "nutrientName": "Fatty acids, total trans",
+     "nutrientNumber": "605",
+     "unitName": "G",
+     "value": 0.0
+    },
+    {
+     "nutrientId": 1258,
+     "nutrientName": "Fatty acids, total saturated",
+     "nutrientNumber": "606",
+     "unitName": "G",
+     "value": 5.0
+    }
+   ]
+  }
+ ]
+}

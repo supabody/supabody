@@ -1,0 +1,44 @@
+{
+  "name": "dynadash",
+  "version": "0.1.0",
+  "description": "Connects your assistant to your Dynadash training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
+  "author": {
+    "name": "Dynadash",
+    "url": "https://dynadash.com"
+  },
+  "homepage": "https://dynadash.com",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "health",
+    "fitness",
+    "training",
+    "coaching",
+    "garmin",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Dynadash",
+    "shortDescription": "AI coaching on your own data",
+    "longDescription": "Connects your assistant to your Dynadash training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
+    "developerName": "Dynadash",
+    "category": "Health & Fitness",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://dynadash.com",
+    "privacyPolicyURL": "https://dynadash.com/privacy",
+    "termsOfServiceURL": "https://dynadash.com/terms",
+    "supportURL": "https://dynadash.com/support",
+    "defaultPrompt": [
+      "Review my training week.",
+      "Should I train hard today?",
+      "I weighed 72.4 kg this morning. Log it."
+    ],
+    "brandColor": "#0f172a",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.png"
+  }
+}

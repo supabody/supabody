@@ -1,0 +1,33 @@
+{
+ "structuredContent": {
+  "period": "yesterday",
+  "mode": "day",
+  "from": "2026-12-01",
+  "to": "2026-12-01",
+  "asOf": null,
+  "calendarDays": 1,
+  "daysWithMeals": 0,
+  "sparse": false,
+  "hasGoals": false,
+  "comparedWith": {
+   "from": "2026-11-30",
+   "to": "2026-11-30",
+   "daysWithMeals": 0
+  },
+  "rows": [],
+  "activeEnergy": null,
+  "netEnergyKcal": null,
+  "weight": null,
+  "meals": [],
+  "highlights": [],
+  "note": "No meal is logged on 2026-12-01. Say so; do not treat it as a day without food."
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-digest",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

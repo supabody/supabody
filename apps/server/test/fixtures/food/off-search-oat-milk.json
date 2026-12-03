@@ -1,0 +1,53 @@
+{
+ "hits": [
+  {
+   "code": "0813636021932",
+   "brands": [
+    "xx:Califia Farms"
+   ],
+   "quantity": "1 l",
+   "serving_quantity": 100.0,
+   "serving_quantity_unit": "g",
+   "serving_size": "1 serving (100 g)",
+   "product_name": "Oat Milk",
+   "_score": 10.955677
+  },
+  {
+   "code": "8423352869019",
+   "product_name": "Oat Milk",
+   "_score": 10.955677
+  },
+  {
+   "code": "8410285100418",
+   "brands": [
+    "santal"
+   ],
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 34.166666666667,
+    "fat_100g": 0.58333333333333,
+    "saturated-fat_100g": 0.083333333333333,
+    "carbohydrates_100g": 6.6666666666667,
+    "sugars_100g": 1.7083333333333,
+    "proteins_100g": 0.58333333333333,
+    "fiber_100g": 0.0,
+    "salt_100g": 0.16041666666667,
+    "sodium_100g": 0.06416666666666801
+   },
+   "product_name": "Oat milk",
+   "_score": 10.955677
+  }
+ ],
+ "aggregations": null,
+ "facets": {},
+ "charts": {},
+ "page": 1,
+ "page_size": 3,
+ "page_count": 324,
+ "debug": null,
+ "took": 9,
+ "timed_out": false,
+ "count": 970,
+ "is_count_exact": true,
+ "warnings": null
+}

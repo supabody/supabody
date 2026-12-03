@@ -1,0 +1,67 @@
+/* Calendar, plan and planned-workout pages. */
+.badge.plan-completed { color: var(--good); border-color: currentColor; }
+.badge.plan-missed { color: var(--danger); border-color: currentColor; }
+.badge.plan-skipped { color: var(--muted); }
+.badge.plan-planned { color: var(--series-1); border-color: currentColor; }
+
+.cal-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin: 0.75rem 0; }
+.cal-bar h2 { margin: 0 auto 0 0; }
+.cal-bar button { padding: 0.4rem 0.8rem; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { border-radius: 0; border: none; background: transparent; color: var(--muted); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cal-head { background: var(--surface); color: var(--muted); font-size: 0.8rem; padding: 0.3rem 0.5rem; }
+.cal-day { background: var(--surface); min-height: 6.5rem; padding: 0.35rem; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.cal-day.outside { background: var(--bg); }
+.cal-date { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-day.today .cal-date { color: var(--accent); font-weight: 700; }
+.cal-date .weekday { display: none; }
+
+.cal-item { display: block; font-size: 0.8rem; line-height: 1.3; padding: 0.25rem 0.4rem; border-radius: 6px; border-left: 3px solid var(--border); background: var(--bg); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.cal-item strong { font-weight: 600; display: block; }
+.cal-item .hint { display: block; margin: 0; }
+.cal-item.planned { border-left-color: var(--series-1); }
+.cal-item.completed { border-left-color: var(--good); }
+.cal-item.missed { border-left-color: var(--danger); }
+.cal-item.skipped { opacity: 0.7; }
+.cal-item.skipped strong { text-decoration: line-through; }
+.cal-item.unplanned { border-left-style: dotted; border-left-color: var(--muted); }
+.cal-item.goal { border-left-color: var(--series-2); background: transparent; border: 1px solid var(--series-2); border-left-width: 3px; }
+
+/* Week view and phones: one day per row, with room for detail. */
+.cal-grid.rows { grid-template-columns: 1fr; }
+.cal-grid.rows .cal-head { display: none; }
+.cal-grid.rows .cal-day { min-height: 0; padding: 0.6rem 0.75rem; }
+.cal-grid.rows .cal-date { font-size: 0.9rem; }
+.cal-grid.rows .cal-date .weekday { display: inline; }
+.cal-grid.rows .cal-item { font-size: 0.95rem; padding: 0.4rem 0.6rem; }
+@media (max-width: 48rem) {
+  .cal-grid { grid-template-columns: 1fr; }
+  .cal-grid .cal-head { display: none; }
+  .cal-grid .cal-day { min-height: 0; padding: 0.6rem 0.75rem; }
+  .cal-grid .cal-date { font-size: 0.9rem; }
+  .cal-grid .cal-date .weekday { display: inline; }
+  .cal-grid .cal-item { font-size: 0.95rem; padding: 0.4rem 0.6rem; }
+  /* A month of empty rows is noise on a phone: show days with something on them, and today. */
+  .cal-grid.month .cal-day.blank:not(.today) { display: none; }
+}
+.cal-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.cal-key li { margin: 0; display: flex; align-items: center; gap: 0.4rem; }
+.cal-key .cal-item { width: 0.9rem; height: 0.9rem; padding: 0; }
+
+.profile { width: 100%; height: 9rem; display: block; border-bottom: 1px solid var(--grid); }
+.profile rect.easy { fill: var(--series-3); }
+.profile rect.steady { fill: var(--series-1); }
+.profile rect.hard { fill: var(--series-2); }
+.profile rect.unknown { fill: var(--muted); opacity: 0.45; }
+.profile .threshold { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.profile-axis { display: flex; justify-content: space-between; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps > li { border-top: 1px solid var(--border); padding: 0.6rem 0; margin: 0; }
+.steps > li:first-child { border-top: none; padding-top: 0; }
+.steps ol { margin: 0.25rem 0 0; }
+.warnings { font-size: 0.9rem; }
+.meter { display: block; height: 0.5rem; background: var(--grid); border-radius: 4px; overflow: hidden; min-width: 4rem; }
+.meter span { display: block; height: 100%; background: var(--good); }

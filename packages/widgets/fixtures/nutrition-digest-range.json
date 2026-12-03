@@ -1,0 +1,312 @@
+{
+ "structuredContent": {
+  "period": "last_7_days",
+  "mode": "range",
+  "from": "2026-11-25",
+  "to": "2026-12-01",
+  "asOf": null,
+  "calendarDays": 7,
+  "daysWithMeals": 6,
+  "sparse": false,
+  "hasGoals": true,
+  "comparedWith": {
+   "from": "2026-11-18",
+   "to": "2026-11-24",
+   "daysWithMeals": 6
+  },
+  "rows": [
+   {
+    "key": "energyKcal",
+    "unit": "kcal",
+    "kind": "budget",
+    "value": 1954,
+    "daysCounted": 6,
+    "goal": 2200,
+    "daysJudged": 6,
+    "daysMet": 1,
+    "daysOver": 2,
+    "previous": 1943,
+    "previousDays": 6,
+    "trend": "steady"
+   },
+   {
+    "key": "proteinG",
+    "unit": "g",
+    "kind": "target",
+    "value": 106.8,
+    "daysCounted": 6,
+    "goal": 110,
+    "daysJudged": 6,
+    "daysMet": 2,
+    "previous": 107,
+    "previousDays": 6,
+    "trend": "steady"
+   },
+   {
+    "key": "carbsG",
+    "unit": "g",
+    "kind": null,
+    "value": 219.8,
+    "daysCounted": 6,
+    "goal": null,
+    "previous": 219.8,
+    "previousDays": 6,
+    "trend": "steady"
+   },
+   {
+    "key": "fatG",
+    "unit": "g",
+    "kind": null,
+    "value": 61.7,
+    "daysCounted": 6,
+    "goal": null,
+    "previous": 61.7,
+    "previousDays": 6,
+    "trend": "steady"
+   },
+   {
+    "key": "fibreG",
+    "unit": "g",
+    "kind": "target",
+    "value": 24,
+    "daysCounted": 5,
+    "goal": 30,
+    "daysJudged": 5,
+    "daysMet": 0,
+    "previous": 24,
+    "previousDays": 5,
+    "trend": "steady"
+   },
+   {
+    "key": "sugarG",
+    "unit": "g",
+    "kind": "limit",
+    "value": 36,
+    "daysCounted": 5,
+    "goal": 60,
+    "daysJudged": 5,
+    "daysMet": 5,
+    "daysOver": 0,
+    "previous": 36,
+    "previousDays": 5,
+    "trend": "steady"
+   },
+   {
+    "key": "addedSugarG",
+    "unit": "g",
+    "kind": null,
+    "value": 2,
+    "daysCounted": 5,
+    "goal": null,
+    "previous": 2,
+    "previousDays": 5,
+    "trend": "steady"
+   },
+   {
+    "key": "saturatedFatG",
+    "unit": "g",
+    "kind": null,
+    "value": 14,
+    "daysCounted": 5,
+    "goal": null,
+    "previous": 14,
+    "previousDays": 5,
+    "trend": "steady"
+   },
+   {
+    "key": "sodiumMg",
+    "unit": "mg",
+    "kind": "limit",
+    "value": 1777,
+    "daysCounted": 5,
+    "goal": 2300,
+    "daysJudged": 5,
+    "daysMet": 5,
+    "daysOver": 0,
+    "previous": 1822,
+    "previousDays": 5,
+    "trend": "steady"
+   },
+   {
+    "key": "caffeineMg",
+    "unit": "mg",
+    "kind": "limit",
+    "value": 95,
+    "daysCounted": 6,
+    "goal": 300,
+    "daysJudged": 6,
+    "daysMet": 6,
+    "daysOver": 0,
+    "previous": 95,
+    "previousDays": 6,
+    "trend": "steady"
+   },
+   {
+    "key": "waterMl",
+    "unit": "ml",
+    "kind": "target",
+    "value": 1725,
+    "daysCounted": 4,
+    "goal": 2000,
+    "daysJudged": 4,
+    "daysMet": 1,
+    "previous": 1725,
+    "previousDays": 4,
+    "trend": "steady"
+   }
+  ],
+  "activeEnergy": null,
+  "netEnergyKcal": null,
+  "weight": {
+   "range": "7d",
+   "daysWithReadings": 2,
+   "latest": {
+    "date": "2026-11-30",
+    "kg": 78.4
+   },
+   "trendKg": 78.92,
+   "weeklyRateKg": -0.33,
+   "change": {
+    "kg": -0.5,
+    "from": {
+     "date": "2026-11-26",
+     "kg": 78.9
+    }
+   },
+   "targetKg": 76,
+   "remainingKg": 2.4
+  },
+  "habits": {
+   "mealsPerDay": 3,
+   "typicalTimes": [
+    {
+     "mealType": "breakfast",
+     "time": "07:40",
+     "meals": 6
+    },
+    {
+     "mealType": "lunch",
+     "time": "12:30",
+     "meals": 6
+    },
+    {
+     "mealType": "dinner",
+     "time": "19:10",
+     "meals": 6
+    }
+   ],
+   "topMeals": [
+    {
+     "name": "Chicken, rice and vegetables",
+     "times": 6,
+     "energyKcal": 4464
+    },
+    {
+     "name": "Salmon with potatoes",
+     "times": 5,
+     "energyKcal": 3502
+    },
+    {
+     "name": "Porridge with banana",
+     "times": 6,
+     "energyKcal": 2760
+    }
+   ]
+  },
+  "days": [
+   {
+    "date": "2026-11-25",
+    "meals": 3,
+    "energyKcal": 2210,
+    "energyGoal": 2200,
+    "energyZone": "over",
+    "waterMl": 2100,
+    "goalsMet": 5,
+    "goalsJudged": 7
+   },
+   {
+    "date": "2026-11-26",
+    "meals": 3,
+    "energyKcal": 1720,
+    "energyGoal": 2200,
+    "energyZone": "under",
+    "waterMl": null,
+    "goalsMet": 3,
+    "goalsJudged": 6
+   },
+   {
+    "date": "2026-11-27",
+    "meals": 3,
+    "energyKcal": 2214,
+    "energyGoal": 2200,
+    "energyZone": "over",
+    "waterMl": 1500,
+    "goalsMet": 1,
+    "goalsJudged": 4
+   },
+   {
+    "date": "2026-11-28",
+    "meals": 0,
+    "energyKcal": null,
+    "energyGoal": 2200,
+    "energyZone": null,
+    "waterMl": null,
+    "goalsMet": 0,
+    "goalsJudged": 0
+   },
+   {
+    "date": "2026-11-29",
+    "meals": 3,
+    "energyKcal": 1650,
+    "energyGoal": 2200,
+    "energyZone": "under",
+    "waterMl": null,
+    "goalsMet": 3,
+    "goalsJudged": 6
+   },
+   {
+    "date": "2026-11-30",
+    "meals": 3,
+    "energyKcal": 1860,
+    "energyGoal": 2200,
+    "energyZone": "under",
+    "waterMl": 1800,
+    "goalsMet": 3,
+    "goalsJudged": 7
+   },
+   {
+    "date": "2026-12-01",
+    "meals": 3,
+    "energyKcal": 2070,
+    "energyGoal": 2200,
+    "energyZone": "within",
+    "waterMl": 1500,
+    "goalsMet": 5,
+    "goalsJudged": 7
+   }
+  ],
+  "highlights": [
+   {
+    "code": "sugar_source",
+    "name": "Porridge with banana",
+    "amount": 108,
+    "times": 6,
+    "sharePercent": 51,
+    "text": "The largest source of sugar logged: Porridge with banana, 108 g over 6 times, 51% of the period."
+   },
+   {
+    "code": "logging_gaps",
+    "days": 1,
+    "text": "1 day of the period has no meal logged. Averages cover only the days with meals."
+   }
+  ]
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-digest",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

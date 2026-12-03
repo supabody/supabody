@@ -1,0 +1,106 @@
+{
+ "structuredContent": {
+  "from": "2026-12-02",
+  "to": "2026-12-02",
+  "days": [
+   {
+    "date": "2026-12-02",
+    "meals": 1,
+    "totals": {
+     "energyKcal": 460,
+     "proteinG": 16,
+     "carbsG": 75,
+     "fatG": 10,
+     "fibreG": 9,
+     "sugarG": 21,
+     "addedSugarG": 0,
+     "saturatedFatG": 3,
+     "sodiumMg": 150,
+     "caffeineMg": 95
+    },
+    "waterMl": 500
+   }
+  ],
+  "daysWithMeals": 1,
+  "averagePerDayWithMeals": {
+   "energyKcal": 460,
+   "proteinG": 16,
+   "carbsG": 75,
+   "fatG": 10,
+   "fibreG": 9,
+   "sugarG": 21,
+   "addedSugarG": 0,
+   "saturatedFatG": 3,
+   "sodiumMg": 150,
+   "caffeineMg": 95
+  },
+  "goals": {
+   "effectiveFrom": "2026-10-03",
+   "energyKcal": 2200,
+   "proteinG": 110,
+   "fibreG": 30,
+   "waterMl": 2000,
+   "sugarG": 60,
+   "caffeineMg": 300,
+   "sodiumMg": 2300,
+   "targetWeightKg": 76
+  },
+  "goalProgress": {
+   "date": "2026-12-02",
+   "energyKcal": {
+    "kind": "budget",
+    "goal": 2200,
+    "actual": 460,
+    "status": "under",
+    "remaining": 1740
+   },
+   "proteinG": {
+    "kind": "target",
+    "goal": 110,
+    "actual": 16,
+    "status": "to_go",
+    "remaining": 94
+   },
+   "fibreG": {
+    "kind": "target",
+    "goal": 30,
+    "actual": 9,
+    "status": "to_go",
+    "remaining": 21
+   },
+   "sugarG": {
+    "kind": "limit",
+    "goal": 60,
+    "actual": 21,
+    "status": "under"
+   },
+   "sodiumMg": {
+    "kind": "limit",
+    "goal": 2300,
+    "actual": 150,
+    "status": "under"
+   },
+   "caffeineMg": {
+    "kind": "limit",
+    "goal": 300,
+    "actual": 95,
+    "status": "under"
+   },
+   "waterMl": {
+    "kind": "target",
+    "goal": 2000,
+    "actual": 500,
+    "status": "to_go",
+    "remaining": 1500
+   }
+  }
+ },
+ "_meta": {
+  "dynadash.com/widget": {
+   "v": 1,
+   "widget": "nutrition-summary",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

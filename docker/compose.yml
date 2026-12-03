@@ -1,0 +1,69 @@
+# Self-hosting Dynadash. The easy way is `./docker/setup.sh`, which writes docker/.env for you and
+# starts everything. By hand: set the three values marked "change me" (in docker/.env or the
+# environment), then run `docker compose up -d`. See docs/self-hosting.md.
+name: dynadash
+services:
+  app:
+    image: dynadash:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${DYNADASH_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://dynadash:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/dynadash
+      # The address you open Dynadash at, e.g. https://dynadash.example.com (change me)
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+      # 32+ random characters, e.g. from `openssl rand -base64 32` (change me)
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+      # Optional. Without SMTP, sign-in links appear in `docker compose logs app`.
+      # Set to "true" when a reverse proxy (Caddy, nginx, Traefik) sits in front.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Optional. A header the proxy names the client in, read before X-Forwarded-For when
+      # TRUST_PROXY is true: cf-connecting-ip behind a Cloudflare Tunnel.
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      # Days to keep stored provider responses and webhook bodies (0 = for good). Uploaded files are always kept.
+      RAW_PAYLOAD_RETENTION_DAYS: ${RAW_PAYLOAD_RETENTION_DAYS:-90}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}
+      # Optional. Only for instances with their own approved Garmin or Intervals.icu app;
+      # without them users connect with their personal API keys. See docs/providers.
+      GARMIN_CLIENT_ID: ${GARMIN_CLIENT_ID:-}
+      GARMIN_CLIENT_SECRET: ${GARMIN_CLIENT_SECRET:-}
+      GARMIN_WEBHOOK_SECRET: ${GARMIN_WEBHOOK_SECRET:-}
+      GARMIN_BACKFILL_DAYS: ${GARMIN_BACKFILL_DAYS:-}
+      GARMIN_BACKFILL_REQUESTS_PER_MINUTE: ${GARMIN_BACKFILL_REQUESTS_PER_MINUTE:-}
+      INTERVALS_CLIENT_ID: ${INTERVALS_CLIENT_ID:-}
+      INTERVALS_CLIENT_SECRET: ${INTERVALS_CLIENT_SECRET:-}
+      INTERVALS_WEBHOOK_SECRET: ${INTERVALS_WEBHOOK_SECRET:-}
+      # Optional. A free USDA FoodData Central key adds generic foods to food search.
+      USDA_API_KEY: ${USDA_API_KEY:-}
+      OPENAI_APPS_CHALLENGE: ${OPENAI_APPS_CHALLENGE:-}
+      GOOGLE_CONNECTED_APPS_VERIFICATION: ${GOOGLE_CONNECTED_APPS_VERIFICATION:-}
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dynadash
+      # (change me)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: dynadash
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dynadash"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  db:

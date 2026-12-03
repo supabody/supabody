@@ -1,0 +1,4 @@
+description = "Log a measurement, workout, threshold or note to Dynadash"
+prompt = """
+Use the log skill and the Dynadash tools to record this: {{args}}
+"""

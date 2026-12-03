@@ -1,0 +1,15 @@
+export const strings = {
+  title: "Meal saved",
+  alreadySaved: "This meal was already saved; nothing was written twice.",
+  thisMeal: "This meal",
+  daySoFar: "The day so far",
+  dayGoals: "The day so far against your goals",
+  meals: "{n} meals",
+  oneMeal: "1 meal",
+  items: "What was in it",
+  item: "Item",
+  amount: "Amount",
+  totalsOnly: "Saved as totals for the whole meal, without single items.",
+  noFigure: "No figure for: {list}.",
+  mealFigures: "Figures of this meal",
+};
