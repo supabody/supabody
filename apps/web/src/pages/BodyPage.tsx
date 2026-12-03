@@ -7,7 +7,6 @@ import { dateLabel, sourceName } from "../format.js";
 import { historyApi } from "../historyApi.js";
 import { WeightTrendCard } from "./BodySection.js";
 import { GetStarted, LoadError, Loading } from "./parts.js";
-import "../history.css";
 
 /**
  * Body: weight with its trend and target, single weight readings, each tape

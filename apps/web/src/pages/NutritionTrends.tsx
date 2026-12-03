@@ -6,7 +6,6 @@ import { useState } from "react";
 import { api } from "../api.js";
 import { SERIES, TrendChart } from "../charts.js";
 import { dateLabel } from "../format.js";
-import "../plan.css";
 
 /**
  * The Trends part of the Nutrition page: averages over the last 7, 14 and 30 days,

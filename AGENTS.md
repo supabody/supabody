@@ -154,3 +154,11 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     addresses, personal data or anything about how dynadash.com itself is deployed; that lives in a
     separate private repository. Every page links to the running version's source (`SOURCE_URL`,
     `GIT_COMMIT`; AGPL-3.0 section 13): keep that link when changing the layout.
+30. **Web app UI uses shadcn/ui.** New and reworked screens in `apps/web` are built from the
+    components in `src/components/ui` (add more with `pnpm dlx shadcn@4.23.0 add <name>` in
+    `apps/web`; check the result imports `cn` from `@/lib/utils`, not an npm package) and Tailwind
+    classes. Colours come only from the tokens in `src/index.css`, which map shadcn's names onto
+    the palette in `styles.css`, so light and dark keep working. The older pages still use the
+    hand-written classes in `styles.css`; move a page over when you change it, whole, not one
+    element at a time. Keep native `<select>` where e2e tests use `selectOption`. Widgets
+    (`packages/widgets`) do not use shadcn or Tailwind: they must stay small.

@@ -2,7 +2,6 @@ import { type StepTarget, type WorkoutBlock, type WorkoutStep, type WorkoutThres
 import { type Units, distance, duration, hoursMinutes } from "../format.js";
 import { addDays } from "../hooks.js";
 import type { Goal, PlannedTotals, PlannedWorkout } from "../plan-api.js";
-import "../plan.css";
 
 export const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 

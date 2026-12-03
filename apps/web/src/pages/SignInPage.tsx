@@ -1,5 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { api } from "../api.js";
 import { isAssistantSignIn, signInCallback } from "../oauth.js";
 
@@ -20,38 +26,53 @@ export function SignInPage() {
 
   return (
     <main className="page narrow">
-      <h1>Sign in to Dynadash</h1>
-      {isAssistantSignIn && <p className="hint">Sign in to connect your AI assistant. Next, you choose what it may access.</p>}
-      {magicLink.isSuccess ? (
-        <p role="status">
-          Check your inbox: we sent a sign-in link to <strong>{email}</strong>. It is valid for 15 minutes.{isAssistantSignIn && " Open it in this browser to continue connecting your assistant."}
-        </p>
-      ) : (
-        <form onSubmit={submit} className="stack">
-          <label>
-            Email address
-            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <button type="submit" disabled={magicLink.isPending}>
-            Email me a sign-in link
-          </button>
-          {magicLink.isError && <p role="alert">Could not send the link. Check the address and try again.</p>}
-        </form>
-      )}
-      {(methods?.google || methods?.apple) && (
-        <div className="stack divider">
-          {methods.google && (
-            <button className="secondary" onClick={() => social.mutate({ provider: "google", callbackURL: signInCallback() })} disabled={social.isPending}>
-              Continue with Google
-            </button>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">
+            <h1 className="m-0 text-2xl">Sign in to Dynadash</h1>
+          </CardTitle>
+          {isAssistantSignIn && <CardDescription>Sign in to connect your AI assistant. Next, you choose what it may access.</CardDescription>}
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          {magicLink.isSuccess ? (
+            <p role="status" className="m-0">
+              Check your inbox: we sent a sign-in link to <strong>{email}</strong>. It is valid for 15 minutes.{isAssistantSignIn && " Open it in this browser to continue connecting your assistant."}
+            </p>
+          ) : (
+            <form onSubmit={submit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="email">Email address</Label>
+                <Input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <Button type="submit" size="lg" disabled={magicLink.isPending}>
+                Email me a sign-in link
+              </Button>
+              {magicLink.isError && (
+                <Alert variant="destructive">
+                  <AlertDescription>Could not send the link. Check the address and try again.</AlertDescription>
+                </Alert>
+              )}
+            </form>
           )}
-          {methods.apple && (
-            <button className="secondary" onClick={() => social.mutate({ provider: "apple", callbackURL: signInCallback() })} disabled={social.isPending}>
-              Continue with Apple
-            </button>
+          {(methods?.google || methods?.apple) && (
+            <>
+              <Separator />
+              <div className="flex flex-col gap-3">
+                {methods.google && (
+                  <Button variant="outline" size="lg" onClick={() => social.mutate({ provider: "google", callbackURL: signInCallback() })} disabled={social.isPending}>
+                    Continue with Google
+                  </Button>
+                )}
+                {methods.apple && (
+                  <Button variant="outline" size="lg" onClick={() => social.mutate({ provider: "apple", callbackURL: signInCallback() })} disabled={social.isPending}>
+                    Continue with Apple
+                  </Button>
+                )}
+              </div>
+            </>
           )}
-        </div>
-      )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

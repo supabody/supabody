@@ -9,8 +9,6 @@ import { addDays } from "../hooks.js";
 import { NutritionPage } from "./NutritionPage.js";
 import { LoadError, Loading } from "./parts.js";
 import { mondayOf } from "./plan-parts.js";
-import "../plan.css";
-import "../history.css";
 
 /**
  * Nutrition history: a month of logged days, a search over past meals and the

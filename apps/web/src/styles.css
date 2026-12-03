@@ -26,16 +26,16 @@ h2 { font-size: 1.1rem; margin: 2rem 0 0.25rem; }
 .who { color: var(--muted); font-size: 0.9rem; display: flex; gap: 0.75rem; align-items: center; overflow-wrap: anywhere; }
 .stack { display: flex; flex-direction: column; gap: 0.9rem; }
 .divider { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
-input:not([type="checkbox"]), select {
+label:where(:not([data-slot])) { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+input:not([type="checkbox"]):where(:not([data-slot])), select:where(:not([data-slot])) {
   font: inherit; padding: 0.55rem 0.65rem; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); width: 100%;
 }
-button, .button {
+button:where(:not([data-slot])), .button {
   font: inherit; font-weight: 600; padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid transparent;
   background: var(--accent); color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-block; text-align: center;
 }
-button:disabled { opacity: 0.55; cursor: not-allowed; }
+button:where(:not([data-slot])):disabled { opacity: 0.55; cursor: not-allowed; }
 .secondary { background: transparent; color: var(--text); border-color: var(--border); }
 .danger { background: var(--danger); color: var(--accent-text); }
 .tab { background: transparent; color: var(--muted); font-weight: 500; padding: 0.35rem 0.7rem; }
