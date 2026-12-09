@@ -196,13 +196,18 @@ export const garminAdapter: ProviderAdapter = {
 
   methods(config) {
     return [
+      // The hosted service signs users in through its Developer Program app; self-hosted servers use personal keys.
       ...(config.garmin ? [{ mode: "partner" as const, kind: "oauth" as const }] : []),
-      {
-        mode: "personal" as const,
-        kind: "api_key" as const,
-        fields: [{ name: "apiKey", label: "Personal API key", help: "Create a key in Garmin Connect under Settings. Garmin shows it once and it expires after the period you choose, so you will need to paste a new one then.", secret: true }],
-        helpUrl: "https://connect.garmin.com/app/settings/personalApiToken",
-      },
+      ...(config.garminPersonalKeys
+        ? [
+            {
+              mode: "personal" as const,
+              kind: "api_key" as const,
+              fields: [{ name: "apiKey", label: "Personal API key", help: "Create a key in Garmin Connect under Settings. Garmin shows it once and it expires after the period you choose, so you will need to paste a new one then.", secret: true }],
+              helpUrl: "https://connect.garmin.com/app/settings/personalApiToken",
+            },
+          ]
+        : []),
     ];
   },
 

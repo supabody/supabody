@@ -311,6 +311,10 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   newer than the token. Refresh tokens rotate; a repeated refresh within 60 s gets the same answer.
 - **Onboarding** is a three-step guide on the Today page, not a wizard; hiding it is remembered
   per browser.
+- **Garmin mode follows the server:** with a Garmin app configured (the hosted service, Starter tier)
+  only Garmin's sign-in is offered; without one, only Personal API keys. `GARMIN_PERSONAL_KEYS`
+  overrides; existing connections keep their mode, but an expired personal key
+  can only be replaced while personal keys are offered.
 - **Garmin partner mode** handles push, history requests (`GARMIN_BACKFILL_DAYS`, default 90, paced
   background jobs, only the gap on reconnect), deregistration and permission-change notices and
   cycle tracking. Workout push through Garmin's Training API is not built: the request format still

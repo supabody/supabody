@@ -31,6 +31,11 @@ const envSchema = z.object({
   GARMIN_WEBHOOK_SECRET: optional,
   /** How many days of history to ask Garmin for when a user connects (partner mode). 0 switches history requests off. */
   GARMIN_BACKFILL_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(730).default(90)),
+  /**
+   * Whether users may connect Garmin with their own Personal API key. Unset: only when the server has no
+   * Garmin Developer Program app, so a hosted service with an app offers Garmin's sign-in alone.
+   */
+  GARMIN_PERSONAL_KEYS: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).optional()),
   /** Upper limit on history requests sent to Garmin per minute, across all users. */
   GARMIN_BACKFILL_REQUESTS_PER_MINUTE: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(60_000).default(60)),
   /** Intervals.icu OAuth app (partner mode). */
@@ -78,6 +83,8 @@ export interface Config {
   clientIpHeader: string | undefined;
   /** Partner-mode credentials; undefined means only personal keys can be used for that provider. */
   garmin: { clientId: string; clientSecret: string; webhookSecret: string | undefined; backfillDays: number; backfillRequestsPerMinute: number } | undefined;
+  /** Whether new Garmin connections may use a Personal API key (GARMIN_PERSONAL_KEYS, else only without a partner app). */
+  garminPersonalKeys: boolean;
   intervals: { clientId: string; clientSecret: string; webhookSecret: string | undefined } | undefined;
   /** Served under /.well-known for assistant directory listings; only the hosted service needs them. */
   domainProofs: { openai: string | undefined; google: string | undefined };
@@ -120,6 +127,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       e.GARMIN_CLIENT_ID && e.GARMIN_CLIENT_SECRET
         ? { clientId: e.GARMIN_CLIENT_ID, clientSecret: e.GARMIN_CLIENT_SECRET, webhookSecret: e.GARMIN_WEBHOOK_SECRET, backfillDays: e.GARMIN_BACKFILL_DAYS, backfillRequestsPerMinute: e.GARMIN_BACKFILL_REQUESTS_PER_MINUTE }
         : undefined,
+    garminPersonalKeys: e.GARMIN_PERSONAL_KEYS ? e.GARMIN_PERSONAL_KEYS === "true" : !(e.GARMIN_CLIENT_ID && e.GARMIN_CLIENT_SECRET),
     intervals:
       e.INTERVALS_CLIENT_ID && e.INTERVALS_CLIENT_SECRET
         ? { clientId: e.INTERVALS_CLIENT_ID, clientSecret: e.INTERVALS_CLIENT_SECRET, webhookSecret: e.INTERVALS_WEBHOOK_SECRET }

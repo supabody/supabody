@@ -101,6 +101,7 @@ Then run `./docker/setup.sh` again.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Enables "Continue with Google". Redirect address: `<PUBLIC_URL>/api/auth/callback/google`. |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | no | Enables "Continue with Apple". Redirect address: `<PUBLIC_URL>/api/auth/callback/apple`. |
 | `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`, `GARMIN_WEBHOOK_SECRET` | no | Only if you have your own Garmin Connect Developer Program app. See [providers/garmin.md](providers/garmin.md). |
+| `GARMIN_PERSONAL_KEYS` | no | Whether users may paste a Garmin Personal API key. Default: yes without a Garmin app, no with one. Set `true` to offer both. |
 | `GARMIN_BACKFILL_DAYS`, `GARMIN_BACKFILL_REQUESTS_PER_MINUTE` | no | Only with your own Garmin app: days of history requested when a user connects (default 90, 0 = none) and the most history requests sent per minute (default 60). |
 | `INTERVALS_CLIENT_ID`, `INTERVALS_CLIENT_SECRET`, `INTERVALS_WEBHOOK_SECRET` | no | Only if you have your own Intervals.icu OAuth app. See [providers/intervals-icu.md](providers/intervals-icu.md). |
 | `USDA_API_KEY` | no | A free USDA FoodData Central key ([sign up](https://fdc.nal.usda.gov/api-key-signup)) adds generic foods to the assistant's food search. Without it, food search uses Open Food Facts only. Food lookups send the search text or barcode to those services, never anything about the user. |

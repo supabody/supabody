@@ -31,7 +31,7 @@ const called = (prefix: string) => calls.filter((call) => call.key.startsWith(pr
 let t: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
   t = await startTestApp(
-    { GARMIN_CLIENT_ID: "garmin-app", GARMIN_CLIENT_SECRET: "garmin-secret", GARMIN_WEBHOOK_SECRET: "push-secret-123", GARMIN_BACKFILL_REQUESTS_PER_MINUTE: "60000" },
+    { GARMIN_CLIENT_ID: "garmin-app", GARMIN_CLIENT_SECRET: "garmin-secret", GARMIN_WEBHOOK_SECRET: "push-secret-123", GARMIN_PERSONAL_KEYS: "true", GARMIN_BACKFILL_REQUESTS_PER_MINUTE: "60000" },
     { providerHttp },
   );
 });

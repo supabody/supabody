@@ -1,6 +1,11 @@
 # Garmin
 
-Supabody can read from Garmin in two ways. Which ones are offered depends on how the server is set up.
+Supabody can read from Garmin in two ways. Which one is offered depends on how the server is set up:
+
+- **Self-hosted servers** (no Garmin app configured): each user pastes a Personal API key.
+- **The hosted Supabody service**, and any server with its own Garmin Connect Developer Program app: users sign in with Garmin, and the personal key option is not shown, because Garmin's Personal API is meant for a person's own use, not for a service run for others. `GARMIN_PERSONAL_KEYS=true` offers both; `false` hides personal keys even without an app.
+
+Connections made before the setting changed keep syncing in the mode they were made in. A personal key that expires can only be replaced while personal keys are offered; otherwise the user reconnects with Garmin sign-in.
 
 ## Personal API key (self-hosted default)
 
@@ -28,7 +33,7 @@ For an instance that serves other people, with data pushed by Garmin as soon as 
 3. Choose a long random value for `GARMIN_WEBHOOK_SECRET` and register this address for **push** delivery of every summary type (not ping): `<PUBLIC_URL>/api/webhooks/garmin/<GARMIN_WEBHOOK_SECRET>`. Garmin does not sign its pushes, so this secret address is what keeps others from posting data.
 4. Set `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET` and `GARMIN_WEBHOOK_SECRET` and restart.
 
-Users then see a **Connect Garmin** button that sends them to Garmin's sign-in. The personal key option stays available.
+Users then see a **Connect Garmin** button that sends them to Garmin's sign-in. The personal key option is hidden from then on; set `GARMIN_PERSONAL_KEYS=true` to offer it as well.
 
 Not built yet: sending planned workouts to devices through Garmin's Training API. Until then there are two ways to get a planned workout onto a Garmin device: connect Intervals.icu, link Garmin there and let Supabody send planned workouts to Intervals.icu; or download the workout as a FIT file from its page in Supabody and copy it to the device.
 

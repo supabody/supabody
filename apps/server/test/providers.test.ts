@@ -34,7 +34,7 @@ const count = (prefix: string) => calls.filter((call) => call.key.startsWith(pre
 let t: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
   t = await startTestApp(
-    { GARMIN_CLIENT_ID: "garmin-app", GARMIN_CLIENT_SECRET: "garmin-secret", GARMIN_WEBHOOK_SECRET: "push-secret-123", INTERVALS_CLIENT_ID: "icu-app", INTERVALS_CLIENT_SECRET: "icu-secret", INTERVALS_WEBHOOK_SECRET: "icu-hook" },
+    { GARMIN_CLIENT_ID: "garmin-app", GARMIN_CLIENT_SECRET: "garmin-secret", GARMIN_WEBHOOK_SECRET: "push-secret-123", GARMIN_PERSONAL_KEYS: "true", INTERVALS_CLIENT_ID: "icu-app", INTERVALS_CLIENT_SECRET: "icu-secret", INTERVALS_WEBHOOK_SECRET: "icu-hook" },
     { providerHttp },
   );
 });
@@ -451,5 +451,16 @@ describe("connections API", () => {
     const bare = loadConfig({ DATABASE_URL: "postgres://x", PUBLIC_URL: "http://localhost:3000", AUTH_SECRET: "x".repeat(40) });
     expect(ADAPTERS.garmin.methods(bare).map((method) => method.mode)).toEqual(["personal"]);
     expect(ADAPTERS.intervals_icu.methods(bare).map((method) => method.mode)).toEqual(["personal"]);
+  });
+
+  it("offers only Garmin's sign-in on a server with a Garmin app, unless personal keys are switched on", async () => {
+    const { ADAPTERS } = await import("../src/providers/service.js");
+    const { loadConfig } = await import("../src/config.js");
+    const base = { DATABASE_URL: "postgres://x", PUBLIC_URL: "http://localhost:3000", AUTH_SECRET: "x".repeat(40), GARMIN_CLIENT_ID: "app", GARMIN_CLIENT_SECRET: "secret" };
+    const modes = (env: Record<string, string>) => ADAPTERS.garmin.methods(loadConfig(env)).map((method) => method.mode);
+    expect(modes(base)).toEqual(["partner"]);
+    expect(modes({ ...base, GARMIN_PERSONAL_KEYS: "true" })).toEqual(["partner", "personal"]);
+    const { GARMIN_CLIENT_ID: _id, GARMIN_CLIENT_SECRET: _secret, ...bare } = base;
+    expect(modes({ ...bare, GARMIN_PERSONAL_KEYS: "false" })).toEqual([]);
   });
 });
