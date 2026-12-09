@@ -171,6 +171,8 @@ export const workoutDetails = pgTable("workout_details", {
   shape: text("shape"),
   workIntervals: jsonb("work_intervals").$type<Array<{ startS: number; durationS: number; avg: number; signal: "power" | "pace" | "heart_rate" }>>(),
   feel: smallint("feel"),
+  /** The user's own words about the workout, e.g. from the finish screen of a gym session. */
+  notes: text("notes"),
 });
 
 export const workoutLaps = pgTable(

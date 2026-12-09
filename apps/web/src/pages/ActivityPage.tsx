@@ -95,7 +95,7 @@ export function ActivityPage() {
         </section>
       )}
 
-      {a.strength && a.strength.length > 0 && <StrengthSection exercises={a.strength} units={units} />}
+      {a.strength && a.strength.length > 0 && <StrengthSection exercises={a.strength} />}
 
       {a.laps.length > 1 && (
         <section className="card">

@@ -1,4 +1,4 @@
-import type { StepTarget, WorkoutStep } from "@supabody/shared";
+import type { StepTarget, StrengthPrescription, WorkoutStep } from "@supabody/shared";
 import { boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";
@@ -95,6 +95,11 @@ export const workoutTemplates = pgTable(
     estimatedDurationS: integer("estimated_duration_s"),
     estimatedDistanceM: doublePrecision("estimated_distance_m"),
     estimatedLoad: real("estimated_load"),
+    /**
+     * A strength workout set by set (packages/shared/src/strength-plan.ts). The same workout is also
+     * written as blocks and steps, so devices, totals and checks need nothing else.
+     */
+    strength: jsonb("strength").$type<StrengthPrescription>(),
     /** False for a one-off written inline with a planned workout; those are not listed for reuse. */
     inLibrary: boolean("in_library").notNull().default(true),
     createdAt: tz("created_at").notNull().defaultNow(),
@@ -167,6 +172,12 @@ export const plannedWorkouts = pgTable(
     completedEventId: uuid("completed_event_id").references(() => events.id, { onDelete: "set null" }),
     /** auto = found by date and sport; manual = set by the assistant and left alone by matching. */
     matchMethod: text("match_method", { enum: ["auto", "manual"] }),
+    /** Who wrote it: an assistant, a program, or the user in the web app. */
+    source: text("source", { enum: ["assistant", "program", "web"] }).notNull().default("assistant"),
+    /** The user changed it in the web app: assistants leave it alone unless asked to override. */
+    userModified: boolean("user_modified").notNull().default(false),
+    /** Goes up with every change to what the workout is, when and its status; edits name the version they read. */
+    version: integer("version").notNull().default(1),
     createdAt: tz("created_at").notNull().defaultNow(),
     updatedAt: tz("updated_at").notNull().defaultNow(),
   },

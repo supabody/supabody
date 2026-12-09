@@ -1,0 +1,17 @@
+{
+ "structuredContent": {
+  "today": "2026-12-09",
+  "from": "2026-12-09",
+  "to": "2026-12-15",
+  "days": [],
+  "hint": "Nothing is planned in this range. plan_meal puts meals on the plan."
+ },
+ "_meta": {
+  "supabody.com/widget": {
+   "v": 1,
+   "widget": "meal-plan",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

@@ -1,6 +1,7 @@
 import { and, lt, ne } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { rawPayloads, verifications } from "../db/schema/index.js";
+import { purgeOldPlannedMeals } from "../ingest/meal-plan.js";
 
 export interface HousekeepingSettings {
   /** Days to keep provider responses and webhook bodies; null keeps them for good. */
@@ -53,4 +54,6 @@ export async function runHousekeeping(db: Db, settings: HousekeepingSettings, no
   await db.delete(verifications).where(lt(verifications.expiresAt, now));
   const purged = await purgeRawPayloads(db, settings.rawPayloadRetentionDays, now);
   if (purged > 0) console.log(`[jobs] deleted ${purged} provider payloads older than ${settings.rawPayloadRetentionDays} days`);
+  // Planned meals a week past their date, eaten or not: a plan is not a record of what was eaten.
+  await purgeOldPlannedMeals(db, now);
 }

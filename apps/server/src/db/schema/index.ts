@@ -9,3 +9,4 @@ export * from "./planning.js";
 export * from "./body.js";
 export * from "./apple-health.js";
 export * from "./nutrition-import.js";
+export * from "./exercises.js";

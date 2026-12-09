@@ -23,6 +23,8 @@ COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/package.json ./package.json
 COPY --from=build /repo/apps/server/dist ./dist
 COPY --from=build /repo/apps/server/migrations ./migrations
+# The exercise library and its pictures, with their own licences (see THIRD_PARTY_NOTICES.md).
+COPY --from=build /repo/apps/server/data ./data
 COPY --from=build /repo/apps/web/dist ./web
 # The in-chat widgets the MCP endpoint serves as ui:// resources.
 COPY --from=build /repo/packages/widgets/dist ./widgets

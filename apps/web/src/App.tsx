@@ -10,10 +10,14 @@ import { AppShell } from "./components/AppShell.js";
 import { ConnectionsPage } from "./pages/ConnectionsPage.js";
 import { ConsentPage } from "./pages/ConsentPage.js";
 import { TodayPage } from "./pages/TodayPage.js";
+import { FoodPlanPage } from "./pages/FoodPlanPage.js";
 import { NutritionDayPage, NutritionHistoryPage } from "./pages/NutritionHistoryPage.js";
 import { NutritionPage } from "./pages/NutritionPage.js";
 import { PlanPage } from "./pages/PlanPage.js";
 import { PlannedWorkoutPage } from "./pages/PlannedWorkoutPage.js";
+import { CreditsPage } from "./pages/CreditsPage.js";
+import { NewStrengthDayPage, PlanEditorPage, TrainHomePage } from "./pages/train/PlanEditorPage.js";
+import { TrainPage } from "./pages/train/TrainPage.js";
 import { PrivacyPage } from "./pages/PrivacyPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
 import { ProgressPage } from "./pages/ProgressPage.js";
@@ -94,9 +98,15 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/activities/$id", component: ActivityPage }),
   createRoute({ getParentRoute, path: "/plan", component: PlanPage }),
   createRoute({ getParentRoute, path: "/plan/workouts/$id", component: PlannedWorkoutPage }),
+  createRoute({ getParentRoute, path: "/plan/workouts/$id/edit", component: PlanEditorPage }),
+  createRoute({ getParentRoute, path: "/plan/new", component: NewStrengthDayPage, validateSearch: (search: Record<string, unknown>) => ({ date: typeof search.date === "string" ? search.date : undefined }) }),
+  createRoute({ getParentRoute, path: "/train", component: TrainHomePage }),
+  createRoute({ getParentRoute, path: "/train/$sessionId", component: TrainPage }),
+  createRoute({ getParentRoute, path: "/credits", component: CreditsPage }),
   createRoute({ getParentRoute, path: "/progress", component: ProgressPage }),
   createRoute({ getParentRoute, path: "/nutrition", component: NutritionPage }),
   createRoute({ getParentRoute, path: "/nutrition/history", component: NutritionHistoryPage }),
+  createRoute({ getParentRoute, path: "/nutrition/plan", component: FoodPlanPage }),
   createRoute({ getParentRoute, path: "/nutrition/day/$date", component: NutritionDayPage }),
   settingsRoute.addChildren([
     createRoute({

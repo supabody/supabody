@@ -246,8 +246,8 @@ describe("meals", () => {
     const { client } = await assistant("tools-n@example.com");
     const { tools } = await client.listTools();
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
-    const reads = ["search_foods", "get_food", "list_meals", "search_meals", "get_nutrition_summary", "get_goal_progress", "get_food_library", "get_nutrition_goals"];
-    const writes = ["log_meal", "update_meal", "delete_meal", "log_water", "delete_water", "save_meal", "save_custom_food", "delete_saved_item", "set_nutrition_goals", "set_alcohol_tracking"];
+    const reads = ["search_foods", "get_food", "list_meals", "search_meals", "get_nutrition_summary", "get_goal_progress", "get_food_library", "get_nutrition_goals", "get_meal_plan"];
+    const writes = ["log_meal", "update_meal", "delete_meal", "log_water", "delete_water", "save_meal", "save_custom_food", "delete_saved_item", "set_nutrition_goals", "set_alcohol_tracking", "plan_meal", "confirm_planned_meal", "update_planned_meal", "delete_planned_meal"];
     for (const name of reads) {
       expect(byName.get(name)?.annotations, name).toMatchObject({ readOnlyHint: true });
       expect((byName.get(name)!._meta as any).securitySchemes[0].scopes, name).toEqual(["data:read"]);
@@ -608,6 +608,8 @@ describe("dashboard API, export and deletion", () => {
     await call("delete_meal", { id: gone.meal.id });
     await call("save_custom_food", { name: "Trail mix", servingQuantity: 30, servingUnit: "g", energyKcal: 150 });
     await call("save_meal", { name: "Breakfast", fromMealId: meal.meal.id });
+    const tomorrow = new Date(Date.parse(`${localDateInZone(new Date(), "Europe/Helsinki")}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    await call("plan_meal", { meals: [{ plannedFor: tomorrow, savedMealName: "Breakfast" }] });
 
     const day = (await (await api("/api/data/nutrition/day?date=2026-11-20")).json()) as any;
     expect(day).toMatchObject({ date: "2026-11-20", latestEntryDate: "2026-11-21", goals: { energyKcal: 2300, waterMl: 2000, proteinG: null } });
@@ -652,6 +654,7 @@ describe("dashboard API, export and deletion", () => {
     expect(exported.customFoods).toMatchObject([{ name: "Trail mix", energyKcal: 150 }]);
     expect(exported.savedMeals).toMatchObject([{ name: "Breakfast" }]);
     expect(exported.nutritionGoals).toMatchObject([{ effectiveFrom: "2026-11-01", energyKcal: 2300 }]);
+    expect(exported.plannedMeals).toMatchObject([{ name: "Breakfast", plannedDate: tomorrow, status: "planned", items: [{ name: "Bread" }, { foodSource: "open_food_facts" }] }]);
     expect(exported.nutritionNote).toMatch(/Open Food Facts/);
     // Meals do not leak into the workout and sleep sections.
     expect(exported.workouts).toEqual([]);
@@ -661,15 +664,15 @@ describe("dashboard API, export and deletion", () => {
 
     const owned = `(select count(*) from events where user_id = '${userId}')::int as events, (select count(*) from meal_items where user_id = '${userId}')::int as items,
       (select count(*) from user_foods where user_id = '${userId}')::int as foods, (select count(*) from saved_meals where user_id = '${userId}')::int as saved,
-      (select count(*) from nutrition_goals where user_id = '${userId}')::int as goals`;
+      (select count(*) from nutrition_goals where user_id = '${userId}')::int as goals, (select count(*) from planned_meals where user_id = '${userId}')::int as planned`;
     const orphans = "(select count(*) from meal_details d where not exists (select 1 from events e where e.id = d.event_id))::int as details, " +
       "(select count(*) from meal_item_nutrients n where not exists (select 1 from meal_items i where i.id = n.meal_item_id))::int as tail, " +
       "(select count(*) from hydration_details h where not exists (select 1 from events e where e.id = h.event_id))::int as water";
-    expect((await t.db.execute(`select ${owned}`)).rows[0]).toEqual({ events: 4, items: 4, foods: 1, saved: 1, goals: 1 });
+    expect((await t.db.execute(`select ${owned}`)).rows[0]).toEqual({ events: 4, items: 4, foods: 1, saved: 1, goals: 1, planned: 1 });
     const tailBefore = ((await t.db.execute("select count(*)::int as n from meal_item_nutrients")).rows[0] as any).n;
     const deleted = await api("/api/account", { method: "DELETE", body: JSON.stringify({ confirmEmail: "web@example.com" }) });
     expect(deleted.status).toBe(200);
-    expect((await t.db.execute(`select ${owned}`)).rows[0]).toEqual({ events: 0, items: 0, foods: 0, saved: 0, goals: 0 });
+    expect((await t.db.execute(`select ${owned}`)).rows[0]).toEqual({ events: 0, items: 0, foods: 0, saved: 0, goals: 0, planned: 0 });
     expect((await t.db.execute(`select ${orphans}`)).rows[0]).toEqual({ details: 0, tail: 0, water: 0 });
     expect(((await t.db.execute("select count(*)::int as n from meal_item_nutrients")).rows[0] as any).n).toBeLessThan(tailBefore);
     // The shared food cache is not personal data and stays.

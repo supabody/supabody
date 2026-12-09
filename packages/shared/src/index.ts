@@ -11,3 +11,6 @@ export * from "./diary-csv.js";
 export * from "./diary-import.js";
 export * from "./diary-import-schema.js";
 export * from "./widgets.js";
+export * from "./exercises.js";
+export * from "./strength-plan.js";
+export * from "./strength-session.js";

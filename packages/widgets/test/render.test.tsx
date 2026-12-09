@@ -12,6 +12,8 @@ import { widget as goalProgress } from "../src/widgets/goal-progress/View.js";
 import { strings as goalStrings } from "../src/widgets/goal-progress/strings.js";
 import { widget as mealLogged } from "../src/widgets/meal-logged/View.js";
 import { strings as mealStrings } from "../src/widgets/meal-logged/strings.js";
+import { widget as mealPlan } from "../src/widgets/meal-plan/View.js";
+import { strings as planStrings } from "../src/widgets/meal-plan/strings.js";
 import { widget as digest } from "../src/widgets/nutrition-digest/View.js";
 import { strings as digestStrings } from "../src/widgets/nutrition-digest/strings.js";
 import { widget as summary } from "../src/widgets/nutrition-summary/View.js";
@@ -258,5 +260,30 @@ describe("nutrition digest", () => {
 
   it("says when no meal is logged", () => {
     expect(text(draw(digest, fixture("empty-nutrition-digest")))).toContain("No meal is logged for this day.");
+  });
+});
+
+describe("meal plan", () => {
+  it("lists the planned meals by day with each day's projection, and the plans that were never logged", () => {
+    const out = text(draw(mealPlan, fixture("meal-plan")));
+    expect(out).toContain("Salmon with potatoes");
+    expect(out).toContain("19:00 · Dinner");
+    expect(out).toContain(planStrings.sometime);
+    expect(out).toContain(planStrings.projection);
+    expect(out).toContain("1,140 kcal from 2 meals");
+    expect(out).toContain(planStrings.missedTitle);
+    expect(out).toContain("Pasta");
+    expect(out).toContain(planStrings.missed);
+  });
+
+  it("says when meals were just planned, and opens the table when the user prefers details shown", () => {
+    const recorded = fixture("meal-plan-planned");
+    expect(text(draw(mealPlan, recorded))).toContain(planStrings.planned);
+    expect(draw(mealPlan, recorded)).not.toContain("<table");
+    expect(draw(mealPlan, recorded, { prefs: { expanded: true } })).toContain("<table");
+  });
+
+  it("says when nothing is planned", () => {
+    expect(text(draw(mealPlan, fixture("empty-meal-plan")))).toContain(planStrings.nothingPlanned);
   });
 });

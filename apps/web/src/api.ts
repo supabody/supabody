@@ -1,5 +1,5 @@
 import type { Consent, ConsentUpdate, MealPatterns, NutritionTrends, Profile, ProfileUpdate, TrendGrouping } from "@supabody/shared";
-import type { NutritionDayView, NutritionTrend } from "./nutritionApi.js";
+import type { MealPlanView, NutritionDayView, NutritionTrend } from "./nutritionApi.js";
 
 export class ApiError extends Error {
   constructor(
@@ -341,6 +341,7 @@ export const api = {
   sleep: () => request<{ from: string; to: string; nights: Night[] }>("/api/data/sleep"),
   nutritionDay: (date?: string) => request<NutritionDayView>(`/api/data/nutrition/day${query({ date })}`),
   nutritionDays: () => request<NutritionTrend>("/api/data/nutrition/days"),
+  mealPlan: (range: { from?: string; to?: string } = {}) => request<MealPlanView>(`/api/data/nutrition/planned${query(range)}`),
   nutritionTrends: (groupBy: TrendGrouping) => request<NutritionTrends>(`/api/data/nutrition/insights/trends${query({ groupBy })}`),
   nutritionPatterns: () => request<MealPatterns>("/api/data/nutrition/insights/patterns"),
   bestEfforts: (range: { from?: string; to?: string } = {}) => request<{ from: string; to: string; sports: SportBestEfforts[] }>(`/api/data/training/best-efforts${query(range)}`),

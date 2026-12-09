@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENTS, workoutStructureSchema } from "@supabody/shared";
+import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENTS, strengthPrescriptionSchema, workoutStructureSchema } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, workoutTemplates } from "../../db/schema/index.js";
 import { addDays } from "../../ingest/time.js";
@@ -19,6 +19,7 @@ import {
 } from "../../planning/store.js";
 import { type ToolContext, ToolError, audit, defineTool } from "../context.js";
 import { checkPlanned } from "../../planning/check.js";
+import { resolvePrescription, writeStrength } from "../../planning/strength.js";
 
 const uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Not a valid id");
 const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -31,6 +32,9 @@ const weeklyTarget = z.object({
   distanceM: z.number().min(0).max(1_000_000).optional().describe("Running distance for the week in metres, for running goals."),
   longRunM: z.number().min(0).max(200_000).optional().describe("The week's long run in metres, for running goals."),
 });
+const STRENGTH_HELP =
+  "A strength workout set by set: exercises in order, each with exerciseId from search_exercises, a plain name, an optional cue (note), restSeconds, and sets (one entry per set: reps or a rep range, weightKg, durationS or distanceM, an rpe or rir target, amrap). " +
+  "Adjacent exercises with the same supersetGroup letter form a superset. The user follows it in the Supabody app, set by set.";
 const BLOCKS_HELP =
   "Blocks in order; each has steps and an optional repeat count, e.g. warm-up block, a main set of {repeat: 4, steps: [8 min at 95–105 % of FTP, 3 min easy]}, cool-down block. " +
   "A step ends on time (seconds), distance (metres), lap_button, open or reps, and may have targets for power, heart_rate, pace, cadence or rpe.";
@@ -147,20 +151,21 @@ export const plannedWorkoutInput = z.object({
   date: localDate.describe("Local date of the workout (YYYY-MM-DD)."),
   timeOfDay: timeOfDay.optional().describe("Local start time, HH:MM. Leave out when the time of day is open. Give it for two workouts on one day."),
   name: z.string().min(1).max(120).optional().describe("Title, e.g. \"Threshold 4 × 8 min\". Defaults to the template's name or the sport."),
-  sport: z.enum(SPORTS).optional().describe("Sport. Required unless templateId is given."),
+  sport: z.enum(SPORTS).optional().describe("Sport. Required unless templateId or strength is given."),
   subSport: z.enum(SUB_SPORTS).optional().describe("More specific type, e.g. trail, indoor_cycling, strength_training."),
   templateId: uuid.optional().describe("A saved template to schedule (from list_workout_templates). Do not combine with blocks."),
   blocks: workoutStructureSchema.optional().describe(`Steps for this workout only. ${BLOCKS_HELP} Leave out for an unstructured workout.`),
+  strength: strengthPrescriptionSchema.optional().describe(`${STRENGTH_HELP} Use it instead of blocks for strength training; sport defaults to training and subSport to strength_training.`),
   environment: z.enum(WORKOUT_ENVIRONMENTS).optional().describe("indoor or outdoor, with blocks."),
   description: z.string().min(1).max(2000).optional().describe("What to do, in words. For an unstructured workout this is the workout."),
   durationS: z.number().int().min(60).max(48 * 3600).optional().describe("Planned duration in seconds. Leave out to take it from the steps."),
   distanceM: z.number().min(0).max(1_000_000).optional().describe("Planned distance in metres."),
   load: z.number().min(0).max(1000).optional().describe("Planned training stress (100 = one hour at threshold). Leave out to estimate it from the steps."),
 });
-type PlannedInput = z.infer<typeof plannedWorkoutInput>;
+export type PlannedInput = z.infer<typeof plannedWorkoutInput>;
 
 /** Inserts one planned workout (and its one-off template, when steps are given inline). */
-async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: string | null): Promise<{ id: string; templateId: string | null }> {
+export async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: string | null, by: "assistant" | "web" = "assistant"): Promise<{ id: string; templateId: string | null }> {
   let templateId: string | null = null;
   let privateTemplateId: string | null = null;
   let sport = input.sport;
@@ -173,16 +178,21 @@ async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: stri
     subSport ??= template.subSport as PlannedInput["subSport"];
     name ??= template.name;
   }
+  if (input.strength) {
+    sport ??= "training";
+    subSport ??= "strength_training";
+  }
   const finalSport = sport!;
   const finalSub = subSport ?? "generic";
   const finalName = name ?? sportLabel(finalSport, finalSub);
   return ctx.db.transaction(async (tx) => {
-    if (input.blocks) {
+    if (input.blocks || input.strength) {
       const [template] = await tx
         .insert(workoutTemplates)
         .values({ userId: ctx.userId, name: finalName, sport: finalSport, subSport: finalSub, environment: input.environment ?? null, inLibrary: false })
         .returning({ id: workoutTemplates.id });
-      await writeBlocks(tx, template!.id, input.blocks);
+      if (input.strength) await writeStrength(tx, template!.id, resolvePrescription(input.strength));
+      else await writeBlocks(tx, template!.id, input.blocks!);
       templateId = template!.id;
       privateTemplateId = template!.id;
     }
@@ -201,6 +211,8 @@ async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: stri
         plannedDurationS: input.durationS ?? null,
         plannedDistanceM: input.distanceM ?? null,
         plannedLoad: input.load ?? null,
+        source: by,
+        userModified: by === "web",
       })
       .returning({ id: plannedWorkouts.id });
     return { id: row!.id, templateId: privateTemplateId };
@@ -209,9 +221,144 @@ async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: stri
 
 function checkPlannedInput(input: PlannedInput, index: number): void {
   const where = `workouts[${index}] (${input.date})`;
-  if (input.templateId && input.blocks) throw new ToolError(`${where}: give templateId or blocks, not both. To change a template's steps, use save_workout_template.`);
-  if (!input.templateId && !input.sport) throw new ToolError(`${where}: sport is required when no templateId is given.`);
+  if ([input.templateId, input.blocks, input.strength].filter(Boolean).length > 1) throw new ToolError(`${where}: give one of templateId, blocks or strength. To change a template's steps, use save_workout_template.`);
+  if (!input.templateId && !input.strength && !input.sport) throw new ToolError(`${where}: sport is required when no templateId is given.`);
   if (!input.templateId && !input.blocks && !input.description && !input.name) throw new ToolError(`${where}: an unstructured workout needs a name or a description.`);
+}
+
+const updatePlannedShape = {
+  id: uuid.describe("Planned workout id from list_planned_workouts."),
+  date: localDate.optional().describe("Move to this local date."),
+  timeOfDay: timeOfDay.nullable().optional(),
+  name: z.string().min(1).max(120).optional(),
+  description: z.string().min(1).max(2000).nullable().optional(),
+  templateId: uuid.optional().describe("Use this saved template instead."),
+  blocks: workoutStructureSchema.optional().describe("New steps for this workout only."),
+  strength: strengthPrescriptionSchema.optional().describe(`New exercises and sets for this workout only (the whole list). ${STRENGTH_HELP}`),
+  durationS: z.number().int().min(60).max(48 * 3600).nullable().optional().describe("Planned duration in seconds; null to take it from the steps."),
+  distanceM: z.number().min(0).max(1_000_000).nullable().optional(),
+  load: z.number().min(0).max(1000).nullable().optional().describe("Planned training stress; null to estimate it from the steps."),
+  status: z.enum(["planned", "skipped"]).optional().describe("skipped = the user decided not to do it; planned = undo a skip. Completed and missed are set by Supabody."),
+  statusNote: z.string().min(1).max(500).nullable().optional().describe("Why it was skipped or changed."),
+  planId: uuid.nullable().optional().describe("Move into this plan; null takes it out of its plan."),
+  completedActivityId: uuid.nullable().optional().describe("Activity id from list_activities to link by hand; null for automatic matching."),
+  force: z.boolean().optional().describe("Allow changing a workout that is already completed. Default false."),
+  expectedVersion: z.number().int().min(1).optional().describe("version from get_planned_workout or list_planned_workouts; the change is refused if the workout changed since."),
+  overrideUserModified: z.boolean().optional().describe("Change a workout the user changed in the Supabody app. Only when the user asked for it."),
+};
+export type UpdatePlannedInput = z.infer<z.ZodObject<typeof updatePlannedShape>>;
+
+/** A workout the user puts on an empty day in the web app: theirs from the start, undoable like the assistant's. */
+export async function createPlannedByWeb(ctx: ToolContext, input: PlannedInput): Promise<string> {
+  needActivityConsent(ctx);
+  checkPlannedInput(input, 0);
+  if (input.templateId) await ownedTemplate(ctx, input.templateId);
+  const created = await insertPlanned(ctx, input, null, "web");
+  await audit(ctx, {
+    tool: "web: plan workout",
+    entityType: "planned_workout_batch",
+    entityId: randomUUID(),
+    action: "create",
+    before: {},
+    after: { ids: [created.id], templateIds: created.templateId ? [created.templateId] : [] },
+  });
+  await settle(ctx, [input.date]);
+  return created.id;
+}
+
+/**
+ * Changes one planned workout: the work behind update_planned_workout, skip_planned_workout and
+ * move_planned_workout, and behind the user's own edits in the web app (by "web"), which make the
+ * workout theirs.
+ */
+export async function updatePlannedWorkout(ctx: ToolContext, input: UpdatePlannedInput, tool: string, by: "assistant" | "web" = "assistant") {
+  const { db, userId } = ctx;
+  needActivityConsent(ctx);
+  const before = await ownedPlanned(ctx, input.id);
+  if ([input.templateId, input.blocks, input.strength].filter(Boolean).length > 1) throw new ToolError("Give one of templateId, blocks or strength.");
+  if (input.expectedVersion !== undefined && input.expectedVersion !== before.version) {
+    throw new ToolError(`This planned workout changed since it was read (now version ${before.version}, not ${input.expectedVersion}), so nothing was saved. Read it again with get_planned_workout and apply the change to what it is now.`);
+  }
+  const shape = input.date !== undefined || input.timeOfDay !== undefined || input.templateId !== undefined || input.blocks !== undefined || input.strength !== undefined || input.durationS !== undefined || input.distanceM !== undefined || input.load !== undefined;
+  if (before.status === "completed" && (shape || input.status !== undefined) && !input.force) {
+    throw new ToolError("This planned workout is matched to a completed activity, so its date, content and status are protected. Change only name, description, statusNote, planId or completedActivityId, or pass force: true if the user wants it changed anyway.");
+  }
+  // Skipping, the note, the plan and the link stay open on a day the user set up themselves.
+  const content = shape || input.name !== undefined || input.description !== undefined;
+  if (by === "assistant" && before.userModified && content && !input.overrideUserModified) {
+    throw new ToolError("The user changed this workout in the Supabody app, so it is theirs: it can be skipped, but not changed or moved. Pass overrideUserModified: true only if the user asked you to change it.");
+  }
+  if (input.planId) await ownedPlan(ctx, input.planId);
+  if (input.templateId) await ownedTemplate(ctx, input.templateId);
+  let linkedEventId = input.completedActivityId;
+  if (input.completedActivityId) {
+    const [event] = await db.select({ id: events.id, deletedAt: events.deletedAt, duplicateOf: events.duplicateOf }).from(events).where(and(eq(events.id, input.completedActivityId), eq(events.userId, userId), eq(events.category, "workout")));
+    if (!event || event.deletedAt) throw new ToolError("No activity with that completedActivityId. Use list_activities to find valid ids.");
+    // A copy hidden behind another source's recording of the same workout stands for that recording.
+    linkedEventId = event.duplicateOf ?? event.id;
+  }
+
+  const [oldPrivate] = await privateTemplates(ctx, [before]);
+  let templateId = input.templateId ?? before.templateId;
+  let createdTemplateId: string | null = null;
+  if (input.blocks || input.strength) {
+    const strength = input.strength ? resolvePrescription(input.strength) : null;
+    const write = async (id: string) => {
+      if (strength) await writeStrength(db, id, strength);
+      else {
+        // Steps written by hand replace a set-by-set prescription.
+        await db.update(workoutTemplates).set({ strength: null, updatedAt: new Date() }).where(eq(workoutTemplates.id, id));
+        await writeBlocks(db, id, input.blocks!);
+      }
+    };
+    if (oldPrivate) await write(oldPrivate.row.id as string);
+    else {
+      const [template] = await db.insert(workoutTemplates).values({ userId, name: input.name ?? before.name, sport: strength ? "training" : before.sport, subSport: strength ? "strength_training" : before.subSport, inLibrary: false }).returning({ id: workoutTemplates.id });
+      await write(template!.id);
+      templateId = createdTemplateId = template!.id;
+    }
+  }
+  const link =
+    linkedEventId === undefined
+      ? {}
+      : linkedEventId === null
+        ? { completedEventId: null, matchMethod: null, status: "planned" as const }
+        : { completedEventId: linkedEventId, matchMethod: "manual" as const, status: "completed" as const };
+  const [after] = await db
+    .update(plannedWorkouts)
+    .set({
+      templateId,
+      ...(input.strength ? { sport: "training", subSport: "strength_training" } : {}),
+      ...(input.date !== undefined ? { scheduledDate: input.date } : {}),
+      ...(input.timeOfDay !== undefined ? { timeOfDay: input.timeOfDay } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.durationS !== undefined ? { plannedDurationS: input.durationS } : {}),
+      ...(input.distanceM !== undefined ? { plannedDistanceM: input.distanceM } : {}),
+      ...(input.load !== undefined ? { plannedLoad: input.load } : {}),
+      ...(input.planId !== undefined ? { planId: input.planId } : {}),
+      ...(input.statusNote !== undefined ? { statusNote: input.statusNote } : {}),
+      ...(input.status !== undefined ? { status: input.status, ...(input.status === "skipped" ? { completedEventId: null, matchMethod: null } : {}) } : {}),
+      ...link,
+      ...(by === "web" && content ? { userModified: true } : {}),
+      version: sql`${plannedWorkouts.version} + 1`,
+      updatedAt: new Date(),
+    })
+    .where(eq(plannedWorkouts.id, input.id))
+    .returning();
+  // A one-off template the workout no longer uses has no other owner.
+  if (oldPrivate && templateId !== oldPrivate.row.id) await db.delete(workoutTemplates).where(eq(workoutTemplates.id, oldPrivate.row.id as string));
+  const changeId = await audit(ctx, {
+    tool,
+    entityType: "planned_workout",
+    entityId: input.id,
+    action: "update",
+    before: { workout: before, template: oldPrivate ?? null },
+    after: { workout: after, createdTemplateId },
+  });
+  // With a hand-made link, the day of that activity is settled too: a planned workout that held it before gives it up.
+  await settle(ctx, [...new Set([before.scheduledDate, after!.scheduledDate])], linkedEventId ? [linkedEventId] : []);
+  return { saved: true, changeId, workout: brief((await getPlanned(db, userId, input.id))!) };
 }
 
 /** Weekly compliance with the plan's targets beside it, and the load actually trained in weeks that have begun. */
@@ -484,16 +631,19 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       estimatedDurationS: z.number().int().min(60).max(48 * 3600).optional().describe("Leave out to derive it from the steps."),
       estimatedDistanceM: z.number().min(0).max(1_000_000).optional(),
       estimatedLoad: z.number().min(0).max(1000).optional().describe("Training stress (100 = one hour at threshold). Leave out to estimate it from the steps."),
-      blocks: workoutStructureSchema.describe(BLOCKS_HELP),
+      blocks: workoutStructureSchema.optional().describe(`${BLOCKS_HELP} Give blocks or strength.`),
+      strength: strengthPrescriptionSchema.optional().describe(`${STRENGTH_HELP} For a strength workout the user can pick again, e.g. a favourite.`),
     },
     run: async (input) => {
       needActivityConsent(ctx);
+      if (Boolean(input.blocks) === Boolean(input.strength)) throw new ToolError("Give the workout as blocks or as strength (one of the two).");
       const before = input.id ? (await ownedTemplate(ctx, input.id), await snapshotTemplate(db, userId, input.id)) : null;
       const fields = {
         name: input.name,
         description: input.description ?? null,
         sport: input.sport,
-        subSport: input.subSport ?? "generic",
+        subSport: input.subSport ?? (input.strength ? "strength_training" : "generic"),
+        strength: null,
         environment: input.environment ?? null,
         estimatedDurationS: input.estimatedDurationS ?? null,
         estimatedDistanceM: input.estimatedDistanceM ?? null,
@@ -503,7 +653,8 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         const [row] = input.id
           ? await tx.update(workoutTemplates).set({ ...fields, updatedAt: new Date() }).where(eq(workoutTemplates.id, input.id)).returning({ id: workoutTemplates.id })
           : await tx.insert(workoutTemplates).values({ userId, ...fields }).returning({ id: workoutTemplates.id });
-        await writeBlocks(tx, row!.id, input.blocks);
+        if (input.strength) await writeStrength(tx, row!.id, resolvePrescription(input.strength));
+        else await writeBlocks(tx, row!.id, input.blocks!);
         return row!.id;
       });
       const after = (await snapshotTemplate(db, userId, id))!;
@@ -572,6 +723,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       workouts: z.array(plannedWorkoutInput).min(1).max(60).describe("The workouts to add."),
       replaceDays: z.boolean().optional().describe("Replace what is planned on the given dates instead of adding to it. Default false."),
       allowProtectedDays: z.boolean().optional().describe("Also write on past dates and on days that have completed workouts. Completed workouts are still kept. Default false."),
+      overrideUserModified: z.boolean().optional().describe("Also write on days the user changed in the Supabody app. Only when the user asked for it. Default false."),
     },
     run: async (input) => {
       needActivityConsent(ctx);
@@ -586,11 +738,19 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         const reason = date < ctx.today ? "This date is in the past." : done.length ? `A planned workout on this day is already completed (${done.map((row) => row.name).join(", ")}).` : null;
         return reason ? [{ date, reason }] : [];
       });
-      const blocked = new Set(input.allowProtectedDays ? [] : protectedDays.map((day) => day.date));
+      // Days the user set up themselves in the app are theirs: protected apart from the rules above.
+      const userDays = input.overrideUserModified
+        ? []
+        : dates.flatMap((date) => {
+            const edited = existing.filter((row) => row.scheduledDate === date && row.userModified && row.status === "planned");
+            return edited.length ? [{ date, reason: `The user changed this day in the Supabody app (${edited.map((row) => row.name).join(", ")}). Pass overrideUserModified: true only if the user asked you to change it.` }] : [];
+          });
+      const blocked = new Set([...(input.allowProtectedDays ? [] : protectedDays.map((day) => day.date)), ...userDays.map((day) => day.date)]);
+      protectedDays.push(...userDays.filter((day) => !protectedDays.some((other) => other.date === day.date)));
       const accepted = input.workouts.filter((workout) => !blocked.has(workout.date));
       if (accepted.length === 0) {
         throw new ToolError(
-          `Nothing was planned: every date is protected. ${protectedDays.map((day) => `${day.date}: ${day.reason}`).join(" ")} Today is ${ctx.today} for the user. Pass allowProtectedDays: true to write on these days anyway; completed workouts are kept either way.`,
+          `Nothing was planned: every date is protected. ${protectedDays.filter((day) => blocked.has(day.date)).map((day) => `${day.date}: ${day.reason}`).join(" ")} Today is ${ctx.today} for the user. Pass allowProtectedDays: true to write on past or completed days anyway (completed workouts are kept either way), or overrideUserModified: true for days the user changed.`,
         );
       }
 
@@ -623,7 +783,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         created: views.map(brief),
         ...(warnings.length ? { availabilityWarnings: warnings, availabilityNote: "These days do not fit the user's usual week (set_availability). Fine if the user agreed; otherwise move them." } : {}),
         replaced: replaced.map((row) => ({ id: row.id, date: row.scheduledDate, name: row.name })),
-        ...(blocked.size ? { protectedDays: protectedDays.filter((day) => blocked.has(day.date)), note: "Workouts on protected days were not written. Pass allowProtectedDays: true to write them." } : {}),
+        ...(blocked.size ? { protectedDays: protectedDays.filter((day) => blocked.has(day.date)), note: "Workouts on protected days were not written. Pass allowProtectedDays: true for past or completed days, overrideUserModified: true for days the user changed." } : {}),
         ...(guardrails.length ? { guardrails, guardrailNote: "Concerns in the weeks written, strongest first. Adjust with update_planned_workout or tell the user why they are fine." } : {}),
         push: await pushInfo(ctx),
       };
@@ -634,96 +794,54 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     name: "update_planned_workout",
     title: "Update a planned workout",
     description:
-      "Changes one planned workout; only the fields given change. Move it with date, skip it with status \"skipped\" (and statusNote for the reason) or bring it back with status \"planned\". " +
-      "Change what it is with templateId, blocks or description. completedActivityId links it to a completed activity by hand when automatic matching got it wrong; null returns it to automatic matching. " +
-      "A workout already matched to a completed activity can only have its name, description, note, plan or link changed unless force is true.",
+      "Changes one planned workout; only the fields given change. Move it with date, skip it with status \"skipped\" (and statusNote for the reason) or bring it back with status \"planned\" (skip_planned_workout and move_planned_workout do the same). " +
+      "Change what it is with templateId, blocks, strength or description. completedActivityId links it to a completed activity by hand when automatic matching got it wrong; null returns it to automatic matching. " +
+      "A workout already matched to a completed activity can only have its name, description, note, plan or link changed unless force is true. " +
+      "One the user changed in the Supabody app (userModified) can only be skipped unless overrideUserModified is true. Pass expectedVersion from get_planned_workout so a change made since is not overwritten.",
     access: "write",
     destructive: true,
+    input: updatePlannedShape,
+    run: (input) => updatePlannedWorkout(ctx, input, "update_planned_workout"),
+  });
+
+  defineTool(server, ctx, z, {
+    name: "skip_planned_workout",
+    title: "Skip a planned workout",
+    description:
+      "Marks a planned workout as skipped, for a day the user will miss or missed, keeping it on record (better than deleting it). Works on any planned workout that is not completed, including days the user changed in the app. " +
+      "unskip: true brings a skipped workout back. Give the reason in note when the user said one.",
+    access: "write",
     input: {
       id: uuid.describe("Planned workout id from list_planned_workouts."),
-      date: localDate.optional().describe("Move to this local date."),
-      timeOfDay: timeOfDay.nullable().optional(),
-      name: z.string().min(1).max(120).optional(),
-      description: z.string().min(1).max(2000).nullable().optional(),
-      templateId: uuid.optional().describe("Use this saved template instead."),
-      blocks: workoutStructureSchema.optional().describe("New steps for this workout only."),
-      durationS: z.number().int().min(60).max(48 * 3600).nullable().optional().describe("Planned duration in seconds; null to take it from the steps."),
-      distanceM: z.number().min(0).max(1_000_000).nullable().optional(),
-      load: z.number().min(0).max(1000).nullable().optional().describe("Planned training stress; null to estimate it from the steps."),
-      status: z.enum(["planned", "skipped"]).optional().describe("skipped = the user decided not to do it; planned = undo a skip. Completed and missed are set by Supabody."),
-      statusNote: z.string().min(1).max(500).nullable().optional().describe("Why it was skipped or changed."),
-      planId: uuid.nullable().optional().describe("Move into this plan; null takes it out of its plan."),
-      completedActivityId: uuid.nullable().optional().describe("Activity id from list_activities to link by hand; null for automatic matching."),
-      force: z.boolean().optional().describe("Allow changing a workout that is already completed. Default false."),
+      note: z.string().min(1).max(500).optional().describe("Why, e.g. \"feeling ill\"."),
+      unskip: z.boolean().optional().describe("Bring a skipped workout back instead. Default false."),
+      expectedVersion: z.number().int().min(1).optional().describe("version from get_planned_workout or list_planned_workouts."),
     },
-    run: async (input) => {
-      needActivityConsent(ctx);
-      const before = await ownedPlanned(ctx, input.id);
-      if (input.templateId && input.blocks) throw new ToolError("Give templateId or blocks, not both.");
-      const structural = input.date !== undefined || input.timeOfDay !== undefined || input.templateId !== undefined || input.blocks !== undefined || input.durationS !== undefined || input.distanceM !== undefined || input.load !== undefined || input.status !== undefined;
-      if (before.status === "completed" && structural && !input.force) {
-        throw new ToolError("This planned workout is matched to a completed activity, so its date, content and status are protected. Change only name, description, statusNote, planId or completedActivityId, or pass force: true if the user wants it changed anyway.");
-      }
-      if (input.planId) await ownedPlan(ctx, input.planId);
-      if (input.templateId) await ownedTemplate(ctx, input.templateId);
-      let linkedEventId = input.completedActivityId;
-      if (input.completedActivityId) {
-        const [event] = await db.select({ id: events.id, deletedAt: events.deletedAt, duplicateOf: events.duplicateOf }).from(events).where(and(eq(events.id, input.completedActivityId), eq(events.userId, userId), eq(events.category, "workout")));
-        if (!event || event.deletedAt) throw new ToolError("No activity with that completedActivityId. Use list_activities to find valid ids.");
-        // A copy hidden behind another source's recording of the same workout stands for that recording.
-        linkedEventId = event.duplicateOf ?? event.id;
-      }
+    run: (input) =>
+      updatePlannedWorkout(ctx, { id: input.id, status: input.unskip ? "planned" : "skipped", ...(input.note !== undefined ? { statusNote: input.note } : {}), expectedVersion: input.expectedVersion }, "skip_planned_workout"),
+  });
 
-      const [oldPrivate] = await privateTemplates(ctx, [before]);
-      let templateId = input.templateId ?? before.templateId;
-      let createdTemplateId: string | null = null;
-      if (input.blocks) {
-        if (oldPrivate) await writeBlocks(db, oldPrivate.row.id as string, input.blocks);
-        else {
-          const [template] = await db.insert(workoutTemplates).values({ userId, name: input.name ?? before.name, sport: before.sport, subSport: before.subSport, inLibrary: false }).returning({ id: workoutTemplates.id });
-          await writeBlocks(db, template!.id, input.blocks);
-          templateId = createdTemplateId = template!.id;
-        }
-      }
-      const link =
-        linkedEventId === undefined
-          ? {}
-          : linkedEventId === null
-            ? { completedEventId: null, matchMethod: null, status: "planned" as const }
-            : { completedEventId: linkedEventId, matchMethod: "manual" as const, status: "completed" as const };
-      const [after] = await db
-        .update(plannedWorkouts)
-        .set({
-          templateId,
-          ...(input.date !== undefined ? { scheduledDate: input.date } : {}),
-          ...(input.timeOfDay !== undefined ? { timeOfDay: input.timeOfDay } : {}),
-          ...(input.name !== undefined ? { name: input.name } : {}),
-          ...(input.description !== undefined ? { description: input.description } : {}),
-          ...(input.durationS !== undefined ? { plannedDurationS: input.durationS } : {}),
-          ...(input.distanceM !== undefined ? { plannedDistanceM: input.distanceM } : {}),
-          ...(input.load !== undefined ? { plannedLoad: input.load } : {}),
-          ...(input.planId !== undefined ? { planId: input.planId } : {}),
-          ...(input.statusNote !== undefined ? { statusNote: input.statusNote } : {}),
-          ...(input.status !== undefined ? { status: input.status, ...(input.status === "skipped" ? { completedEventId: null, matchMethod: null } : {}) } : {}),
-          ...link,
-          updatedAt: new Date(),
-        })
-        .where(eq(plannedWorkouts.id, input.id))
-        .returning();
-      // A one-off template the workout no longer uses has no other owner.
-      if (oldPrivate && templateId !== oldPrivate.row.id) await db.delete(workoutTemplates).where(eq(workoutTemplates.id, oldPrivate.row.id as string));
-      const changeId = await audit(ctx, {
-        tool: "update_planned_workout",
-        entityType: "planned_workout",
-        entityId: input.id,
-        action: "update",
-        before: { workout: before, template: oldPrivate ?? null },
-        after: { workout: after, createdTemplateId },
-      });
-      // With a hand-made link, the day of that activity is settled too: a planned workout that held it before gives it up.
-      await settle(ctx, [...new Set([before.scheduledDate, after!.scheduledDate])], linkedEventId ? [linkedEventId] : []);
-      return { saved: true, changeId, workout: brief((await getPlanned(db, userId, input.id))!) };
+  defineTool(server, ctx, z, {
+    name: "move_planned_workout",
+    title: "Move a planned workout",
+    description:
+      "Moves a planned workout to another date (and optionally time of day), e.g. when the user swaps days. Nothing else about it changes. A workout the user changed in the app needs overrideUserModified: true, only when the user asked. " +
+      "To swap two days, move each.",
+    access: "write",
+    input: {
+      id: uuid.describe("Planned workout id from list_planned_workouts."),
+      date: localDate.describe("The new local date (YYYY-MM-DD)."),
+      timeOfDay: timeOfDay.nullable().optional().describe("New start time, HH:MM; null for open."),
+      note: z.string().min(1).max(500).optional().describe("Why it moved, e.g. \"Moved from Monday (skipped, feeling a bit ill)\"."),
+      expectedVersion: z.number().int().min(1).optional().describe("version from get_planned_workout or list_planned_workouts."),
+      overrideUserModified: z.boolean().optional(),
     },
+    run: (input) =>
+      updatePlannedWorkout(
+        ctx,
+        { id: input.id, date: input.date, timeOfDay: input.timeOfDay, ...(input.note !== undefined ? { statusNote: input.note } : {}), expectedVersion: input.expectedVersion, overrideUserModified: input.overrideUserModified },
+        "move_planned_workout",
+      ),
   });
 
   defineTool(server, ctx, z, {
@@ -740,6 +858,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       to: localDate.optional().describe("Last local date of the range."),
       planId: uuid.optional().describe("With a range: only workouts of this plan."),
       includeCompleted: z.boolean().optional().describe("Also delete planned workouts that are completed. Default false."),
+      overrideUserModified: z.boolean().optional().describe("Also delete workouts the user changed in the Supabody app. Only when the user asked for it."),
     },
     run: async (input) => {
       if (!input.ids && !(input.from && input.to)) throw new ToolError("Give ids, or both from and to.");
@@ -756,8 +875,15 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         );
       if (rows.length === 0) throw new ToolError("No planned workouts matched. Use list_planned_workouts to see what is planned.");
       const kept = input.includeCompleted ? [] : rows.filter((row) => row.status === "completed");
-      const doomed = rows.filter((row) => !kept.includes(row));
-      if (doomed.length === 0) throw new ToolError("Nothing was deleted: every matching planned workout is completed. Pass includeCompleted: true if the user wants those removed from the plan too.");
+      const keptByUser = input.overrideUserModified ? [] : rows.filter((row) => row.userModified && !kept.includes(row));
+      const doomed = rows.filter((row) => !kept.includes(row) && !keptByUser.includes(row));
+      if (doomed.length === 0) {
+        throw new ToolError(
+          keptByUser.length
+            ? "Nothing was deleted: the matching workouts are completed or were changed by the user in the Supabody app. Pass includeCompleted or overrideUserModified (only when the user asked) to delete those too."
+            : "Nothing was deleted: every matching planned workout is completed. Pass includeCompleted: true if the user wants those removed from the plan too.",
+        );
+      }
       const removed = await removePlanned(ctx, doomed);
       const changeId = await audit(ctx, { tool: "delete_planned_workouts", entityType: "planned_workout_batch", entityId: randomUUID(), action: "delete", before: removed, after: { ids: [], templateIds: [] } });
       await settle(ctx, []);
@@ -765,6 +891,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         deleted: doomed.length,
         changeId,
         ...(kept.length ? { keptCompleted: kept.map((row) => ({ id: row.id, date: row.scheduledDate, name: row.name })) } : {}),
+        ...(keptByUser.length ? { keptUserModified: keptByUser.map((row) => ({ id: row.id, date: row.scheduledDate, name: row.name })) } : {}),
       };
     },
   });
@@ -806,7 +933,8 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     name: "get_planned_workout",
     title: "Get a planned workout",
     description:
-      "Returns one planned workout in full: its steps (blocks with repeats, targets, notes), planned totals, status, the completed activity and compliance, and for each service it was sent to the state and any warnings about steps that service could not represent.",
+      "Returns one planned workout in full: its steps (blocks with repeats, targets, notes), for strength workouts the exercises and sets (strength), planned totals, status, the completed activity and compliance, " +
+      "who wrote it (source), whether the user changed it in the app (userModified), its version for expectedVersion, and for each service it was sent to the state and any warnings about steps that service could not represent.",
     access: "read",
     input: { id: uuid.describe("Planned workout id from list_planned_workouts.") },
     run: async ({ id }) => {
@@ -1060,8 +1188,9 @@ export async function revertPlanning(ctx: ToolContext, change: typeof auditLog.$
       const [current] = await db.select().from(plannedWorkouts).where(and(eq(plannedWorkouts.id, change.entityId), eq(plannedWorkouts.userId, userId)));
       if (!current) throw new ToolError("That planned workout has since been deleted. Undo the deletion first (list_changes).");
       if (before.template) await restoreTemplate(db, userId, before.template as TemplateSnapshot);
-      const { id: _id, userId: _owner, createdAt: _created, ...fields } = row;
-      await db.update(plannedWorkouts).set({ ...fields, updatedAt: new Date() }).where(eq(plannedWorkouts.id, change.entityId));
+      const { id: _id, userId: _owner, createdAt: _created, version: _version, ...fields } = row;
+      // The content goes back; the version still moves on, so an edit based on the undone state is not mistaken for current.
+      await db.update(plannedWorkouts).set({ ...fields, version: current.version + 1, updatedAt: new Date() }).where(eq(plannedWorkouts.id, change.entityId));
       if (after?.createdTemplateId) await db.delete(workoutTemplates).where(and(eq(workoutTemplates.id, after.createdTemplateId), eq(workoutTemplates.userId, userId)));
       return settle(ctx, [...new Set([row.scheduledDate, current.scheduledDate])]);
     }

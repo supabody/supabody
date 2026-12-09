@@ -1,0 +1,197 @@
+{
+ "structuredContent": {
+  "today": "2026-12-09",
+  "from": "2026-12-09",
+  "to": "2026-12-15",
+  "days": [
+   {
+    "date": "2026-12-09",
+    "meals": [
+     {
+      "id": "2cdf7ad5-8949-43c3-a0ce-95175c30f5a6",
+      "date": "2026-12-09",
+      "localTime": "19:00",
+      "mealType": "dinner",
+      "name": "Salmon with potatoes",
+      "state": "planned",
+      "totals": {
+       "energyKcal": 680,
+       "proteinG": 42,
+       "carbsG": 55,
+       "fatG": 30,
+       "fibreG": 7,
+       "sugarG": 6,
+       "addedSugarG": 0,
+       "saturatedFatG": 6,
+       "sodiumMg": 700
+      },
+      "items": [
+       {
+        "name": "Salmon with potatoes",
+        "quantity": 400,
+        "unit": "g"
+       }
+      ]
+     }
+    ],
+    "projection": {
+     "meals": 2,
+     "totals": {
+      "energyKcal": 1140,
+      "proteinG": 58,
+      "carbsG": 130,
+      "fatG": 40,
+      "fibreG": 16,
+      "sugarG": 27,
+      "addedSugarG": 0,
+      "saturatedFatG": 9,
+      "sodiumMg": 850,
+      "caffeineMg": 95
+     },
+     "goals": {
+      "energyKcal": {
+       "kind": "budget",
+       "goal": 2200,
+       "actual": 1140,
+       "status": "under",
+       "remaining": 1060
+      },
+      "proteinG": {
+       "kind": "target",
+       "goal": 110,
+       "actual": 58,
+       "status": "to_go",
+       "remaining": 52
+      },
+      "fibreG": {
+       "kind": "target",
+       "goal": 30,
+       "actual": 16,
+       "status": "to_go",
+       "remaining": 14
+      },
+      "sugarG": {
+       "kind": "limit",
+       "goal": 60,
+       "actual": 27,
+       "status": "under"
+      },
+      "sodiumMg": {
+       "kind": "limit",
+       "goal": 2300,
+       "actual": 850,
+       "status": "under"
+      },
+      "caffeineMg": {
+       "kind": "limit",
+       "goal": 300,
+       "actual": 95,
+       "status": "under"
+      },
+      "waterMl": {
+       "kind": "target",
+       "goal": 2000,
+       "actual": 500,
+       "status": "to_go",
+       "remaining": 1500
+      }
+     }
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "meals": [
+     {
+      "id": "c0f34162-dc82-4206-bb49-b0378eadadbc",
+      "date": "2026-12-10",
+      "mealType": "lunch",
+      "name": "Chicken, rice and vegetables",
+      "state": "planned",
+      "totals": {
+       "energyKcal": 720,
+       "proteinG": 48,
+       "carbsG": 78,
+       "fatG": 20
+      },
+      "totalsOnly": true
+     }
+    ],
+    "projection": {
+     "meals": 1,
+     "totals": {
+      "energyKcal": 720,
+      "proteinG": 48,
+      "carbsG": 78,
+      "fatG": 20
+     },
+     "goals": {
+      "energyKcal": {
+       "kind": "budget",
+       "goal": 2200,
+       "actual": 720,
+       "status": "under",
+       "remaining": 1480
+      },
+      "proteinG": {
+       "kind": "target",
+       "goal": 110,
+       "actual": 48,
+       "status": "to_go",
+       "remaining": 62
+      },
+      "fibreG": {
+       "kind": "target",
+       "goal": 30,
+       "status": "not_recorded"
+      },
+      "sugarG": {
+       "kind": "limit",
+       "goal": 60,
+       "status": "not_recorded"
+      },
+      "sodiumMg": {
+       "kind": "limit",
+       "goal": 2300,
+       "status": "not_recorded"
+      },
+      "caffeineMg": {
+       "kind": "limit",
+       "goal": 300,
+       "actual": 0,
+       "status": "under"
+      },
+      "waterMl": {
+       "kind": "target",
+       "goal": 2000,
+       "status": "not_recorded"
+      }
+     }
+    }
+   }
+  ],
+  "missed": [
+   {
+    "id": "865b506f-7c27-4342-95ec-5f815c8e6ba8",
+    "date": "2026-12-07",
+    "mealType": "other",
+    "name": "Pasta",
+    "state": "missed",
+    "totals": {
+     "energyKcal": 800,
+     "proteinG": 25,
+     "carbsG": 130,
+     "fatG": 15
+    },
+    "totalsOnly": true
+   }
+  ]
+ },
+ "_meta": {
+  "supabody.com/widget": {
+   "v": 1,
+   "widget": "meal-plan",
+   "expanded": false,
+   "weightUnit": "kg"
+  }
+ }
+}

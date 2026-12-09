@@ -25,6 +25,8 @@ export interface ToolContext {
   planning?: Planning | undefined;
   /** The built in-chat widgets; absent where none are served. */
   widgets?: WidgetStore | undefined;
+  /** The server's public address, for links to served files such as exercise pictures. */
+  publicUrl?: string | undefined;
 }
 
 export async function createToolContext(db: Db, grant: McpGrant): Promise<ToolContext> {

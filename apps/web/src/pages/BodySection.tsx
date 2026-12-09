@@ -1,10 +1,9 @@
-import { type LengthUnit, type WeightUnit, cmTo, kgTo, preferredWeightUnit } from "@supabody/shared";
+import { type LengthUnit, type WeightUnit, cmTo, kgTo } from "@supabody/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { type TrendRange, type WeightTrendView, bodyApi } from "../bodyApi.js";
 import { SERIES, Stat, TrendChart } from "../charts.js";
-import { api } from "../api.js";
-import { type Units, dateLabel } from "../format.js";
+import { dateLabel } from "../format.js";
 
 const RANGES: Array<{ id: TrendRange; label: string }> = [
   { id: "7d", label: "Last 7 days" },
@@ -20,11 +19,7 @@ const one = (value: number) => value.toLocaleString(undefined, { minimumFraction
 /** A change with its sign spelled out, so "−0.4" is never mistaken for a weight. */
 const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${one(Math.abs(value))}`;
 
-/** The unit system to show body weight in: the profile's own weight unit when set, else its unit system. */
-export function useWeightUnits(): Units {
-  const profile = useQuery({ queryKey: ["profile"], queryFn: api.profile }).data;
-  return profile && preferredWeightUnit(profile) === "lb" ? "imperial" : "metric";
-}
+export { useWeightUnits } from "../hooks.js";
 
 /** Tape measurements for the Body section of Progress. */
 export function useTapeMeasurements() {

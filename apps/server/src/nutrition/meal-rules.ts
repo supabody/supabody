@@ -20,6 +20,10 @@ export const NUTRIENT_LIMITS: NutrientValues & Record<HeadlineNutrient, number> 
 export const MAX_ITEMS_PER_MEAL = 30;
 export const MAX_SAVED_MEALS = 200;
 export const MAX_SERVINGS = 20;
+/** Open planned meals one user may have at a time. */
+export const MAX_PLANNED_MEALS = 300;
+/** Meals one plan_meal call may plan. */
+export const MAX_PLANNED_PER_CALL = 30;
 
 const UNIT: Record<HeadlineNutrient, string> = Object.fromEntries(HEADLINE_NUTRIENTS.map((nutrient) => [nutrient.key, nutrient.unit])) as Record<HeadlineNutrient, string>;
 const two = (value: number) => Number(value.toFixed(2));

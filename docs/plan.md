@@ -12,6 +12,7 @@ Supabody (supabody.com) is an AI-native health data foundation: it collects a us
 | License | AGPL-3.0. Note: it does **not** block commercial hosting by others; it only forces them to publish changes. |
 | Hosted and self-hosted | The same code runs supabody.com and every self-hosted server; hosted-only features are switched on by configuration. |
 | Surfaces, in order | 1) MCP server + web app, 2) in-chat widgets, 3) iOS/Android apps (React Native + Expo). |
+| Editing in the web app (2026-12-09) | Read-only, with one exception: strength training. The web app runs strength workouts (log sets, finish with a rating) and lets the user edit, add, skip and move planned strength days and save workouts, like the Tally app. Same functions and change log as the MCP tools (actor `web`, undoable); days the user changed are protected from the assistant. |
 | Editing rule | Web and mobile apps can edit only profile data (name, location, gender, birth date, units, timezone) and manage connections. All health, activity, nutrition and plan data is changed only through MCP tools. |
 | First release focus | Data foundation: unified model, Garmin, FIT/GPX/TCX file import, Intervals.icu. |
 | Device data | Official APIs + file import. No aggregator, no unofficial connectors. |
@@ -150,6 +151,8 @@ Based on a study of Terra's OpenAPI spec (`tryterra/openapi`, Apache-2.0) and th
 | `GoldenCheetah/GoldenCheetah` | GPL-3.0, C++ | Reference algorithms for CTL/ATL/TSB, critical power, W′, TRIMP |
 | `pablo-albaladejo/kaiord` | MIT, TypeScript | Structured-workout conversion (FIT, TCX, ZWO) |
 | `endurain-project/endurain`, `dreeveapp/dreeve`, `wger-project/wger` | AGPL-3.0 | Sync-state and rate-limit design; FTP history and dashboards; nutrition and exercise models |
+| `yuhonas/free-exercise-db` | Unlicense (data only; its images are not used) | Core exercise library, shipped in `apps/server/data/exercises/core` |
+| wger.de exercise data | CC-BY-SA 3.0/4.0, CC-BY 4.0, CC0, per record and per image | Extra exercises and pictures, shipped apart in `apps/server/data/exercises/wger` and credited per item; see `THIRD_PARTY_NOTICES.md` |
 | `garmin/fit-javascript-sdk`, `openfoodfacts/openfoodfacts-js`, `kingstinct/react-native-healthkit`, `matinzd/react-native-health-connect` | various | Used as dependencies (confirm the FIT SDK license terms suit AGPL distribution) |
 
 Not covered by any of these and built from scratch: Intervals.icu adapter, Garmin Training API workout push, the partner/personal credential-mode switch.
@@ -268,6 +271,20 @@ is deployed. Where the build differs from the plan above, and what is not verifi
 ### Deviations
 
 - **TypeScript 7** is the compiler; TypeScript 6 is installed only for the linter.
+- **Exercise library** (strength parity with Tally Workout, step 1, 2026-12-09): about 1,740
+  exercises from free-exercise-db (Unlicense) and wger (Creative Commons, per item), shipped as two
+  separate bundles in `apps/server/data/exercises` and refreshed with `pnpm exercises:update`. Search
+  runs in memory (static data, no `pg_trgm`); the `exercises` table mirrors the files at startup.
+  The library ids are free-exercise-db's own (`Barbell_Bench_Press_-_Medium_Grip`), not slugs.
+  wger videos (1.7 GB) are linked on wger.de, not copied. MCP: `search_exercises`, `get_exercise`.
+- **Strength prescriptions** (step 2, 2026-12-09): a strength workout is saved set by set on its
+  template (`workout_templates.strength`, schema in `packages/shared/src/strength-plan.ts`) and
+  also written as blocks and steps, so device export, Intervals.icu, totals and checks work
+  unchanged. Older reps-step plans are read back as a prescription. Planned workouts carry
+  `source`, `user_modified` and `version`: assistants pass `expectedVersion`, and days the user
+  changed in the app are protected unless `overrideUserModified`. New tools: `skip_planned_workout`,
+  `move_planned_workout`. Percent-of-max loads wait for lifter maxes (step 4); a user's own
+  exercises live in the prescriptions and logged workouts, with no table of their own yet.
 - **Hosting:** supabody.com runs this code; its deployment configuration lives in a separate
   private repository. Self-hosters use plain Compose with the one-command `docker/setup.sh`; see
   [self-hosting.md](self-hosting.md).
@@ -356,6 +373,16 @@ is deployed. Where the build differs from the plan above, and what is not verifi
     saved meals and own foods, the library with portions) and Body page (`/body`: weight trend and
     single readings, tape sites over time, active energy and the activity credit). Both read-only,
     served by GET-only routes under `/api/data/nutrition/history` and `/api/data/body/history`.
+  - *Meal planning:* `plan_meal` (up to 30 meals per call, all or none, each described as for
+    `log_meal`), `get_meal_plan`, `confirm_planned_meal`, `update_planned_meal` and
+    `delete_planned_meal`. Planned meals live in `planned_meals` (items as JSON, like saved meals),
+    never in `events`, so they are in no total, trend, digest or listing until confirmed; confirming
+    logs them through `createMeal`, the same insert as `log_meal`. A day's projection (logged plus
+    planned, against the goals in force that day) is `projectDay` in `read/nutrition-progress.ts`.
+    Unlike the reference: a plan's figures cannot be edited (plan a new one instead); "missed" (still
+    planned, date passed) is worked out when read, and housekeeping removes every plan a week after
+    its date; undoing a confirm removes the logged meal unless it was changed since. Shown in the
+    `meal-plan` widget and read-only on the web at `/nutrition/plan` ("Food plan").
   - *Deliberately different from the reference:* no scores, verdicts, "best/worst day" labels or
     food suggestions; unlogged days are left out of averages instead of counted as zero; nothing is
     judged before a goal existed; meal type is never guessed from the time; no download link is

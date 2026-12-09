@@ -18,7 +18,8 @@
     "db:migrate": "pnpm --filter @supabody/server db:migrate",
     "e2e": "pnpm --filter @supabody/e2e e2e",
     "db:up": "docker compose -f docker/compose.dev.yml up -d --wait",
-    "plugins:build": "pnpm --filter @supabody/server plugins:build"
+    "plugins:build": "pnpm --filter @supabody/server plugins:build",
+    "exercises:update": "pnpm --filter @supabody/server exercises:update"
   },
   "type": "module",
   "devDependencies": {

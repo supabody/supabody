@@ -55,6 +55,12 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
 3. **Who may change what.** The web and mobile apps (`api/`) edit only profile data and manage
    connections and consents. Health, activity, nutrition and plan data is written only by provider
    ingestion and by MCP tools. Do not add API endpoints that create or edit such data.
+   **One exception, strength training** (`/api/strength/*`, the gym screens): the web app may run
+   and finish strength workouts, edit, add, skip and move planned *strength* days, and save
+   workouts for later, as the Tally app does. These routes call the same functions as the MCP
+   tools, audit with the actor `web` (undoable with `undo_change`), and a planned day the user
+   changed becomes `userModified`, which the assistant leaves alone unless told otherwise.
+   Endurance plans, nutrition, body and health data stay assistant-only.
 4. **Validate at every boundary.** Request bodies, environment variables, provider payloads and MCP
    tool inputs are parsed with Zod schemas; schemas shared with a client live in `packages/shared`.
 5. **Every user-owned table** references `users.id` with `ON DELETE CASCADE` and is added to
@@ -111,7 +117,8 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     total; today is not averaged; goals as in force on the day) and describe the log without advice,
     scores or verdicts. Diary CSV reading lives in `packages/shared` (pure, no Node or DOM types) so
     a widget can run it in the browser.
-20. **Planning.** Plan data changes only through MCP tools; `/api/plan/*` is read-only. After
+20. **Planning.** Plan data changes only through MCP tools, except strength days (rule 3);
+    `/api/plan/*` is read-only. After
     anything that adds, removes or relabels a workout, call `rematchPlanned`. Pushing planned
     workouts to a provider is per user and off by default.
 21. **Provider runs and sensitive pushes.** Every sync, handled push and history request records a
@@ -151,7 +158,7 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
 27. **Read routes for the web app.** Query parameters of GET routes are validated with `parseQuery`
     (`apps/server/src/api/query.ts`, 400 `invalid_query`); every range and page size has an upper
     bound. A new view of health, nutrition or body data gets a GET route and the "ask your
-    assistant" hint, never a form. Existing e2e specs use unscoped locators (link "Nutrition",
+    assistant" hint, never a form (strength training excepted, rule 3). Existing e2e specs use unscoped locators (link "Nutrition",
     region "Meal", img `/^Energy/`): name new links, regions and charts so they do not match them.
 28. **Input from files and assistants is hostile until bounded.** Anything that parses text from a
     tool argument or upload needs limits before per-cell or per-line work (see `CSV_MAX_*` in

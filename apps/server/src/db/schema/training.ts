@@ -1,6 +1,9 @@
-import { doublePrecision, index, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { SessionState } from "@supabody/shared";
+import { sql } from "drizzle-orm";
+import { doublePrecision, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";
+import { plannedWorkouts } from "./planning.js";
 
 const userRef = () =>
   uuid("user_id")
@@ -72,6 +75,36 @@ export const strengthSets = pgTable(
     rpe: doublePrecision("rpe"),
     /** For timed sets (a plank, a carry). */
     durationS: doublePrecision("duration_s"),
+    /** For distance sets (a sled push, a farmer's walk). */
+    distanceM: doublePrecision("distance_m"),
   },
   (t) => [primaryKey({ columns: [t.exerciseId, t.index] }), index("strength_sets_user_idx").on(t.userId)],
+);
+
+/**
+ * A strength workout being done in the web app. The whole working state (exercises, sets as
+ * planned and as logged) is replaced on each save; `version` turns away a save based on an older
+ * state (another tab or device). On finish it becomes an activity (`event_id`).
+ */
+export const strengthSessions = pgTable(
+  "strength_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userRef(),
+    plannedWorkoutId: uuid("planned_workout_id").references(() => plannedWorkouts.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    status: text("status", { enum: ["in_progress", "finished", "discarded"] }).notNull().default("in_progress"),
+    state: jsonb("state").$type<SessionState>().notNull(),
+    version: integer("version").notNull().default(1),
+    eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("strength_sessions_user_idx").on(t.userId, t.status),
+    // One workout in progress at a time.
+    uniqueIndex("strength_sessions_active_uq").on(t.userId).where(sql`${t.status} = 'in_progress'`),
+  ],
 );

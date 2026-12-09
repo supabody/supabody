@@ -1,4 +1,4 @@
-import type { WorkoutBlock, WorkoutThresholds } from "@supabody/shared";
+import type { StrengthPrescription, WorkoutBlock, WorkoutThresholds } from "@supabody/shared";
 import { type ActivitySummary, request } from "./api.js";
 
 export interface PlannedTotals {
@@ -22,10 +22,18 @@ export interface PlannedWorkout {
   completed: null | (PlannedTotals & { activityId: string; date: string; name: string | null; matchedBy: string | null });
   compliance: null | { durationPct: number | null; distancePct: number | null; loadPct: number | null };
   push: Array<{ provider: string; state: "pushed" | "failed"; pushedAt: string | null; warnings: string[]; error: string | null }>;
+  /** Strength workouts: how many exercises and sets. */
+  exerciseCount?: number;
+  setCount?: number;
+  source: "assistant" | "program" | "web";
+  /** Changed by the user in this app: the assistant leaves it alone. */
+  userModified: boolean;
+  version: number;
 }
 export interface PlannedWorkoutDetail extends PlannedWorkout {
   environment: string | null;
   blocks: WorkoutBlock[] | null;
+  strength?: StrengthPrescription | null;
   thresholds: WorkoutThresholds;
 }
 export interface Goal {

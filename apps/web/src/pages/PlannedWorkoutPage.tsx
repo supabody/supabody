@@ -7,6 +7,7 @@ import { useUnits } from "../hooks.js";
 import { planApi } from "../plan-api.js";
 import { LoadError, Loading } from "./parts.js";
 import { IntensityProfile, StatusBadge, stepLength, targetText } from "./plan-parts.js";
+import { StrengthDay } from "./train/StrengthDay.js";
 
 const KIND = { warmup: "Warm-up", active: "", recovery: "Recovery", rest: "Rest", cooldown: "Cool-down" } as const;
 
@@ -30,6 +31,7 @@ export function PlannedWorkoutPage() {
     return <LoadError what="this workout" />;
   }
   const workout = query.data;
+  const strength = workout.strength?.length ? workout.strength : null;
   const done = workout.completed;
   const load = (value: number | null) => (value === null ? "–" : String(Math.round(value)));
   // Once done, the headline is what was done (a dash when it was not measured) and the note is the plan.
@@ -53,20 +55,33 @@ export function PlannedWorkoutPage() {
       {workout.statusNote && <p className="hint">{workout.statusNote}</p>}
       {workout.description && <p>{workout.description}</p>}
 
+      {strength ? (
+        <StrengthDay workout={{ ...workout, strength }} />
+      ) : (
       <section className="stats">
         <Stat label="Time" value={measure(hoursMinutes(workout.planned.durationS), done && hoursMinutes(done.durationS))} note={note(hoursMinutes(workout.planned.durationS), workout.compliance?.durationPct)} />
         <Stat label="Distance" value={measure(distance(workout.planned.distanceM, units, workout.sport), done && distance(done.distanceM, units, workout.sport))} note={note(distance(workout.planned.distanceM, units, workout.sport), workout.compliance?.distancePct)} />
         <Stat label="Load" value={measure(load(workout.planned.load), done && load(done.load))} note={note(load(workout.planned.load), workout.compliance?.loadPct)} />
       </section>
+      )}
 
       {done && (
         <p className="notice">
           Done as <Link to="/activities/$id" params={{ id: done.activityId }}>{done.name ?? sportName(workout.sport)}</Link> on {dateLabel(done.date)}
-          {done.matchedBy === "manual" ? ", linked by your assistant." : ", matched by sport and day."}
+          {done.matchedBy === "manual" ? (strength ? ", logged here." : ", linked by your assistant.") : ", matched by sport and day."}
         </p>
       )}
 
-      {workout.blocks?.length ? (
+      {strength ? (
+        workout.blocks?.length ? (
+          <p className="hint small">
+            <a href={`/api/plan/workouts/${workout.id}/fit`} download>
+              Download as a FIT workout file
+            </a>{" "}
+            for a watch that takes workout files.
+          </p>
+        ) : null
+      ) : workout.blocks?.length ? (
         <section className="card">
           <IntensityProfile blocks={workout.blocks} thresholds={workout.thresholds} />
           <h2>Steps</h2>

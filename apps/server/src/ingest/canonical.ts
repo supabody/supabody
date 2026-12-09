@@ -89,6 +89,8 @@ export interface CanonicalStrengthSet {
   rpe?: number | null;
   /** For timed sets. */
   durationS?: number | null;
+  /** For distance sets (a sled push, a carry). */
+  distanceM?: number | null;
 }
 
 /** One exercise of a strength workout with its sets, in the order performed. */

@@ -6,6 +6,7 @@ import { parseCsv, readDiaryCsv } from "@supabody/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { snake } from "../src/api/export-csv-files.js";
 import { PART_BYTES, PART_ROWS, type Section, csvCell, csvPadder, exportCsvStream, jsonSections, padCsvLines } from "../src/api/export-csv.js";
+import { localDateInZone } from "../src/ingest/time.js";
 import { ZipWriter } from "../src/zip-stream.js";
 import { buildFit } from "./fixtures.js";
 import { startTestApp } from "./harness.js";
@@ -213,6 +214,8 @@ describe("the export as CSV files", () => {
     const imported = await call<any>("import_meals", { csv: SERVINGS });
     await call("log_water", { volumeMl: 500, at: "2026-11-30T08:00" });
     await call("save_note", { title: "Knee", body: "Left knee sore after long runs" });
+    const tomorrow = new Date(Date.parse(`${localDateInZone(new Date(), "Europe/Helsinki")}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    await call("plan_meal", { meals: [{ plannedFor: `${tomorrow}T12:00`, name: "Planned lunch", items: [{ name: "Soup", energyKcal: 300, proteinG: 12, carbsG: 30, fatG: 10, otherNutrients: { potassium: 400 } }] }] });
     const upload = await user.api("/api/imports?filename=ride.fit", {
       method: "PUT", headers: { "content-type": "application/octet-stream" },
       body: buildFit({ start: new Date("2026-06-14T07:30:00Z"), seconds: 600, power: () => 200, heartRate: () => 150, lapsAt: [300] }),
@@ -235,6 +238,8 @@ describe("the export as CSV files", () => {
       else if (value !== null) expect(info.find((line) => line.key === key)?.value).toBe(key === "exportedAt" ? info.find((line) => line.key === key)?.value : String(value));
     }
     expect(json.meals).toHaveLength(5);
+    expect(json.plannedMeals).toHaveLength(1);
+    expect(table(files, "planned_meal_items.csv").records).toMatchObject([{ name: "Soup", energy_kcal: "300", other_nutrients_potassium: "400", nutrient_sources_energy_kcal: "estimate" }]);
     expect(json.mealImports).toHaveLength(1);
     expect(json.mealImports[0]).toMatchObject({ id: imported.importId, app: "cronometer", meals: 2 });
     expect(json.mealImports[0].mealIds).toHaveLength(2);

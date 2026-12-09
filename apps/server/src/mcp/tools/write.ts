@@ -9,6 +9,7 @@ import { parseUserTime, zoneOffsetSeconds } from "../../ingest/time.js";
 import { DEFAULT_PROVIDER_RANK, createIngestContext, deleteSample, linkDuplicateWorkouts, recomputeDailyLoad, recomputeWorkoutMetrics, writeBatch } from "../../ingest/writer.js";
 import { getActivity } from "../../read/activities.js";
 import { type ToolContext, ToolError, audit, defineTool } from "../context.js";
+import { revertMealPlan } from "./meal-plan.js";
 import { revertNutrition } from "./nutrition.js";
 import { enteredAs, measurementNote, measurementUnit, revertBody, storedValue } from "./body.js";
 import { revertStrength } from "./strength.js";
@@ -512,6 +513,7 @@ async function revert(ctx: ToolContext, change: typeof auditLog.$inferSelect): P
   /* eslint-enable @typescript-eslint/no-explicit-any */
   if (await revertMealImport(ctx, change)) return;
   if (await revertNutrition(ctx, change)) return;
+  if (await revertMealPlan(ctx, change)) return;
   if (await revertBody(ctx, change)) return;
   switch (change.entityType) {
     case "measurement": {

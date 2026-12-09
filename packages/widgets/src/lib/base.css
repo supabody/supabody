@@ -74,6 +74,9 @@ label.field { display: inline-flex; align-items: center; gap: 6px; }
 .list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--border); }
 .list li:first-child { border-top: 0; }
 .list .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list li > span:first-child .note { display: block; }
+h3 { font-size: 0.88rem; margin: 10px 0 4px; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; color: var(--muted); }
 .plain { margin: 0; padding-left: 1.1rem; }
 .plain li { margin: 3px 0; }
 

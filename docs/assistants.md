@@ -18,7 +18,7 @@ The connection alone gives the assistant the Supabody tools. The plugins add six
 | Skill | What it does |
 |---|---|
 | `coach` | How to read Supabody data well: where to start, units, gaps, training load, what never to guess |
-| `plan` | Building and adjusting a training plan: goals, weeks of structured workouts, sending them to devices |
+| `plan` | Building and adjusting a training plan (goals, weeks of structured workouts, sending them to devices) and a meal plan |
 | `running-plan` | Running plans from 5 km to the marathon, built on research on recreational runners, with references on principles, sessions, distances, special cases and race week |
 | `weekly-review` | A review of the last week against the weeks before |
 | `check-in` | A short daily look at sleep, recovery and load, with a suggestion for the day |

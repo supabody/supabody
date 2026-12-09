@@ -1,4 +1,4 @@
-import { type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, estimateWorkout } from "@supabody/shared";
+import { type StrengthPrescription, type WorkoutBlock, type WorkoutStep, type WorkoutThresholds, countSets, estimateWorkout, prescriptionFromBlocks } from "@supabody/shared";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { readProfile } from "../api/profile.js";
@@ -164,6 +164,7 @@ export async function listPlanned(db: Db, userId: string, filter: PlannedFilter,
 
   return rows.map(({ planned, template, event, details }) => {
     const steps = template ? (blocks.get(template.id) ?? null) : null;
+    const strength = strengthOf(planned.subSport, template, steps);
     const totals = resolveTotals(planned, template, steps, thresholds(planned.scheduledDate));
     const done = event && details ? { durationS: details.movingTimeS ?? details.elapsedTimeS, distanceM: details.distanceM, load: details.trainingStress } : null;
     return {
@@ -179,6 +180,10 @@ export async function listPlanned(db: Db, userId: string, filter: PlannedFilter,
       templateId: template?.inLibrary ? template.id : null,
       structured: Boolean(steps?.length),
       description: planned.description,
+      ...(strength ? { exerciseCount: strength.length, setCount: countSets(strength) } : {}),
+      source: planned.source,
+      userModified: planned.userModified,
+      version: planned.version,
       planned: totals,
       completed:
         event && done
@@ -196,10 +201,16 @@ export async function listPlanned(db: Db, userId: string, filter: PlannedFilter,
       push: pushes
         .filter((push) => push.plannedWorkoutId === planned.id && push.state !== "remove")
         .map((push) => ({ provider: push.provider, state: push.state, pushedAt: push.pushedAt?.toISOString() ?? null, warnings: push.warnings, error: push.error })),
-      ...(options.withSteps ? { environment: template?.environment ?? null, blocks: steps } : {}),
+      ...(options.withSteps ? { environment: template?.environment ?? null, blocks: steps, strength } : {}),
     };
   });
 }
+/** The set-by-set prescription of a strength workout: as saved, or read from older reps steps. Null for other workouts. */
+export function strengthOf(subSport: string, template: TemplateRow | null, steps: WorkoutBlock[] | null): StrengthPrescription | null {
+  if (template?.strength) return template.strength;
+  return subSport === "strength_training" && steps?.length ? prescriptionFromBlocks(steps) : null;
+}
+
 export type PlannedView = Awaited<ReturnType<typeof listPlanned>>[number];
 
 export async function getPlanned(db: Db, userId: string, id: string) {
@@ -329,6 +340,7 @@ export function templateView(template: TemplateRow, blocks: WorkoutBlock[], thre
       distanceM: template.estimatedDistanceM ?? derived.distanceM,
       load: template.estimatedLoad ?? derived.load,
     },
-    ...(withSteps ? { blocks } : { stepCount: blocks.reduce((sum, block) => sum + block.steps.length, 0) }),
+    ...(withSteps ? { blocks, ...(template.strength ? { strength: template.strength } : {}) } : { stepCount: blocks.reduce((sum, block) => sum + block.steps.length, 0) }),
+    ...(template.strength ? { exerciseCount: template.strength.length, setCount: countSets(template.strength) } : {}),
   };
 }

@@ -90,3 +90,29 @@ export interface WeightTrendResult {
   seriesBy?: string;
   series?: WeightPoint[];
 }
+
+/** A planned meal as get_meal_plan and plan_meal present it. */
+export interface PlannedMealView extends TotalsView {
+  id?: string;
+  date: string;
+  /** Local "HH:MM"; absent for sometime that day. */
+  localTime?: string;
+  mealType?: string;
+  name?: string;
+  state?: "planned" | "logged" | "missed";
+  items?: Array<{ name?: string; quantity?: number; unit?: string }>;
+  totalsOnly?: boolean;
+  note?: string;
+}
+
+/** get_meal_plan and plan_meal */
+export interface MealPlanResult {
+  today?: string;
+  from?: string;
+  to?: string;
+  saved?: boolean;
+  deduplicated?: boolean;
+  days: Array<{ date: string; meals?: PlannedMealView[]; projection?: TotalsView & { meals?: number; goals?: Record<string, GoalLineView> } }>;
+  missed?: PlannedMealView[];
+  notes?: string[];
+}

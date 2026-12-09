@@ -9,6 +9,7 @@ import { type PlannedWorkout, planApi } from "../plan-api.js";
 import { FirstSteps } from "./FirstSteps.js";
 import { ActivityTable, GetStarted, LoadError, Loading } from "./parts.js";
 import { StatusBadge, totalsText } from "./plan-parts.js";
+import { ActiveWorkoutCard, StrengthTodayCard, WeekStrip, isStrength } from "./train/TodayStrength.js";
 
 const READINESS: Record<Readiness["status"], { title: string; tone: string }> = {
   ready: { title: "Ready to train", tone: "border-l-[var(--good)]" },
@@ -66,11 +67,16 @@ function TodaysPlan({ today }: { today: string }) {
       <span className="hint small">{[workout.timeOfDay, totalsText(workout.planned, units, workout.sport)].filter(Boolean).join(" · ")}</span>
     </li>
   );
+  const strength = todays.filter(isStrength);
+  const others = todays.filter((workout) => !isStrength(workout));
   return (
     <section className="card" aria-label="Today's plan">
       <h2>Today's plan</h2>
+      {strength.map((workout) => (
+        <StrengthTodayCard key={workout.id} workout={workout} />
+      ))}
       {todays.length > 0 ? (
-        <ul className="m-0 list-none p-0">{todays.map(line)}</ul>
+        others.length > 0 && <ul className="m-0 list-none p-0">{others.map(line)}</ul>
       ) : next ? (
         <p>Nothing planned today.</p>
       ) : (
@@ -81,6 +87,10 @@ function TodaysPlan({ today }: { today: string }) {
           Next: <Link to="/plan/workouts/$id" params={{ id: next.id }}>{next.name}</Link> on {dateLabel(next.date)}.
         </p>
       )}
+      <WeekStrip today={today} />
+      <p className="hint small mb-0">
+        <Link to="/train">Strength workouts</Link>: start one without a plan, or from a saved workout.
+      </p>
     </section>
   );
 }
@@ -159,6 +169,7 @@ export function TodayPage() {
       <h1>Today</h1>
       <p className="hint -mt-2">{dateLabel(today)}</p>
       <FirstSteps title="Finish setting up" hasData />
+      <ActiveWorkoutCard />
       <HowYouAre readiness={readiness.data.readiness} />
       <TodaysPlan today={today} />
       <ThisWeek today={today} ramp={readiness.data.ramp.status} />

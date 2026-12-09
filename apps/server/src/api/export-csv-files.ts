@@ -47,11 +47,17 @@ export const TABLES: Record<string, TableSpec> = {
   custom_foods: { note: "Foods you defined yourself, with figures per serving.", spread: { otherNutrients: [] } },
   saved_meals: { note: "Meals saved to log again. The figures are in saved_meal_items.csv.", children: { items: { file: "saved_meal_items", parent: "saved_meal_id" } } },
   saved_meal_items: { note: "One line per food of a saved meal, for one serving.", spread: { nutrients: nutrientKeys, ...itemSpread } },
+  planned_meals: {
+    note: "Meals put on the meal plan ahead of time. A plan counts in no total until it is logged; status \"logged\" names the meal it became. Plans go a week after their date. The figures are in planned_meal_items.csv.",
+    children: { items: { file: "planned_meal_items", parent: "planned_meal_id" } },
+  },
+  planned_meal_items: { note: "One line per food of a planned meal, with the figures it will be logged with.", spread: { nutrients: nutrientKeys, ...itemSpread } },
   nutrition_goals: { note: "Your daily nutrition targets and limits and your target weight, with the date each set applies from." },
   meal_imports: { note: "Food diaries imported from other apps: which app, when, and how many meals.", children: { mealIds: { file: "meal_import_meals", parent: "meal_import_id", value: "meal_id" } } },
   meal_import_meals: { note: "Which meals each import wrote, one line per meal." },
   strength_exercises: { note: "Exercises of strength workouts, in order. Sets are in strength_sets.csv.", children: { sets: { file: "strength_sets", parent: "exercise_id" } } },
   strength_sets: { note: "One line per set: repetitions, weight and the like." },
+  strength_sessions: { note: "Strength workouts done in the Supabody app: the exercises and sets as planned and as logged (as JSON text), and the activity each became." },
   workout_best_efforts: { note: "Best power and pace over fixed durations, computed per workout (as JSON text)." },
   goals: { note: "Target events and other training goals." },
   training_plans: { note: "Training plans with their dates." },
@@ -151,6 +157,10 @@ const COLUMNS: Record<string, string> = {
   lng: "Longitude in degrees.",
   temperature: "Temperature in degrees Celsius.",
   index: "Its number within the workout, in order.",
+  planned_date: "The local date the meal is planned for.",
+  planned_time: "The local time (HH:MM) the meal is planned for; empty for sometime that day.",
+  logged_event_id: "The meal the plan was logged as: an id in meals.csv. Empty while it is only planned.",
+  idempotency_key: "A key the assistant sent so a repeated call would not plan the same meals twice.",
 };
 for (const nutrient of HEADLINE_NUTRIENTS) {
   COLUMNS[snake(nutrient.key)] = `${nutrient.label} in ${unitName(nutrient.unit)}. Empty = not recorded; 0 = none.`;

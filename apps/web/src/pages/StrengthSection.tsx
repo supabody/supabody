@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type StrengthExercise, type StrengthSet, api } from "../api.js";
 import { type Units, dateLabel, duration, weightUnit, weightValue } from "../format.js";
-import { useUnits } from "../hooks.js";
+import { useWeightUnits } from "../hooks.js";
 
 const SET_TYPE: Record<StrengthSet["setType"], string> = { warm_up: "Warm-up", normal: "", drop: "Drop set", failure: "To failure" };
 
@@ -20,7 +20,9 @@ function effort(set: StrengthSet): string {
 }
 
 /** Exercises and sets of a strength workout. Read-only, like everything else on the page. */
-export function StrengthSection({ exercises, units }: { exercises: StrengthExercise[]; units: Units }) {
+export function StrengthSection({ exercises }: { exercises: StrengthExercise[] }) {
+  // Lifted weight in the unit the user weighs themselves in, which may differ from their distance units.
+  const units = useWeightUnits();
   const anyEffort = exercises.some((exercise) => exercise.sets.some((set) => set.rpe !== null || set.rir !== null));
   const anyNote = exercises.some((exercise) => exercise.sets.some((set) => set.setType !== "normal"));
   return (
@@ -74,7 +76,7 @@ export function StrengthSection({ exercises, units }: { exercises: StrengthExerc
  * all for someone who has not logged sets.
  */
 export function StrengthProgressSection() {
-  const units = useUnits();
+  const units = useWeightUnits();
   const data = useQuery({ queryKey: ["strength-progress"], queryFn: api.strength }).data;
   if (!data || data.exercises.length === 0) return null;
   const kg = (value: number) => `${weightValue(value, units).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${weightUnit(units)}`;

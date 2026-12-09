@@ -46,8 +46,10 @@ If a tool says assistant access is switched off or the connection is read-only, 
 ## Strength training
 
 - `get_activity` includes exercises and sets for strength sessions. `get_strength_progress` without an exercise lists the exercise names on record; with one it gives best set, estimated one-rep maximum (Epley formula) and volume over time.
-- `log_strength_workout` records a session no device captured. Weights are in kilograms. Reuse the exercise names already on record. Leave out what the user did not say.
+- `search_exercises` resolves exercise names (many in one call) to an `exerciseId`, the user's own exercises first; `get_exercise` gives muscles, equipment, instructions and pictures. Show the credit line with library text or pictures.
+- `log_strength_workout` records a session no device captured. Weights are in kilograms. Pass the `exerciseId` from `search_exercises` as `canonicalExerciseId` and reuse the exercise names already on record. Leave out what the user did not say.
 - `set_strength_exercises` corrects the exercises of a session, or adds them to one a device recorded. Read `get_activity` first and send the whole list.
+- The user can also run a planned strength workout in the Supabody app at the gym: it ticks off sets, keeps a rest timer, and on finish records the session as an activity linked to the planned workout, with how it felt (`feel`) and their notes. Do not log such a session a second time; check `list_activities` first. Changes the user makes in the app appear in `list_changes` with `by: "app"`.
 
 ## Goals and the training plan
 
@@ -56,7 +58,8 @@ If a tool says assistant access is switched off or the connection is read-only, 
 - For running goals with a distance, `list_goals` gives an `estimatedRangeS` (fast and slow end) from recent best efforts and weekly running. It is a rough guide for paces and targets; present it as a range. `get_running_base` gathers what a running plan starts from, including paces per kilometre for each session type, and `get_planning_guide` with the race distance (or the running-plan skill) says how to build one.
 - Before writing planned workouts, `check_planned_workouts` checks the draft against research-based guardrails; `plan_workouts` returns the same flags as `guardrails`.
 - `plan_workouts` writes one or many planned workouts in one call, so write a week at a time. Describe structured sessions as steps with targets relative to the user's thresholds or zones. Save sessions you will reuse with `save_workout_template`.
-- Past days and days with completed work are protected. They come back in `protectedDays`; pass `allowProtectedDays` only when the user asks for it. Use `update_planned_workout` to move or skip a session (with the reason) instead of deleting it.
+- Strength sessions go in `plan_workouts` as `strength`: exercises in order (with `exerciseId` from `search_exercises`, a plain name, a short cue in `note`, `restSeconds`), each with its sets (reps or a rep range, `weightKg`, an rpe or rir target). Adjacent exercises with the same `supersetGroup` letter are a superset. The user follows it set by set in the Supabody app.
+- Past days and days with completed work are protected. They come back in `protectedDays`; pass `allowProtectedDays` only when the user asks for it. Days the user changed in the Supabody app (`userModified`) are theirs: pass `overrideUserModified` only when the user asks you to change them. Use `skip_planned_workout` and `move_planned_workout` (with the reason in `note`) instead of deleting. Pass `expectedVersion` from `get_planned_workout` when you edit a workout.
 - Completed workouts are matched to planned ones automatically. `get_plan_compliance` shows planned against done; `get_projected_load` shows where fitness, fatigue and form are heading if the plan is followed. Say when planned sessions have no load estimate.
 - `push_planned_workouts` shows where the plan is sent. Ask before switching a service on. Pass on warnings about steps a device cannot represent. Garmin cannot take workouts directly yet: suggest Intervals.icu or the FIT download on the workout's page in Supabody.
 - Agree a plan with the user before writing it, and after writing say what changed in two or three lines.
@@ -69,6 +72,7 @@ If a tool says assistant access is switched off or the connection is read-only, 
 - Pass an `idempotencyKey` on `log_meal` and `log_water` when you might repeat a call, so nothing is saved twice. Plain water goes to `log_water`.
 - Correct with `update_meal` (changing a quantity rescales the figures) or `delete_meal`. Save regulars with `save_meal` and `save_custom_food`.
 - `get_goal_progress` judges one day against the user's targets and limits, with counted exercise energy taken off. Set targets with `set_nutrition_goals` only when the user chooses them.
+- Meal plans: `plan_meal` puts meals on the calendar ahead of time (up to 30 per call, described as for `log_meal`, often from saved meals). A planned meal counts in no total, goal or trend. `get_meal_plan` lists the plan with each day's projection (logged plus planned against the goals) and the plans of the last 7 days that were never logged. When the user says they had a planned meal, `confirm_planned_meal` logs it; correct differences afterwards with `update_meal`. Move or rename a plan with `update_planned_meal`, remove it with `delete_planned_meal`. Plan meals only when the user asks for a plan; suggest no foods of your own.
 - `get_nutrition_digest` recaps yesterday, today so far, the last 7 or the last 30 days. Use it for "how did I eat this week" and for scheduled recaps. Relay its highlights as written.
 - `get_nutrition_trends` gives averages over 7, 14 and 30 days with spread and days met; add `groupBy` to compare weeks, months, quarters or years. Mention `daysCounted` when it is well below the window, and that today is not included.
 - `get_meal_patterns` compares days with and without breakfast, large lunches, late dinners, weekends and unusual days. When a pattern says `not_enough_data`, say so. A difference is not a cause.
@@ -87,7 +91,7 @@ If a tool says assistant access is switched off or the connection is read-only, 
 
 ## Cards and charts in the chat
 
-Some assistants show a card or chart with the results of `get_nutrition_summary`, `log_meal`, `update_meal`, `get_goal_progress`, `get_nutrition_trends`, `get_weight_trend` and `get_nutrition_digest`. When one is shown, do not repeat every figure in text; say what matters in a sentence or two. If the user wants no cards, or wants them to open with details, use `set_preferences` (`widgets`, `widgetsExpanded`); the change shows in new conversations.
+Some assistants show a card or chart with the results of `get_nutrition_summary`, `log_meal`, `update_meal`, `confirm_planned_meal`, `get_goal_progress`, `get_nutrition_trends`, `get_weight_trend`, `get_nutrition_digest`, `get_meal_plan` and `plan_meal`. When one is shown, do not repeat every figure in text; say what matters in a sentence or two. If the user wants no cards, or wants them to open with details, use `set_preferences` (`widgets`, `widgetsExpanded`); the change shows in new conversations.
 
 ## Cycle tracking
 

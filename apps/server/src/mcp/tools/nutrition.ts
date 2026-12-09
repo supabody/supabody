@@ -10,7 +10,7 @@ import {
 } from "../../ingest/nutrition.js";
 import { addDays } from "../../ingest/time.js";
 import { type FoodLookup, OFF_ATTRIBUTION, USDA_ATTRIBUTION } from "../../nutrition/foods.js";
-import { type CheckedMeal, MAX_ITEMS_PER_MEAL, MAX_SAVED_MEALS, MAX_SERVINGS, checkMealItems, relabel } from "../../nutrition/meal-rules.js";
+import { type CheckedMeal, MAX_ITEMS_PER_MEAL, MAX_SAVED_MEALS, checkMealItems, relabel } from "../../nutrition/meal-rules.js";
 import {
   type Meal, findUserFoodByBarcode, getGoalHistory, getMeal, getNutritionDays, getOtherNutrientTotals, getSavedMeal, getUserFood, getWater, goalsOn, listMeals, listSavedMeals, listUserFoods,
   listWater, sumNutrients,
@@ -19,9 +19,10 @@ import { countedActiveEnergy } from "../../read/body.js";
 import { averageNutrients, judgeDay } from "../../read/nutrition-progress.js";
 import { queryTokens } from "../../read/nutrition-search.js";
 import { type ToolContext, ToolError, audit, dateRange, defineTool } from "../context.js";
+import { registerMealPlanTools } from "./meal-plan.js";
 import { registerMoreNutritionTools } from "./nutrition-more.js";
 import {
-  ESTIMATE, barcode, compact, createNutritionKit, idempotencyKey, itemRef, itemsInput, localDate, localTime, needNutritionConsent, nutrientShape, otherNutrientsInput, portionSavedMeal, rules,
+  ESTIMATE, barcode, compact, createNutritionKit, idempotencyKey, itemsInput, mealContentShape, localDate, localTime, needNutritionConsent, nutrientShape, otherNutrientsInput, rules,
   scaleItem, toNutrients, toRecord, totalsInput, userFoodFacts, userTime, uuid, when,
 } from "./nutrition-shared.js";
 
@@ -241,18 +242,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
       mealType: z.enum(MEAL_TYPES).optional().describe("Which meal it was, as the user calls it. Do not guess it from the time of day. Defaults to the saved meal's type, otherwise \"other\"."),
       name: z.string().min(1).max(120).optional().describe("Short title, e.g. \"Porridge with banana\". Meals with the same title are counted together by search_meals."),
       note: z.string().min(1).max(500).optional().describe("Anything worth remembering about it."),
-      items: itemsInput.optional().describe("The foods in the meal."),
-      totals: totalsInput.optional(),
-      savedMealId: uuid.optional().describe("Log this saved meal."),
-      savedMealName: z.string().min(1).max(120).optional().describe("Log the saved meal with exactly this name (upper and lower case do not matter)."),
-      servings: z.number().positive().max(MAX_SERVINGS).optional().describe("With a saved meal: how many servings were eaten (default 1)."),
-      itemAmounts: z
-        .array(z.object({ item: itemRef.describe("The item's number in the saved meal (1 = first) or its exact name."), quantity: z.number().positive().max(100_000).describe("The amount eaten this time, in the item's saved unit.") }))
-        .min(1)
-        .max(MAX_ITEMS_PER_MEAL)
-        .optional()
-        .describe("With a saved meal: items eaten in another amount than saved. Their figures are scaled to the amount; servings does not apply to them."),
-      leaveOut: z.array(itemRef).min(1).max(MAX_ITEMS_PER_MEAL).optional().describe("With a saved meal: items not eaten this time, by number or exact name."),
+      ...mealContentShape,
       idempotencyKey,
     },
     run: async (input) => {
@@ -267,42 +257,8 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
       const repeated = await duplicate();
       if (repeated) return repeated;
 
-      const savedRef = input.savedMealId !== undefined || input.savedMealName !== undefined;
-      if (input.savedMealId !== undefined && input.savedMealName !== undefined) throw new ToolError("Give savedMealId or savedMealName, not both.");
-      if ([input.items !== undefined, input.totals !== undefined, savedRef].filter(Boolean).length !== 1) throw new ToolError("Give exactly one of items, totals, or a saved meal (savedMealId or savedMealName).");
-      if (!savedRef && (input.servings !== undefined || input.itemAmounts !== undefined || input.leaveOut !== undefined)) {
-        throw new ToolError("servings, itemAmounts and leaveOut only apply when logging a saved meal. For other meals give each item's quantity directly.");
-      }
       const at = userTime(ctx, input.at);
-      let items: SavedMealItem[];
-      let itemised = true;
-      let checked: CheckedMeal | null = null;
-      let savedMealId: string | null = null;
-      let { name, mealType } = input;
-      if (savedRef) {
-        const all = await listSavedMeals(db, userId);
-        const saved = input.savedMealId ? all.find((meal) => meal.id === input.savedMealId) : all.find((meal) => meal.name.trim().toLowerCase() === input.savedMealName!.trim().toLowerCase());
-        if (!saved) {
-          throw new ToolError(
-            input.savedMealId
-              ? "No saved meal with that id. Call get_food_library to see the user's saved meals."
-              : `No saved meal is named "${input.savedMealName}". Call get_food_library (or search_meals) to find the exact name, or log the meal with items.`,
-          );
-        }
-        // Checked when it was saved; leaving items out cannot break a rule.
-        items = portionSavedMeal(saved, input.servings ?? 1, input.itemAmounts ?? [], input.leaveOut ?? []);
-        itemised = saved.itemised;
-        savedMealId = saved.id;
-        name ??= saved.name;
-        mealType ??= saved.mealType ?? undefined;
-      } else if (input.items) {
-        items = await resolveItems(input.items);
-        checked = rules(() => checkMealItems(items, { itemised: true }));
-      } else {
-        items = [totalsItem(name, input.totals!)];
-        itemised = false;
-        checked = rules(() => checkMealItems(items, { itemised: false }));
-      }
+      const { items, itemised, savedMealId, name, mealType, checked } = await kit.resolveMealContent(input);
       let record: MealRecord;
       try {
         record = await createMeal(db, userId, {
@@ -676,6 +632,7 @@ export function registerNutritionTools(server: McpServer, ctx: ToolContext, food
   });
 
   registerMoreNutritionTools(server, ctx, kit);
+  registerMealPlanTools(server, ctx, kit);
 }
 
 /** Reverses a nutrition change for undo_change. Returns false when the change is not a nutrition one. */

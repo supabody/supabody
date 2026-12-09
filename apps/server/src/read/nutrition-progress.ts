@@ -3,7 +3,7 @@ import type { Db } from "../db/client.js";
 import { addDays } from "../ingest/time.js";
 import { countedActiveEnergy } from "./body.js";
 import { getDailyMetrics } from "./health.js";
-import { type NutritionDay, type NutritionGoals, getGoalHistory, getNutritionDays, goalsOn } from "./nutrition.js";
+import { type NutrientTotals, type NutritionDay, type NutritionGoals, getGoalHistory, getNutritionDays, goalsOn } from "./nutrition.js";
 
 /**
  * One day judged against the goals that applied on it: targets to reach, limits to
@@ -65,6 +65,25 @@ export function judgeDay(day: NutritionDay | null, goals: NutritionGoals | null,
     if (!line) return [];
     return counted > 0 ? { ...line, actual, counted } : line;
   });
+}
+
+/**
+ * A day as it would be if the planned meals were eaten too: the logged totals plus the planned
+ * ones, with "missing is not zero" kept across both. A nutrient one side has and the other lacks
+ * is incomplete (a lower bound), as within a single meal; sparse nutrients are given only where
+ * a food has them, so their sum is never an undercount.
+ */
+export function projectDay(logged: NutritionDay | null, planned: NutrientTotals & { meals: number }, date: string, goals: NutritionGoals | null): NutritionDay {
+  const loggedMeals = logged?.meals ?? 0;
+  const totals = {} as NutritionDay["totals"];
+  const incomplete = new Set<HeadlineNutrient>([...(loggedMeals ? logged!.incomplete : []), ...(planned.meals ? planned.incomplete : [])]);
+  for (const key of HEADLINE_KEYS) {
+    const sides = [loggedMeals ? logged!.totals[key] : undefined, planned.meals ? planned.totals[key] : undefined].filter((value) => value !== undefined);
+    const known = sides.filter((value): value is number => value !== null);
+    totals[key] = known.length ? Number(known.reduce((sum, value) => sum + value, 0).toFixed(1)) : null;
+    if (known.length > 0 && known.length < sides.length && !isSparseNutrient(key)) incomplete.add(key);
+  }
+  return { date, meals: loggedMeals + planned.meals, waterMl: logged?.waterMl ?? null, goals, totals, incomplete: HEADLINE_KEYS.filter((key) => incomplete.has(key)) };
 }
 
 /** How far back a weight still counts as the user's latest. */

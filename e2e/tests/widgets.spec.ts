@@ -120,6 +120,9 @@ const CASES: Array<{ key: string; name: string; fixture: string; heading: string
   { key: "nutrition-digest", name: "nutrition-digest-range", fixture: "nutrition-digest-range", heading: "Nutrition recap", text: "Average per day against your goals" },
   { key: "meal-import", name: "meal-import-no-relay", fixture: "meal-import-start", heading: "Import a food diary", text: /does not let this view talk to Supabody/ },
   { key: "meal-import", name: "meal-import-blocked", fixture: "meal-import-start-blocked", heading: "Import a food diary", text: "This connection is read-only. To change data, the user needs to reconnect Supabody and allow changes." },
+  { key: "meal-plan", name: "meal-plan", fixture: "meal-plan", heading: "Meal plan", text: "Salmon with potatoes" },
+  { key: "meal-plan", name: "meal-plan-planned", fixture: "meal-plan-planned", heading: "Meal plan", text: "Planned just now" },
+  { key: "meal-plan", name: "meal-plan-empty", fixture: "empty-meal-plan", heading: "Meal plan", text: "Nothing is planned for these days." },
   { key: "nutrition-digest", name: "nutrition-digest-empty", fixture: "empty-nutrition-digest", heading: "Nutrition recap", text: "No meal is logged for this day." },
 ];
 

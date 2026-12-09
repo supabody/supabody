@@ -39,6 +39,7 @@ export async function replaceStrength(db: Db, userId: string, eventId: string, e
         rir: set.rir ?? null,
         rpe: set.rpe ?? null,
         durationS: set.durationS ?? null,
+        distanceM: set.distanceM ?? null,
       })),
     );
   }
@@ -52,6 +53,8 @@ export interface StoredStrengthSet {
   rir: number | null;
   rpe: number | null;
   durationS: number | null;
+  /** Only present for distance sets. */
+  distanceM?: number;
 }
 export interface StoredStrengthExercise {
   name: string;
@@ -77,7 +80,7 @@ export async function readStrength(db: Db, eventId: string): Promise<StoredStren
     notes: exercise.notes,
     sets: sets
       .filter((set) => set.exerciseId === exercise.id)
-      .map((set) => ({ setType: set.setType, loadType: set.loadType, reps: set.reps, weightKg: set.weightKg, rir: set.rir, rpe: set.rpe, durationS: set.durationS })),
+      .map((set) => ({ setType: set.setType, loadType: set.loadType, reps: set.reps, weightKg: set.weightKg, rir: set.rir, rpe: set.rpe, durationS: set.durationS, ...(set.distanceM !== null ? { distanceM: set.distanceM } : {}) })),
   }));
 }
 

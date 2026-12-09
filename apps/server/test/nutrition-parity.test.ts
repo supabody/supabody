@@ -370,7 +370,7 @@ describe("saved meals", () => {
     expect(logged.meal.items.map((item: any) => item.sources)).toEqual(["label", "estimate"]);
     await expect(call("log_meal", { savedMealName: "Usual", at: `${ago(3)}T07:00` })).rejects.toThrow(/No saved meal is named "Usual"/);
     await expect(call("log_meal", { savedMealId: saved.id, savedMealName: "Usual breakfast" })).rejects.toThrow(/not both/);
-    await expect(call("log_meal", { totals: macros(1), servings: 2 })).rejects.toThrow(/only apply when logging a saved meal/);
+    await expect(call("log_meal", { totals: macros(1), servings: 2 })).rejects.toThrow(/only apply when logging or planning a saved meal/);
     await expect(call("log_meal", { savedMealId: saved.id, leaveOut: ["Cream"] })).rejects.toThrow(/no item named "Cream"/);
 
     // A change of name only: items stay. A change of items only: name, type and note stay.

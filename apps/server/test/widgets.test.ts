@@ -3,7 +3,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { WIDGETS, WIDGET_KEYS, WIDGET_META_KEY, WIDGET_MIME_TYPE, type WidgetKey, defaultProfile, widgetUri } from "@supabody/shared";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { plannedMeals } from "../src/db/schema/index.js";
 import { addDays, localDateInZone } from "../src/ingest/time.js";
 import type { ToolContext } from "../src/mcp/context.js";
 import { READ_ONLY_CONNECTION } from "../src/mcp/context.js";
@@ -28,6 +30,9 @@ const TOOL_WIDGETS: Record<string, { widget: WidgetKey; fromWidget: boolean }> =
   get_nutrition_summary: { widget: "nutrition-summary", fromWidget: false },
   log_meal: { widget: "meal-logged", fromWidget: false },
   update_meal: { widget: "meal-logged", fromWidget: false },
+  confirm_planned_meal: { widget: "meal-logged", fromWidget: false },
+  get_meal_plan: { widget: "meal-plan", fromWidget: false },
+  plan_meal: { widget: "meal-plan", fromWidget: false },
   get_goal_progress: { widget: "goal-progress", fromWidget: false },
   get_nutrition_trends: { widget: "nutrition-trends", fromWidget: true },
   get_weight_trend: { widget: "weight-trend", fromWidget: true },
@@ -339,6 +344,17 @@ describe.runIf(process.env.WRITE_WIDGET_FIXTURES === "1")("widget fixtures", () 
     save("weight-trend", await tool("get_weight_trend", { range: "90d" }));
     save("nutrition-digest-day", await tool("get_nutrition_digest", { period: "yesterday" }));
     save("nutrition-digest-range", await tool("get_nutrition_digest", { period: "last_7_days" }));
+    const planned = await tool("plan_meal", {
+      meals: [
+        { plannedFor: `${today}T19:00`, mealType: "dinner", name: "Salmon with potatoes", items: [{ name: "Salmon with potatoes", quantity: 400, unit: "g", energyKcal: 680, proteinG: 42, carbsG: 55, fatG: 30, fibreG: 7, sugarG: 6, addedSugarG: 0, saturatedFatG: 6, sodiumMg: 700 }] },
+        { plannedFor: addDays(today, 1), mealType: "lunch", name: "Chicken, rice and vegetables", totals: { energyKcal: 720, proteinG: 48, carbsG: 78, fatG: 20 } },
+        { plannedFor: addDays(today, 2), name: "Pasta", totals: { energyKcal: 800, proteinG: 25, carbsG: 130, fatG: 15 } },
+      ],
+    });
+    save("meal-plan-planned", planned);
+    // The third plan's day has passed without it being logged.
+    await t.db.update(plannedMeals).set({ plannedDate: addDays(today, -2) }).where(eq(plannedMeals.id, (planned.structuredContent as any).plannedIds[2]));
+    save("meal-plan", await tool("get_meal_plan"));
 
     // The same views for someone who has logged nothing and set no goals.
     const empty = await assistant("widgets-fixtures-empty@example.com");
@@ -348,6 +364,7 @@ describe.runIf(process.env.WRITE_WIDGET_FIXTURES === "1")("widget fixtures", () 
     save("empty-nutrition-trends", await bare("get_nutrition_trends"));
     save("empty-weight-trend", await bare("get_weight_trend"));
     save("empty-nutrition-digest", await bare("get_nutrition_digest"));
+    save("empty-meal-plan", await bare("get_meal_plan"));
     save("meal-logged-no-goals", await bare("log_meal", { name: "Sandwich", totals: { energyKcal: 430 } }));
   }, 120_000);
 });

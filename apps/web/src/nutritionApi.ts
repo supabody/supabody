@@ -77,3 +77,35 @@ export interface NutritionTrend {
   today: string;
   days: NutritionDay[];
 }
+
+/** A meal on the meal plan (/api/data/nutrition/planned). It counts in no total until the assistant logs it. */
+export interface PlannedMeal {
+  id: string;
+  date: string;
+  /** Local "HH:MM"; null for sometime that day. */
+  time: string | null;
+  mealType: MealType;
+  name: string;
+  note: string | null;
+  /** missed: still planned and its day has passed. logged: confirmed and now an ordinary meal. */
+  state: "planned" | "logged" | "missed";
+  itemised: boolean;
+  totals: NutrientValues;
+  incomplete: HeadlineNutrient[];
+  items: Array<{ name: string; quantity: number | null; unit: string | null }>;
+}
+export interface MealPlanDay {
+  date: string;
+  meals: PlannedMeal[];
+  /** From today on: what is logged plus what is still planned, against that day's goals. */
+  projection: (NutritionDay & { lines: GoalLine[] }) | null;
+}
+export interface MealPlanView {
+  from: string;
+  to: string;
+  today: string;
+  alcohol: AlcoholSetting;
+  days: MealPlanDay[];
+  /** Plans from the last 7 days that were never logged, outside the range shown. */
+  missed: PlannedMeal[];
+}

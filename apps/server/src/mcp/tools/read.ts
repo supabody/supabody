@@ -306,7 +306,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
   defineTool(server, ctx, z, {
     name: "list_changes",
     title: "List changes made by assistants",
-    description: "Lists recent changes made to the user's data through AI assistants, newest first, each with an id that undo_change accepts.",
+    description: "Lists recent changes made to the user's data through AI assistants, and the user's own strength-training changes in the Supabody app (by: \"app\"), newest first, each with an id that undo_change accepts.",
     access: "read",
     input: { limit: z.number().int().min(1).max(100).optional().describe("Maximum number to return (default 20).") },
     run: async ({ limit }) => {
@@ -316,6 +316,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
           id: row.id,
           at: row.at.toISOString(),
           tool: row.tool,
+          by: row.actor === "web" ? "app" : "assistant",
           action: row.action,
           entityType: row.entityType,
           entityId: row.entityId,

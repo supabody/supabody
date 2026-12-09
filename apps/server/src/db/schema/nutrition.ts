@@ -143,6 +143,40 @@ export const savedMeals = pgTable(
   (t) => [index("saved_meals_user_idx").on(t.userId, t.name)],
 );
 
+export const PLANNED_MEAL_STATUSES = ["planned", "logged"] as const;
+export type PlannedMealStatus = (typeof PLANNED_MEAL_STATUSES)[number];
+
+/**
+ * A meal put on the calendar ahead of time. Never an event: it is in no total, goal line, trend or
+ * listing until confirm_planned_meal logs it as a meal. "Missed" (still planned, date before today)
+ * is derived at read time; housekeeping removes rows a week past their date.
+ */
+export const plannedMeals = pgTable(
+  "planned_meals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userRef(),
+    plannedDate: date("planned_date", { mode: "string" }).notNull(),
+    /** Local "HH:MM", or null for sometime that day. */
+    plannedTime: text("planned_time"),
+    mealType: text("meal_type").$type<MealType>().notNull().default("other"),
+    name: text("name").notNull(),
+    note: text("note"),
+    itemised: boolean("itemised").notNull().default(true),
+    savedMealId: uuid("saved_meal_id").references(() => savedMeals.id, { onDelete: "set null" }),
+    items: jsonb("items").$type<SavedMealItem[]>().notNull(),
+    status: text("status").$type<PlannedMealStatus>().notNull().default("planned"),
+    loggedEventId: uuid("logged_event_id").references(() => events.id, { onDelete: "set null" }),
+    idempotencyKey: text("idempotency_key"),
+    createdAt: tz("created_at").notNull().defaultNow(),
+    updatedAt: tz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("planned_meals_user_date_idx").on(t.userId, t.plannedDate),
+    uniqueIndex("planned_meals_user_key_idx").on(t.userId, t.idempotencyKey),
+  ],
+);
+
 /** Daily targets, with history so earlier days keep the targets that applied then. */
 export const nutritionGoals = pgTable(
   "nutrition_goals",

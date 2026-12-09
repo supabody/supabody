@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { serveStatic } from "@hono/node-server/serve-static";
+import { exerciseMediaDir } from "./exercises/library.js";
 import { sql } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
@@ -28,6 +29,7 @@ import { nutritionRoutes } from "./api/nutrition.js";
 import { nutritionInsightRoutes } from "./api/nutrition-insights.js";
 import { createFoodLookup } from "./nutrition/foods.js";
 import { planRoutes } from "./api/planning.js";
+import { strengthRoutes } from "./api/strength.js";
 import { bodyRoutes } from "./api/body.js";
 import { bodyHistoryRoutes } from "./api/body-history.js";
 import { nutritionHistoryRoutes } from "./api/nutrition-history.js";
@@ -100,7 +102,7 @@ export function createApp(deps: { db: Db; auth: Auth; config: Config; jobs: Jobs
   app.get("/api/config", (c) => c.json({ signInMethods: signInMethods(config), source: config.source }));
 
   const authed = requireUser(auth);
-  for (const prefix of ["/api/account", "/api/profile", "/api/consents", "/api/imports", "/api/data", "/api/connections", "/api/plan"]) {
+  for (const prefix of ["/api/account", "/api/profile", "/api/consents", "/api/imports", "/api/data", "/api/connections", "/api/plan", "/api/strength"]) {
     app.use(prefix, authed);
     app.use(`${prefix}/*`, authed);
   }
@@ -121,10 +123,19 @@ export function createApp(deps: { db: Db; auth: Auth; config: Config; jobs: Jobs
   app.route(SHORTCUT_API, appleHealthShortcutRoutes({ db, config, providers }));
   app.route("/api/connections", connectionRoutes(providers));
   app.route("/api/plan", planRoutes(db));
+  app.route("/api/strength", strengthRoutes(db, deps.planning));
   app.route("/api/webhooks", webhookRoutes(providers, config));
   app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
   app.use("/plugins/*", cors({ origin: "*" }));
   app.route("/plugins", pluginRoutes(config));
+
+  // Pictures of the exercise library (data/exercises/wger/media): fixed files, cached for a week.
+  app.use("/exercise-media/*", async (c, next) => {
+    await next();
+    if (c.res.ok) c.header("cache-control", "public, max-age=604800");
+  });
+  app.use("/exercise-media/*", serveStatic({ root: exerciseMediaDir(), rewriteRequestPath: (p) => p.replace(/^\/exercise-media/, "") }));
+  app.get("/exercise-media/*", (c) => c.json({ error: "not_found" }, 404));
 
   // In production the built web app is served by this process; unknown paths fall
   // back to index.html so client-side routes work on reload.

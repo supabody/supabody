@@ -1,5 +1,5 @@
 import {
-  ALCOHOL_UNIT_NAMES, type GoalLine, HEADLINE_KEYS, type HeadlineNutrient, type NutrientSources, type NutrientValues, OTHER_NUTRIENTS, OTHER_NUTRIENT_CODES, type OtherNutrientValues,
+  ALCOHOL_UNIT_NAMES, type GoalLine, HEADLINE_KEYS, type MealType, type HeadlineNutrient, type NutrientSources, type NutrientValues, OTHER_NUTRIENTS, OTHER_NUTRIENT_CODES, type OtherNutrientValues,
   STATED_SOURCES, alcoholDrinks,
 } from "@supabody/shared";
 import { z } from "zod";
@@ -8,10 +8,11 @@ import type { MealRecord } from "../../ingest/nutrition.js";
 import { parseUserTime, zoneOffsetSeconds } from "../../ingest/time.js";
 import type { FoodFacts, FoodLookup } from "../../nutrition/foods.js";
 import {
-  type CheckedMeal, MAX_ITEMS_PER_MEAL, NUTRIENT_LIMITS, NutritionRuleError, type StatedSources, compactSources, labelGiven, labelsFromSavedMeal, mealSources,
+  type CheckedMeal, MAX_ITEMS_PER_MEAL, MAX_SERVINGS, NUTRIENT_LIMITS, NutritionRuleError, type StatedSources, checkMealItems, compactSources, labelGiven, labelsFromSavedMeal,
+  mealSources,
 } from "../../nutrition/meal-rules.js";
 import { ProviderError } from "../../providers/http.js";
-import { type Meal, type NutrientTotals, type UserFood, getNutritionDays, getUserFood } from "../../read/nutrition.js";
+import { type Meal, type NutrientTotals, type UserFood, getNutritionDays, getUserFood, listSavedMeals } from "../../read/nutrition.js";
 import { mealLabel } from "../../read/nutrition-search.js";
 import { type ToolContext, ToolError } from "../context.js";
 
@@ -93,6 +94,34 @@ export type TotalsInput = z.infer<typeof totalsInput>;
 /** A reference to one item of a saved meal: its position (1 = first) or its exact name. */
 export const itemRef = z.union([z.number().int().min(1).max(MAX_ITEMS_PER_MEAL), z.string().min(1).max(160)]);
 export type ItemRef = z.infer<typeof itemRef>;
+
+/** What a meal holds, as log_meal and plan_meal take it: items, totals, or a saved meal with its portion. */
+export const mealContentShape = {
+  items: itemsInput.optional().describe("The foods in the meal."),
+  totals: totalsInput.optional(),
+  savedMealId: uuid.optional().describe("Use this saved meal."),
+  savedMealName: z.string().min(1).max(120).optional().describe("Use the saved meal with exactly this name (upper and lower case do not matter)."),
+  servings: z.number().positive().max(MAX_SERVINGS).optional().describe("With a saved meal: how many servings (default 1)."),
+  itemAmounts: z
+    .array(z.object({ item: itemRef.describe("The item's number in the saved meal (1 = first) or its exact name."), quantity: z.number().positive().max(100_000).describe("The amount this time, in the item's saved unit.") }))
+    .min(1)
+    .max(MAX_ITEMS_PER_MEAL)
+    .optional()
+    .describe("With a saved meal: items in another amount than saved. Their figures are scaled to the amount; servings does not apply to them."),
+  leaveOut: z.array(itemRef).min(1).max(MAX_ITEMS_PER_MEAL).optional().describe("With a saved meal: items left out this time, by number or exact name."),
+};
+export type MealContentInput = { [K in keyof typeof mealContentShape]?: z.infer<(typeof mealContentShape)[K]> } & { name?: string | undefined; mealType?: MealType | undefined };
+
+/** A meal's content worked out from what the assistant sent, checked against the rules. */
+export interface ResolvedMeal {
+  items: SavedMealItem[];
+  itemised: boolean;
+  savedMealId: string | null;
+  name: string | undefined;
+  mealType: MealType | undefined;
+  /** Null for a saved meal: it was checked when it was saved. */
+  checked: CheckedMeal | null;
+}
 
 export const compact = (values: object) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== undefined));
 export const toNutrients = (input: Partial<Record<HeadlineNutrient, number | null | undefined>>): NutrientValues =>
@@ -366,6 +395,35 @@ export function createNutritionKit(ctx: ToolContext, foods: FoodLookup) {
     };
   }
 
+  async function resolveMealContent(input: MealContentInput): Promise<ResolvedMeal> {
+    const savedRef = input.savedMealId !== undefined || input.savedMealName !== undefined;
+    if (input.savedMealId !== undefined && input.savedMealName !== undefined) throw new ToolError("Give savedMealId or savedMealName, not both.");
+    if ([input.items !== undefined, input.totals !== undefined, savedRef].filter(Boolean).length !== 1) throw new ToolError("Give exactly one of items, totals, or a saved meal (savedMealId or savedMealName).");
+    if (!savedRef && (input.servings !== undefined || input.itemAmounts !== undefined || input.leaveOut !== undefined)) {
+      throw new ToolError("servings, itemAmounts and leaveOut only apply when logging or planning a saved meal. For other meals give each item's quantity directly.");
+    }
+    if (savedRef) {
+      const all = await listSavedMeals(db, userId);
+      const saved = input.savedMealId ? all.find((meal) => meal.id === input.savedMealId) : all.find((meal) => meal.name.trim().toLowerCase() === input.savedMealName!.trim().toLowerCase());
+      if (!saved) {
+        throw new ToolError(
+          input.savedMealId
+            ? "No saved meal with that id. Call get_food_library to see the user's saved meals."
+            : `No saved meal is named "${input.savedMealName}". Call get_food_library (or search_meals) to find the exact name, or give the meal's items.`,
+        );
+      }
+      // Checked when it was saved; leaving items out cannot break a rule.
+      const items = portionSavedMeal(saved, input.servings ?? 1, input.itemAmounts ?? [], input.leaveOut ?? []);
+      return { items, itemised: saved.itemised, savedMealId: saved.id, name: input.name ?? saved.name, mealType: input.mealType ?? saved.mealType ?? undefined, checked: null };
+    }
+    if (input.items) {
+      const items = await resolveItems(input.items);
+      return { items, itemised: true, savedMealId: null, name: input.name, mealType: input.mealType, checked: rules(() => checkMealItems(items, { itemised: true })) };
+    }
+    const items = [totalsItem(input.name, input.totals!)];
+    return { items, itemised: false, savedMealId: null, name: input.name, mealType: input.mealType, checked: rules(() => checkMealItems(items, { itemised: false })) };
+  }
+
   async function dayAfter(date: string) {
     const [day] = await getNutritionDays(db, userId, date, date);
     return day ? { date, meals: day.meals, ...presentTotals(day), ...(day.waterMl === null ? {} : { waterMl: day.waterMl }) } : { date, meals: 0, totals: {} };
@@ -385,5 +443,5 @@ export function createNutritionKit(ctx: ToolContext, foods: FoodLookup) {
     };
   }
 
-  return { alcohol, hidden, shown, presentTotals, presentFood, presentItem, presentItems, presentMeal, presentLines, foodFacts, resolveItem, resolveItems, totalsItem, dayAfter, afterSave };
+  return { alcohol, hidden, shown, presentTotals, presentFood, presentItem, presentItems, presentMeal, presentLines, foodFacts, resolveItem, resolveItems, totalsItem, resolveMealContent, dayAfter, afterSave };
 }

@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { strengthExercises, strengthSets, workoutCurves } from "../db/schema/index.js";
+import { strengthExercises, strengthSessions, strengthSets, workoutCurves } from "../db/schema/index.js";
 
 /** Export sections for the training tables: strength exercises with their sets, and the best efforts computed per workout. */
 export async function trainingExport(db: Db, userId: string): Promise<Record<string, unknown>> {
@@ -9,11 +9,13 @@ export async function trainingExport(db: Db, userId: string): Promise<Record<str
   const setsByExercise = new Map<string, typeof sets>();
   for (const set of sets) setsByExercise.set(set.exerciseId, [...(setsByExercise.get(set.exerciseId) ?? []), set]);
   const curves =await db.select().from(workoutCurves).where(eq(workoutCurves.userId, userId));
+  const sessions = await db.select().from(strengthSessions).where(eq(strengthSessions.userId, userId)).orderBy(asc(strengthSessions.startedAt));
   return {
     strengthExercises: exercises.map(({ userId: _owner, ...exercise }) => ({
       ...exercise,
       sets: (setsByExercise.get(exercise.id) ?? []).map(({ userId: _setOwner, exerciseId: _exercise, ...set }) => set),
     })),
     workoutBestEfforts: curves.map(({ userId: _owner, ...row }) => row),
+    strengthSessions: sessions.map(({ userId: _owner, ...row }) => row),
   };
 }

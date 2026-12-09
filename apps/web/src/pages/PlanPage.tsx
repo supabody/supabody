@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { SERIES, Stat, TrendChart } from "../charts.js";
 import { dateLabel, distance, duration, hoursMinutes, sportName } from "../format.js";
 import { LABELS } from "../labels.js";
@@ -59,7 +60,9 @@ export function PlanPage() {
         <section className="card empty">
           <h2>No training plan yet</h2>
           <p>Your assistant builds the plan with you. Ask it, for example, “plan my next four weeks towards my race”. Planned workouts then show on the calendar below.</p>
-          <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>
+          <p className="hint">
+            Runs, rides and other endurance workouts are changed through your assistant, so there is one record of who changed what. Strength workouts you can also set up, change, skip and move here: <Link to="/plan/new">plan a strength workout</Link>.
+          </p>
         </section>
         <PlanCalendar />
         <GoalList goals={goals} />
@@ -89,7 +92,9 @@ export function PlanPage() {
         </p>
       )}
       {plan.notes && <p>{plan.notes}</p>}
-      <p className="hint">Your assistant writes the plan; ask it to add, move or skip a workout.</p>
+      <p className="hint">
+        Your assistant writes the plan; ask it to add, move or skip a workout. Strength workouts you can also change, skip and move yourself, or <Link to="/plan/new">plan one here</Link>.
+      </p>
 
       <PlanCalendar />
 

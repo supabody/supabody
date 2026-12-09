@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Builds or adjusts the user's training plan in Supabody (goals, weeks of planned workouts with structured steps, and sending them to their devices). Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
+description: Builds or adjusts the user's training plan in Supabody (goals, weeks of planned workouts with structured steps, and sending them to their devices) and their meal plan (meals put on the calendar ahead of time). Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, to plan their meals, or asks what is on the plan.
 ---
 
 # Planning training
@@ -28,10 +28,22 @@ Writing the plan:
 
 Adjusting:
 
-- Move or skip with `update_planned_workout` and give the reason; do not delete history. `get_plan_compliance` shows planned against done, and `get_plan` shows each week's target beside the load actually trained.
+- Strength sessions: give `strength` (exercises with `exerciseId` from `search_exercises`, sets, rest, supersets) instead of steps.
+- Move or skip with `move_planned_workout` or `skip_planned_workout` and give the reason; do not delete history. Leave days the user changed in the app (`userModified`) alone unless they ask. `get_plan_compliance` shows planned against done, and `get_plan` shows each week's target beside the load actually trained.
 - When weeks fall well short of their targets, or readiness keeps saying take it easy, lower the coming targets (generate them again from today, or edit them) rather than squeezing missed work in.
 - When the user is ill, injured or reports symptoms, reduce or pause the plan and suggest a doctor where appropriate. This is training guidance, not medical advice.
 
 Devices: `push_planned_workouts` shows where planned workouts are sent. Ask before switching a service on, and pass on any warnings about steps that were rewritten.
 
 Finish by saying in two or three lines what you wrote or changed. Every change returns a `changeId` that `undo_change` reverses.
+
+# Planning meals
+
+When the user asks to plan their meals:
+
+1. `get_current_time`, `get_food_library` and `search_meals` for what they eat often, and `get_nutrition_goals`. `get_meal_plan` shows what is already planned.
+2. Plan the meals the user names. Do not invent a menu: when they want ideas, ask what they like and stay with foods they chose.
+3. `plan_meal` with all the meals in one call (up to 30), each with its date and, when the user gave one, a time. Use saved meals by name where they fit; otherwise describe the meal as for `log_meal`, with every figure's `source`.
+4. Read back the plan from the result: per day what is planned and the projection against their goals, as figures. Do not call a day good or bad.
+
+Later, when the user says they had a planned meal, `confirm_planned_meal` logs it. Plans listed under `missed` were never logged: ask whether they had them, and confirm or delete them. `update_planned_meal` moves or renames a plan; `delete_planned_meal` removes it.

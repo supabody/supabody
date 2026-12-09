@@ -344,7 +344,7 @@ export function registerImportExportTools(server: McpServer, ctx: ToolContext): 
         { name: "CSV files (ZIP)", for: "Spreadsheets and other apps. One CSV file per kind of record and a README.txt that explains every file and column." },
         { name: "JSON", for: "Programs. One file with the same data." },
       ],
-      holds: "The account and profile, consents, connections (without keys or tokens), workouts with their recordings, sleep, daily values and measurements, meals with every item and where each figure came from, water, saved meals, custom foods, goals, the training plan, notes, and the record of changes made by assistants.",
+      holds: "The account and profile, consents, connections (without keys or tokens), workouts with their recordings, sleep, daily values and measurements, meals with every item and where each figure came from, water, saved meals, custom foods, planned meals, goals, the training plan, notes, and the record of changes made by assistants.",
       csvFiles: EXPORT_FILE_NOTES,
       importingBack: "food_diary.csv in the ZIP is the food diary as one table. preview_meal_import and import_meals read it back, into this or another Supabody account.",
       note: "Deleting the account is on the same page. Neither can be done through an assistant.",

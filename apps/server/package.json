@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate-cli.ts",
-    "plugins:build": "tsx src/plugins/write-cli.ts"
+    "plugins:build": "tsx src/plugins/write-cli.ts",
+    "exercises:update": "tsx src/exercises/update-cli.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.29",

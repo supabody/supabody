@@ -17,7 +17,7 @@ const DASH = "–";
 const day = (date: string | number) => dateLabel(String(date), "short");
 const amount = (value: number | null | undefined, unit: string, digits = 0) =>
   value === null || value === undefined ? DASH : `${value.toLocaleString(undefined, { maximumFractionDigits: digits })} ${unit}`;
-const MEAL_NAMES: Record<Meal["mealType"], string> = {
+export const MEAL_NAMES: Record<Meal["mealType"], string> = {
   breakfast: "Breakfast", second_breakfast: "Second breakfast", lunch: "Lunch", afternoon_snack: "Afternoon snack", dinner: "Dinner", supper: "Supper", pre_workout: "Before training",
   post_workout: "After training", snack: "Snack", drink: "Drink", other: "Meal",
 };
@@ -58,7 +58,7 @@ function MealSources({ meal }: { meal: Meal }) {
   );
 }
 
-function statusText(line: GoalLine): string {
+export function statusText(line: GoalLine): string {
   const unit = line.unit;
   switch (line.status) {
     case "reached":
@@ -288,19 +288,23 @@ export function NutritionPage({ initialDate }: { initialDate?: string | undefine
 
   if (latestEntryDate === null && goals === null) {
     return (
-      <section className="card empty">
-        <h2>No nutrition data yet</h2>
-        <p>Meals, water and daily targets show up here once your AI assistant logs them. Tell it what you ate, for example “I had porridge with milk and a banana for breakfast”, or send it a photo of a label.</p>
-        <ul>
-          <li>
-            <Link to="/settings/assistant">Connect your AI assistant</Link> if you have not yet.
-          </li>
-          <li>
-            Switch on “Nutrition” under <Link to="/settings/privacy">Privacy and data</Link>, so Supabody is allowed to store it.
-          </li>
-        </ul>
-        <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>
-      </section>
+      <>
+        {/* The tabs stay: a meal plan can exist before anything is logged. */}
+        <NutritionNav />
+        <section className="card empty">
+          <h2>No nutrition data yet</h2>
+          <p>Meals, water and daily targets show up here once your AI assistant logs them. Tell it what you ate, for example “I had porridge with milk and a banana for breakfast”, or send it a photo of a label.</p>
+          <ul>
+            <li>
+              <Link to="/settings/assistant">Connect your AI assistant</Link> if you have not yet.
+            </li>
+            <li>
+              Switch on “Nutrition” under <Link to="/settings/privacy">Privacy and data</Link>, so Supabody is allowed to store it.
+            </li>
+          </ul>
+          <p className="hint">Nothing can be typed in here by hand: changes are made through your assistant, so there is one record of who changed what.</p>
+        </section>
+      </>
     );
   }
 
@@ -372,6 +376,7 @@ export function NutritionNav() {
       items={[
         { to: "/nutrition", label: "By day" },
         { to: "/nutrition/history", label: "History" },
+        { to: "/nutrition/plan", label: "Food plan" },
       ]}
     />
   );
