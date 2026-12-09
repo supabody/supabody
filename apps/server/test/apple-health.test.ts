@@ -326,7 +326,7 @@ describe("Apple Health: nutrition totals for the phone", () => {
     await assistant.call("log_meal", { at: `${day(-2)}T12:30`, name: "Lunch", totals: { energyKcal: 650, proteinG: 40, carbsG: 70, fatG: 20, fibreG: 8, sugarG: 12, addedSugarG: 4, alcoholG: 10 } });
     await assistant.call("log_meal", { at: `${day(-2)}T08:00`, name: "Coffee", items: [{ name: "Coffee", energyKcal: 5, proteinG: 0, carbsG: 0, fatG: 0, caffeineMg: 95 }] });
     await assistant.call("log_water", { at: `${day(-2)}T09:00`, volumeMl: 500 });
-    await assistant.call("log_meal", { at: `${today}T08:00`, name: "Breakfast", totals: { energyKcal: 400 } });
+    await assistant.call("log_meal", { at: `${today}T00:00`, name: "Breakfast", totals: { energyKcal: 400 } });
     await enable(user.api, { enabled: true, includeWater: false, backfillDays: 7 });
 
     const first = await user.call("/nutrition?mode=auto");

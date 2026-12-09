@@ -10,8 +10,10 @@ Read the relevant section before starting a phase.
 ## Commands
 
 ```
+pnpm dev:setup    # set up (.env, packages, database, migrations), then run the app
 pnpm db:up        # start the development Postgres (port 5437)
-pnpm dev          # server on :3000, web app on :5173 (proxying /api)
+pnpm dev          # server on :3000, web app on :5173 (proxying the server's paths); open :5173
+pnpm dev:tunnel   # the app on a temporary public HTTPS address, for claude.ai and other remote assistants
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build && pnpm e2e   # browser tests against the built app
 ```

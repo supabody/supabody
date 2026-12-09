@@ -92,6 +92,23 @@ custom connector with the address `https://supabody.com/mcp`.
 Assistants that can run scheduled tasks can send a daily update using the `check_in` tool; see
 [scheduled-check-ins.md](scheduled-check-ins.md).
 
+## Testing with a local server
+
+For development, an assistant can connect to Supabody running on your computer and sign up there
+like a new user. Start the app with `pnpm dev:setup` (or `pnpm dev`), which serves everything at
+`http://localhost:5173`. Sign-in links are printed in that terminal until SMTP is configured.
+
+- **Claude Code, Codex, Gemini CLI** run on your computer and can use localhost:
+  `claude mcp add --transport http supabody-dev http://localhost:5173/mcp`, then `/mcp` in Claude
+  Code to sign in. A browser opens on the sign-in page; use any email address and open the link from
+  the terminal.
+- **claude.ai, Claude Desktop, ChatGPT** connect from their own servers, which cannot reach your
+  localhost. Run `pnpm dev:tunnel` instead. It opens a temporary public HTTPS address through a
+  Cloudflare quick tunnel (no account needed; it uses `cloudflared` if installed, otherwise its
+  Docker image on Linux), runs the app on it and prints a link that adds the connector to Claude.
+  Anyone who learns the address can reach your server while it runs. The address changes each run,
+  so remove the old connector first.
+
 ## For maintainers
 
 - The plugins are generated from `plugins/src` by `apps/server/src/plugins/bundles.ts`. After a

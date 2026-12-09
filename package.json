@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
+    "dev:setup": "node scripts/dev.mjs setup",
+    "dev:tunnel": "node scripts/dev.mjs tunnel",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",

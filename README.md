@@ -40,16 +40,19 @@ with `git pull && ./docker/setup.sh`. Details: [docs/self-hosting.md](docs/self-
 
 ## Development
 
-Requires Node 24, pnpm (via `corepack enable`) and Docker.
+Requires Node 24 and Docker. One command sets everything up and starts the app: it creates `.env`,
+installs packages (fetching pnpm if needed), starts and migrates the development database, and runs
+the server and web app. Run it again any time; finished steps are skipped.
 
 ```
-cp .env.example .env
-pnpm install
-pnpm db:up
-pnpm dev
+node scripts/dev.mjs setup      # or: pnpm dev:setup
 ```
 
-Open http://localhost:5173. Sign-in links are printed in the server output until SMTP is configured.
+Open http://localhost:5173. Sign-in links are printed in the output until SMTP is configured. Later,
+`pnpm dev` starts the app alone.
+
+To sign up and connect from an assistant against your local server, see
+[Testing with a local server](docs/assistants.md#testing-with-a-local-server).
 
 ```
 pnpm lint && pnpm typecheck && pnpm test   # unit and integration tests

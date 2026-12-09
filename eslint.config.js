@@ -12,4 +12,6 @@ export default tseslint.config(
       "no-console": ["error", { allow: ["log", "warn", "error"] }],
     },
   },
+  // Plain Node scripts outside the packages.
+  { files: ["scripts/**/*.mjs"], languageOptions: { globals: { process: "readonly", console: "readonly", setTimeout: "readonly", clearTimeout: "readonly", URL: "readonly" } } },
 );
