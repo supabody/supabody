@@ -63,3 +63,31 @@ test("every page links to the source of the running version (AGPL-3.0, section 1
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Source code" })).toBeVisible();
   await noSidewaysScroll(page);
 });
+
+test("the sign-in page fits a desktop window without scrolling", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "phones may scroll");
+  await page.goto("/");
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toContainText("open source under AGPL-3.0.");
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+});
+
+test("the sign-in page stays light when the device prefers dark, and the app after it does not", async ({ page }, testInfo) => {
+  const colours = async () => {
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    return Promise.all(
+      ['[data-slot="card"]', '[data-slot="input"]', "h1"].map((selector) =>
+        page.locator(selector).evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(el).color}`),
+      ),
+    );
+  };
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const light = await colours();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  expect(await colours()).toEqual(light);
+
+  await signIn(page, `e2e-scheme-${testInfo.project.name}@example.com`);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("light dark");
+});

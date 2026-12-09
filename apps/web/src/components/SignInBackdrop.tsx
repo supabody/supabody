@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import avif1024 from "../assets/sign-in/runners-1024.avif";
 import avif2048 from "../assets/sign-in/runners-2048.avif";
 import jpg1024 from "../assets/sign-in/runners-1024.jpg";
@@ -7,11 +7,20 @@ import jpg2048 from "../assets/sign-in/runners-2048.jpg";
 /**
  * The signed-out screen: a full-bleed photo of people running, with the sign-in card and
  * footer centred on top. The photo is decorative; the shade under it keeps text readable
- * in light and dark themes alike.
+ * on the photo. This page is always light, whatever the device prefers: the colours come from
+ * light-dark() in styles.css and from Tailwind's dark variant, and both follow
+ * data-color-scheme="light" on the document (index.css).
  */
 export function SignInBackdrop({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.colorScheme = "light";
+    return () => {
+      delete root.dataset.colorScheme;
+    };
+  }, []);
   return (
-    <div className="relative isolate flex min-h-svh flex-col items-center justify-center px-4 py-8">
+    <div className="relative isolate flex min-h-svh overflow-hidden flex-col items-center justify-center px-4 py-8">
       <picture className="absolute inset-0 -z-20">
         <source type="image/avif" srcSet={`${avif1024} 1024w, ${avif2048} 2048w`} sizes="100vw" />
         <img
@@ -21,7 +30,7 @@ export function SignInBackdrop({ children }: { children: ReactNode }) {
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full object-cover object-[65%_center]"
+          className="block h-full w-full object-cover object-[65%_center]"
         />
       </picture>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/30 via-black/15 to-black/60" />

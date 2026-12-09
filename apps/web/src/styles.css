@@ -29,6 +29,7 @@
   font-family: var(--font-text);
   line-height: 1.5;
 }
+:root[data-color-scheme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 h1, h2, h3 { font-family: var(--font-heading); }

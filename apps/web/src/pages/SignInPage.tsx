@@ -34,7 +34,7 @@ export function SignInPage() {
           {!magicLink.isSuccess && (
             <CardDescription className="flex flex-col gap-3">
               <span>
-                Sign in or create an account in Supabody. We send an email to your inbox with a one-time link that signs you in. If you don't already have an account, one is created for you automatically.
+                Enter your email and we send you a one-time link to sign in. New to Supabody? We create your account automatically.
               </span>
               {isAssistantSignIn && <span>Next, you choose what your assistant may access.</span>}
             </CardDescription>

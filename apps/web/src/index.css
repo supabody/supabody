@@ -13,6 +13,16 @@
 @import "./history.css" layer(base);
 @import "./plan.css" layer(base);
 
+/* Dark styles follow the device, except on a page that pins itself light with
+   data-color-scheme="light" on <html> (the sign-in page). styles.css does the same for light-dark(). */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-color-scheme="light"]), :root:not([data-color-scheme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /*
  * shadcn/ui colour names, mapped onto the palette in styles.css so components and the existing
  * pages share one look in light and dark. Two names differ in meaning: in shadcn, "muted" and

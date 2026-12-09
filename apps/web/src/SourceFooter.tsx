@@ -16,8 +16,8 @@ export function SourceFooter({ compact = false }: { compact?: boolean }) {
         Supabody is free forever and{" "}
         <a href={href} rel="noopener" title={source.commit ? `Source code (${source.commit.slice(0, 7)})` : "Source code"}>
           open source
-        </a>
-        .
+        </a>{" "}
+        under AGPL-3.0.
       </footer>
     );
   return (
