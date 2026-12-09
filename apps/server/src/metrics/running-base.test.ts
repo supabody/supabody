@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../ingest/time.js";
-import { estimateRaceRange } from "./race.js";
+import { estimateRaceRange, vickersMarathon } from "./race.js";
 import { type Run, criticalSpeed, runningBase, typicalSpeed } from "./running-base.js";
 
 // A Wednesday, so the current week has begun.
@@ -53,6 +53,14 @@ describe("critical speed", () => {
 });
 
 describe("race range", () => {
+  it("follows the published Vickers–Vertosick example", () => {
+    // A 10 km in 52:00 with 30 miles a week: about 4 h 15 min (docs/research/running-plans.md, section 7).
+    expect(vickersMarathon({ distanceM: 10_000, timeS: 3120 }, 30 * 1609.344) / 60).toBeCloseTo(254.8, 0);
+    const range = estimateRaceRange(42_195, [{ distanceM: 10_000, timeS: 3120, activityId: "a", date: "2026-11-20" }], 30 * 1609.344)!;
+    expect(range.fastS / 60).toBeCloseTo(239.2, 0); // Riegel with 1.06
+    expect(range.slowS / 60).toBeCloseTo(254.8, 0);
+  });
+
   const efforts = [{ distanceM: 10_000, timeS: 3000, activityId: "a", date: "2026-11-20" }];
   it("widens the marathon range for low weekly volume", () => {
     const low = estimateRaceRange(42_195, efforts, 25_000)!;

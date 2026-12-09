@@ -1,18 +1,18 @@
 ---
 name: plan
-description: Builds or adjusts the user's training plan in Supabody: goals, weeks of planned workouts with structured steps, and sending them to their devices. Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
+description: Builds or adjusts the user's training plan in Supabody (goals, weeks of planned workouts with structured steps, and sending them to their devices). Use when the user asks for a training plan, to plan next week, to prepare for a race or event, to move, skip or change a planned workout, or asks what is on the plan.
 ---
 
 # Planning training
 
-Follow the coach skill for how to read Supabody. Then:
+Follow the coach skill for how to read Supabody. For a running race or running goal, also follow the running-plan skill: it says what goes into a good running plan. Then:
 
 1. `get_overview`, `list_notes` and `list_goals`. If the user names an event or target that is not there, add it with `set_goal` (date, sport, distance, priority).
 2. Know where they stand before planning: `get_training_load` for the last 42 days, `list_activities` for the last 4 weeks, `get_athlete_settings` (structured targets need thresholds; if they are missing, offer to set them, using `get_best_efforts` as evidence), and `get_metric_trends`.
 3. Ask what you do not know and cannot read. Which days they can train and for how long goes in `set_availability` (`get_overview` shows it when set); equipment, injuries and what they enjoy go in `save_note`.
 4. `list_plans` and `list_planned_workouts` for the coming weeks, so you build on what exists.
 
-For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` has an `estimatedTimeS` from their recent best efforts; use it to set realistic paces and to check that a target time is within reach.
+For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` and `get_running_base` give an `estimatedRangeS` (fast and slow end) from their recent best efforts and weekly running; use it to set realistic paces and to check that a target time is within reach. Weekly targets for a running goal also carry a running distance.
 
 Propose first, in plain words: the shape of the coming weeks (from the targets) and next week day by day. Write it only after the user agrees.
 
@@ -24,7 +24,7 @@ Writing the plan:
 - Past days and days with completed work are protected and come back in `protectedDays`. Do not override that unless the user asks.
 - Workouts on rest days or longer than the user has that day come back in `availabilityWarnings`. Move them unless the user agreed.
 - Fill each week to about its target load, with the long session on the user's `longSessionDay`.
-- Increase load gradually and keep easy days easy. Check `get_projected_load` after writing a block and adjust if form drops further than the user's history shows they tolerate.
+- Increase load gradually and keep easy days easy. Before writing, pass the drafts to `check_planned_workouts`; it flags long runs that jump, hard days back to back, missing lighter weeks or taper, and fitness rising too fast. `plan_workouts` returns the same flags as `guardrails`. Fix strong ones or tell the user why they are fine. Check `get_projected_load` after writing a block and adjust if form drops further than the user's history shows they tolerate.
 
 Adjusting:
 

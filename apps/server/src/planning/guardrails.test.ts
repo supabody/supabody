@@ -133,8 +133,12 @@ describe("guardrails on 16-week marathon plans", () => {
   });
 
   it("orders strong flags first and gives each a source", () => {
-    const flags = checkPlan(input(PROFILES[1]!, badPlan(PROFILES[1]!))).flags;
-    expect(flags[0]!.level).toBe("strong");
+    // A first long run more than twice the recent longest is a strong concern.
+    const plan = [workout(addDays(today, 6), "Long run", 34), ...badPlan(PROFILES[1]!).slice(4)];
+    const flags = checkPlan(input(PROFILES[1]!, plan)).flags;
+    expect(flags[0]).toMatchObject({ level: "strong", code: "long_run_jump", source: "frandsen2025" });
+    const rank = { strong: 0, warn: 1, note: 2 } as const;
+    for (let i = 1; i < flags.length; i++) expect(rank[flags[i]!.level]).toBeGreaterThanOrEqual(rank[flags[i - 1]!.level]);
     expect(flags.every((flag) => flag.source.length > 0)).toBe(true);
   });
 
@@ -155,6 +159,9 @@ describe("hard sessions", () => {
     expect(hardSeconds(blocks, {})).toBe(1200);
     const easy = [{ steps: [{ endType: "time" as const, endValue: 3600, targets: [{ metric: "heart_rate" as const, unit: "zone" as const, low: 2 }] }] }];
     expect(hardSeconds(easy, {})).toBe(0);
+    // Marathon pace is moderate, not hard.
+    const marathonPace = [{ steps: [{ endType: "time" as const, endValue: 3600, targets: [{ metric: "pace" as const, unit: "percent_threshold" as const, low: 88, high: 92 }] }] }];
+    expect(hardSeconds(marathonPace, {})).toBe(0);
   });
 
   it("falls back to average intensity without steps", () => {

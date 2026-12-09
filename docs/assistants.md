@@ -13,15 +13,26 @@ default). You can switch off all assistant access under **Privacy and data**.
 
 ## What a plugin adds
 
-The connection alone gives the assistant the Supabody tools. The plugins add five skills on top:
+The connection alone gives the assistant the Supabody tools. The plugins add six skills on top:
 
 | Skill | What it does |
 |---|---|
 | `coach` | How to read Supabody data well: where to start, units, gaps, training load, what never to guess |
 | `plan` | Building and adjusting a training plan: goals, weeks of structured workouts, sending them to devices |
+| `running-plan` | Running plans from 5 km to the marathon, built on research on recreational runners, with references on principles, sessions, distances, special cases and race week |
 | `weekly-review` | A review of the last week against the weeks before |
 | `check-in` | A short daily look at sleep, recovery and load, with a suggestion for the day |
 | `log` | Recording what you tell it (weight, a meal, a workout without a watch, a note) and reading it back |
+
+Assistants without the plugin get the same know-how from the server. Supabody has no AI of its own:
+
+- `get_planning_guide` returns the running-plan skill and its references, so any assistant that calls
+  tools can follow it.
+- Hosts that load skills from an MCP server (the MCP Skills extension) find all six skills there.
+- Hosts that show MCP prompts offer **Plan for a race** (`plan_race`) and **Adjust my training plan**
+  (`adjust_plan`); in Gemini CLI they are slash commands.
+- `check_planned_workouts` checks a draft plan against the same research before anything is saved,
+  and `plan_workouts` reports the same concerns after writing.
 
 ## Claude
 

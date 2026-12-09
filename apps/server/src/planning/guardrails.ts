@@ -13,7 +13,17 @@ import { type AvailabilityView, availabilityWarnings } from "./availability.js";
 export type FlagLevel = "note" | "warn" | "strong";
 
 export interface GuardrailFlag {
-  code: "long_run_jump" | "hard_days_back_to_back" | "many_hard_sessions" | "no_lighter_week" | "taper_missing" | "taper_too_deep" | "ramp_too_fast" | "availability";
+  code:
+    | "long_run_jump"
+    | "weekly_distance_jump"
+    | "hard_days_back_to_back"
+    | "many_hard_sessions"
+    | "little_easy_running"
+    | "no_lighter_week"
+    | "taper_missing"
+    | "taper_too_deep"
+    | "ramp_too_fast"
+    | "availability";
   level: FlagLevel;
   date?: string;
   weekStart?: string;
@@ -49,8 +59,12 @@ export interface CheckedWeek {
   unscoredWorkouts: number;
 }
 
-/** A step at or above this fraction of threshold counts as hard (roughly zone 4 upwards). */
-const HARD_INTENSITY = 0.88;
+/**
+ * A step at or above this fraction of threshold counts as hard: roughly half-marathon pace and faster for
+ * running speed and heart rate, the upper sweet spot and above for power. Marathon pace (about 88–92 % of
+ * threshold speed) stays moderate.
+ */
+const HARD_INTENSITY: Record<"power" | "heart_rate" | "pace" | "rpe", number> = { power: 0.9, heart_rate: 0.95, pace: 0.95, rpe: 0.95 };
 /** Zones at or above this number count as hard. */
 const HARD_ZONE = 4;
 /** A workout with at least this much hard time is a hard session. */
@@ -68,7 +82,7 @@ export function hardSeconds(blocks: WorkoutBlock[], thresholds: WorkoutThreshold
     if (!target) continue; // An active step without a target is taken as steady running.
     const intensity = target.unit === "zone" ? (target.low >= HARD_ZONE ? 1 : 0) : targetIntensity(target, thresholds);
     if (intensity === null || seconds === null) return null;
-    if (intensity >= HARD_INTENSITY) hard += seconds;
+    if (intensity >= HARD_INTENSITY[target.metric as keyof typeof HARD_INTENSITY]) hard += seconds;
   }
   return hard;
 }
@@ -83,9 +97,17 @@ export function isHard(workout: Pick<CheckedWorkout, "hardS" | "durationS" | "lo
 const isRun = (sport: string) => sport === "running";
 const km = (metres: number) => `${(metres / 1000).toFixed(1)} km`;
 
-/** Long-run spikes: a single run longer than the longest of the 30 days before it (completed or planned). */
+/**
+ * Long-run spikes: a single run longer than the longest of the 30 days before it (completed or planned).
+ * Overuse injuries were about 1.5–1.6 times as frequent for runs 10–100 % longer and 2.3 times for runs more
+ * than twice as long (frandsen2025).
+ */
 const LONG_RUN_WARN = 0.1;
-const LONG_RUN_STRONG = 0.3;
+const LONG_RUN_STRONG = 1;
+/** Weekly running distance rising more than this over two weeks went with more distance-related injuries in novices (nielsen2014). */
+const WEEKLY_JUMP = 0.3;
+/** Below this share of easy time, a week with several runs is mostly hard (most recreational plans keep 70–90 % easy). */
+const MIN_EASY_SHARE = 0.7;
 /** Runs shorter than this are not compared: a jump from 4 to 5 km is no concern. */
 const LONG_RUN_MIN_M = 8000;
 
@@ -143,7 +165,7 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
       source: "frandsen2025",
       message:
         `${workout.date} ${workout.name}: ${workout.distanceEstimated ? "about " : ""}${km(workout.distanceM)}, ${Math.round(jump * 100)} % longer than the longest run in the 30 days before (${km(longest)}). ` +
-        "Single runs more than about 10 % longer than the recent longest went with more injuries; build the long run in smaller steps.",
+        "In a large study, runs more than 10 % longer than the recent longest went with more overuse injuries; build the long run in steps of 10 % or less, at most once a week.",
     });
   }
 
@@ -182,7 +204,27 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
 
   // 3. Many hard sessions in one week.
   for (const week of weeks) {
-    if (week.hardSessions > 3) flags.push({ code: "many_hard_sessions", level: "warn", weekStart: week.weekStart, source: "rosenblat2025", message: `Week of ${week.weekStart} has ${week.hardSessions} hard sessions. Most training should be easy; two, at most three, hard sessions a week is usual.` });
+    if (week.hardSessions > 3) flags.push({ code: "many_hard_sessions", level: "warn", weekStart: week.weekStart, source: "casado2022", message: `Week of ${week.weekStart} has ${week.hardSessions} hard sessions. One or two a week is the usual default, three at most for experienced runners who run five days or more.` });
+    if (week.runs >= 3 && week.easyShare !== null && week.easyShare < MIN_EASY_SHARE) {
+      flags.push({ code: "little_easy_running", level: "note", weekStart: week.weekStart, source: "rosenblat2025", message: `Week of ${week.weekStart}: only ${Math.round(week.easyShare * 100)} % of the planned time is easy. Recreational plans usually keep about 70–90 % of running easy, whether polarised or pyramidal.` });
+    }
+  }
+
+  // 3b. Weekly running distance against two weeks before, counting completed runs for weeks already behind.
+  const ranByWeek = new Map<string, number>();
+  for (const run of runs) ranByWeek.set(mondayOf(run.date), (ranByWeek.get(mondayOf(run.date)) ?? 0) + run.distanceM);
+  for (const week of weeks) {
+    const now = ranByWeek.get(week.weekStart) ?? 0;
+    const before = ranByWeek.get(addDays(week.weekStart, -14)) ?? 0;
+    if (before > 0 && now > before * (1 + WEEKLY_JUMP) && now - before >= 5000) {
+      flags.push({
+        code: "weekly_distance_jump",
+        level: "note",
+        weekStart: week.weekStart,
+        source: "nielsen2014",
+        message: `Week of ${week.weekStart}: ${km(now)} of running, ${Math.round((now / before - 1) * 100)} % more than two weeks earlier (${km(before)}). For newer runners, keeping the rise under about 30 % over two weeks is a sensible limit.`,
+      });
+    }
   }
 
   // 4. Lighter weeks: more than four weeks in a row without one.

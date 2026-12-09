@@ -1,6 +1,6 @@
 ---
 name: log
-description: Records something the user tells you in Supabody: a body measurement such as weight or blood pressure, a meal or drink, a workout or strength session no device recorded, a new threshold such as FTP, or a fact to remember such as an injury. Use when the user says "log", "record", "note", "I weighed", "I ate", "I drank", "I did", "my FTP is now" or similar, or sends a photo of food or a barcode to record.
+description: Records something the user tells you in Supabody, such as a body measurement (weight, blood pressure), a meal or drink, a workout or strength session no device recorded, a new threshold such as FTP, or a fact to remember such as an injury. Use when the user says "log", "record", "note", "I weighed", "I ate", "I drank", "I did", "my FTP is now" or similar, or sends a photo of food or a barcode to record.
 ---
 
 # Logging to Supabody

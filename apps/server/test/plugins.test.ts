@@ -66,7 +66,9 @@ describe("plugins served by a Supabody server", () => {
     expect(manifest.privacyPolicyUrl).toBeUndefined();
     expect(JSON.parse(files.get(".mcp.json")!.toString())).toEqual({ mcpServers: { supabody: { type: "http", url: "https://health.example.org/mcp" } } });
     expect(files.get("assets/icon.png")!.subarray(1, 4).toString()).toBe("PNG");
-    expect([...files.keys()].filter((name) => name.endsWith("SKILL.md")).sort()).toEqual(["skills/check-in/SKILL.md", "skills/coach/SKILL.md", "skills/log/SKILL.md", "skills/plan/SKILL.md", "skills/weekly-review/SKILL.md"]);
+    expect([...files.keys()].filter((name) => name.endsWith("SKILL.md")).sort()).toEqual(["skills/check-in/SKILL.md", "skills/coach/SKILL.md", "skills/log/SKILL.md", "skills/plan/SKILL.md", "skills/running-plan/SKILL.md", "skills/weekly-review/SKILL.md"]);
+    // A skill's references travel with it.
+    expect(files.has("skills/running-plan/references/principles.md")).toBe(true);
   });
 
   it("builds the ChatGPT plugin within the listing's limits", async () => {
@@ -86,7 +88,7 @@ describe("plugins served by a Supabody server", () => {
     const manifest = JSON.parse(files.get("gemini-extension.json")!.toString());
     expect(manifest.mcpServers.supabody).toEqual({ httpUrl: "https://health.example.org/mcp" });
     expect(files.has(manifest.contextFileName)).toBe(true);
-    expect([...files.keys()].filter((name) => name.startsWith("commands/supabody/")).sort()).toEqual(["commands/supabody/check-in.toml", "commands/supabody/log.toml", "commands/supabody/plan.toml", "commands/supabody/review.toml"]);
+    expect([...files.keys()].filter((name) => name.startsWith("commands/supabody/")).sort()).toEqual(["commands/supabody/check-in.toml", "commands/supabody/log.toml", "commands/supabody/plan.toml", "commands/supabody/review.toml", "commands/supabody/running-plan.toml"]);
   });
 
   it("gives every skill a valid name and description", async () => {

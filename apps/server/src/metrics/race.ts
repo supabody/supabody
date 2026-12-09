@@ -29,37 +29,58 @@ const MAX_RATIO = 9;
 export interface RaceRange {
   /** Faster end: Riegel's formula from the closest best effort. */
   fastS: number;
-  /** Slower end: what most runners with this training run. */
+  /** Slower end. */
   slowS: number;
   basedOn: RunEffort;
   note: string;
 }
 
-/** Below this weekly running distance a marathon tends to slow down more than Riegel expects. */
-const LOW_VOLUME_M = 40_000;
-const MID_VOLUME_M = 60_000;
+const MARATHON_M = 42_195;
+const METRES_PER_MILE = 1609.344;
 
 /**
- * A range of finishing times. Riegel's formula is the fast end. It predicts
- * marathons too fast for most recreational runners, more so for those who run
- * little (Vickers & Vertosick 2016), so the slow end widens with the distance
- * stretched from the effort and with low weekly volume.
+ * Vickers & Vertosick (2016), model 1: marathon time from one shorter race and
+ * typical weekly mileage (their supplement, CC BY). Returns seconds.
+ */
+export function vickersMarathon(effort: Pick<RunEffort, "distanceM" | "timeS">, weeklyDistanceM: number): number {
+  const riegelSpeed = MARATHON_M / (effort.timeS * (MARATHON_M / effort.distanceM) ** 1.07);
+  const miles = weeklyDistanceM / METRES_PER_MILE;
+  const speed = 0.16018617 + 0.83076202 * riegelSpeed + 0.06423826 * (miles / 10);
+  return MARATHON_M / speed;
+}
+
+/**
+ * A range of finishing times (docs/research/running-plans.md, section 7).
+ * Up to the half marathon, Riegel's formula is well calibrated for recreational
+ * runners; the range allows for stretching from a shorter effort. For the
+ * marathon Riegel is too fast for about half of runners, so the range spans
+ * Riegel and the Vickers–Vertosick model, which adds weekly mileage.
  */
 export function estimateRaceRange(distanceM: number, efforts: RunEffort[], weeklyDistanceM: number | null): RaceRange | null {
   const estimate = estimateRaceTime(distanceM, efforts);
   if (!estimate) return null;
   const ratio = distanceM / estimate.basedOn.distanceM;
+  const marathon = distanceM > 40_000 && distanceM < 44_000 && estimate.basedOn.distanceM < 40_000;
+  if (marathon && weeklyDistanceM !== null && weeklyDistanceM > 0) {
+    const vickers = Math.round(vickersMarathon(estimate.basedOn, weeklyDistanceM));
+    const fastS = Math.min(estimate.timeS, vickers);
+    const slowS = Math.max(estimate.timeS, vickers, Math.round(fastS * 1.03));
+    return {
+      fastS,
+      slowS,
+      basedOn: estimate.basedOn,
+      note:
+        `${estimate.note} The range spans Riegel's formula and a model from recreational runners that adds weekly mileage (Vickers & Vertosick 2016), here about ${Math.round(weeklyDistanceM / 1000)} km a week. ` +
+        "Riegel alone is often 10 minutes or more too fast for the marathon.",
+    };
+  }
   // Stretching to a longer race adds uncertainty; a shorter race from a longer effort does not slow down.
-  let widen = ratio > 1 ? 0.02 + 0.03 * Math.log2(ratio) : 0.03;
-  if (distanceM > 30_000 && weeklyDistanceM !== null) widen += weeklyDistanceM < LOW_VOLUME_M ? 0.08 : weeklyDistanceM < MID_VOLUME_M ? 0.04 : 0.01;
-  const slowS = Math.round(estimate.timeS * (1 + widen));
+  const widen = ratio > 1 ? 0.02 + 0.03 * Math.log2(ratio) : 0.03;
   return {
     fastS: estimate.timeS,
-    slowS,
+    slowS: Math.round(estimate.timeS * (1 + widen)),
     basedOn: estimate.basedOn,
-    note:
-      `${estimate.note} The fast end is Riegel's formula; the slow end allows for how recreational runners usually fare over the distance` +
-      (distanceM > 30_000 && weeklyDistanceM !== null ? `, given about ${Math.round(weeklyDistanceM / 1000)} km of running a week.` : "."),
+    note: `${estimate.note} The fast end is Riegel's formula; the slow end allows for stretching from a shorter effort.` + (marathon ? " Weekly running is unknown, so the marathon range may be too fast." : ""),
   };
 }
 

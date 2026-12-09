@@ -26,6 +26,11 @@ Claude, ChatGPT and Gemini. For Claude Code, with the coaching skills:
 
 All routes are described in [docs/assistants.md](docs/assistants.md).
 
+Ask your assistant for a running plan ("plan my first marathon on 4 October") and it builds one from
+your own data, following Supabody's guide to running plans from 5 km to the marathon, which is based
+on [a review of the research](docs/research/running-plans.md). Supabody checks the plan before it is
+saved. Supabody itself runs no AI: your assistant does the thinking.
+
 ## Self-hosting
 
 One container plus Postgres. With Docker installed:

@@ -105,7 +105,8 @@ describe("checking planned workouts", () => {
     const codes = check.flags.map((flag: any) => flag.code);
     expect(codes).toContain("long_run_jump");
     expect(codes).toContain("hard_days_back_to_back");
-    expect(check.flags[0]).toMatchObject({ level: "strong", code: "long_run_jump", source: "frandsen2025" });
+    // 24 km after a longest of 16 km: 50 % longer.
+    expect(check.flags.find((flag: any) => flag.code === "long_run_jump")).toMatchObject({ level: "warn", date: addDays(nextMonday, 6), source: "frandsen2025" });
     expect(check.weeks[0]).toMatchObject({ weekStart: nextMonday, workouts: 4, runs: 4, hardSessions: 2 });
     expect((await call<any>("list_planned_workouts", { from: nextMonday, to: addDays(nextMonday, 6) })).workouts).toEqual([]);
 
@@ -119,9 +120,11 @@ describe("checking planned workouts", () => {
     expect(written.guardrails.map((flag: any) => flag.code)).toContain("long_run_jump");
     const saved = await call<any>("check_planned_workouts", { from: nextMonday, to: addDays(nextMonday, 6) });
     expect(saved.flags.map((flag: any) => flag.code)).toEqual(expect.arrayContaining(["long_run_jump", "hard_days_back_to_back"]));
-    // Replacing the days with the sensible week clears them.
+    // Replacing the drafted days clears the long run; Tuesday's intervals were not replaced and still follow Monday's.
     const replaced = await call<any>("check_planned_workouts", { workouts: better, replaceDays: true });
-    expect(replaced.flags.filter((flag: any) => flag.level === "strong")).toEqual([]);
+    const codes2 = replaced.flags.map((flag: any) => flag.code);
+    expect(codes2).toContain("hard_days_back_to_back");
+    expect(codes2).not.toContain("long_run_jump");
   });
 
   it("works out run distance from planned time when none is given", async () => {

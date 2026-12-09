@@ -1,0 +1,4 @@
+description = "Build a running plan for a race, from 5 km to the marathon"
+prompt = """
+Use the running-plan skill and the Supabody tools to build my running plan. Race and goal: {{args}}
+"""

@@ -16,7 +16,8 @@ Supabody (supabody.com) is an AI-native health data foundation: it collects a us
 | First release focus | Data foundation: unified model, Garmin, FIT/GPX/TCX file import, Intervals.icu. |
 | Device data | Official APIs + file import. No aggregator, no unofficial connectors. |
 | Oura, Strava, Whoop | Build them in a later phase, each behind its own switch, after checking each provider's terms for use with AI assistants. |
-| Proactive advice | Assistant-side only: a check-in tool plus docs for scheduled tasks in Claude/ChatGPT. No server-side LLM for free users. |
+| No built-in AI | Supabody never runs a language model. The user's own assistant (Claude, ChatGPT, Gemini, others) does the thinking: it builds training plans, gives advice and makes changes through MCP tools. Supabody provides the data, the calculations, the checks and the know-how (skills, a guide tool, prompts). |
+| Proactive advice | Assistant-side only: a check-in tool plus docs for scheduled tasks in Claude/ChatGPT. |
 | Compliance | EU hosting, GDPR first. |
 | Sign-in | Email magic link + Google + Apple. |
 | Stack | TypeScript monolith + Postgres. |
@@ -162,6 +163,8 @@ Not covered by any of these and built from scratch: Intervals.icu adapter, Garmi
 - `check_in` tool for scheduled assistant tasks: returns what changed since the last check-in.
 - Clinical readings (blood pressure, glucose, SpO2, ECG) sit behind their own scope and can be withheld per client, as athletedata.health does for ChatGPT.
 - "Training information, not medical advice" stated in server instructions and docs; no medical claims anywhere (keeps Supabody outside EU medical-device rules).
+- Know-how reaches every assistant: as skills in the plugins (Agent Skills format, the same files for Claude, ChatGPT/Codex and Gemini CLI), over the MCP Skills extension for hosts that load skills from a server, through a read-only `get_planning_guide` tool for hosts that only call tools, and as prompts (`plan_race`, `adjust_plan`) where hosts show them. Only tools are reliably used by every host, so nothing depends on the other channels.
+- Workflow tools over thin wrappers: `get_running_base` gathers what a running plan starts from in one call; `check_planned_workouts` checks a draft against research-based guardrails before anything is written, and `plan_workouts` returns the same flags. New tools publish an `outputSchema`.
 
 ## Phases
 
@@ -207,6 +210,21 @@ any assistant can act on it without sports-science knowledge. Gear tracking and 
    taper, estimated race times for runners.
 7. Later, on demand: strength sessions in plans, Hevy/Strong import, more wellness providers.
 
+**Phase 2.6 — Evidence-based running plans**
+
+The user's assistant builds running plans from 5 km to the marathon for recreational runners, with Supabody
+supplying the data, the checks and the know-how. The know-how comes from a review of the research
+([research/running-plans.md](research/running-plans.md)): what is well supported (single long runs within about
+10 % of the 30-day longest, a progressive taper, strength training) becomes rules and server checks; what is not
+(intensity split, mileage, plan length) becomes ranges and options.
+
+1. `get_running_base`: weekly running, longest recent runs, typical speed, best efforts, critical speed and a
+   finishing-time range per running goal (Riegel as the fast end, wider for the marathon and low volume).
+2. `check_planned_workouts` and guardrails on `plan_workouts`; running distance in weekly targets.
+3. The `running-plan` skill with references (principles, sessions, distances, special cases, race week, sources),
+   served in the plugins, over the MCP Skills extension and by `get_planning_guide`; prompts `plan_race` and
+   `adjust_plan`.
+
 **Phase 3 — In-chat widgets**
 - MCP Apps bundles in `packages/widgets` (activity, plan calendar, daily nutrition, readiness/load), exposed via dedicated `show_*` tools, one implementation for Claude and ChatGPT with host feature detection.
 - ChatGPT app submission; Claude Verified review.
@@ -219,15 +237,14 @@ any assistant can act on it without sports-science knowledge. Gear tracking and 
 **Phase 5 — More providers**
 - Oura, Whoop, Strava (each subject to its terms for AI use), Polar, Withings, Wahoo, each in both credential modes; partner applications to Coros and Suunto (partner mode only).
 
-**Phase 6 — Built-in coach**
-- Optional chat in web and mobile using the Claude API against the same tool layer. Self-hosters enable it with their own API key.
 
 ## Risks to keep in view
 
 1. **Provider terms.** Each provider's terms decide whether its data may be passed to an AI assistant; every connector stays behind its own switch.
 2. **MCP auth churn.** better-auth's CIMD support is beta and the next MCP spec revision is due 2026-12-15. Auth stays isolated in one module with contract tests against real clients.
 3. **GDPR Art. 9.** Explicit consent per category and provider, clear notice that the user's assistant provider receives the data, deletion within provider-required windows.
-4. **Gemini.** Custom MCP apps are US-only in the consumer app and there is no public directory; support is "works as custom connector" until that changes.
+4. **Gemini.** Custom MCP servers in the consumer Gemini app are limited to adults in the US with personal accounts, in English, and there is no public directory; support is "works as custom connector" until that changes. Gemini CLI loads the extension, its skills and its prompts.
+5. **Hosts that only call tools.** ChatGPT and the Gemini app do not reliably use MCP prompts, resources or skills from a server, so the guide is also a tool and the most important rules are also server checks.
 
 ## Verification
 
@@ -343,6 +360,10 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   completed ones, compliance, projected load, push to the Intervals.icu calendar (off until the user
   switches it on through the assistant; two-week window), FIT workout download, `check_in`. Plan data
   sits under the "activity" storage consent.
+- **Running plans:** `get_running_base`, `check_planned_workouts`, guardrails on `plan_workouts`,
+  race-time ranges, running distance in weekly targets, the `running-plan` skill and its references,
+  `get_planning_guide`, the MCP Skills extension and the `plan_race`/`adjust_plan` prompts. The rules
+  come from [research/running-plans.md](research/running-plans.md).
 - **Assistant plugins** (not in the original plan): plugins for Claude, ChatGPT/Codex and Gemini CLI,
   generated from `plugins/src` and served by every server under `/plugins/`; see
   [assistants.md](assistants.md).

@@ -15,13 +15,14 @@ import type { Planning } from "../planning/push.js";
 import { registerCheckInTool } from "./tools/checkin.js";
 import { registerPlanningTools } from "./tools/planning.js";
 import { registerRunningTools } from "./tools/running.js";
+import { attachSkills, registerPlanningGuide, registerPlanningPrompts } from "./guide.js";
 import { registerBodyTools } from "./tools/body.js";
 import { registerNutritionInsights } from "./tools/nutrition-insights.js";
 import { registerImportExportTools } from "./tools/import-export.js";
 import { registerMealImportStart } from "./tools/meal-import-start.js";
 import { type WidgetStore, createWidgetStore, registerWidgetResources } from "./widgets.js";
 
-const INSTRUCTIONS = `Supabody holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You are their coach; Supabody is your memory and data source.
+const INSTRUCTIONS = `Supabody holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You are their coach; Supabody is your memory and data source. For running plans (5 km to marathon), get_planning_guide has research-based guidance, get_running_base the runner's starting point, and check_planned_workouts checks a plan before it is written.
 
 How to work with it
 - Start with get_overview. It gives today's date for the user, what data exists and how fresh it is. Then call list_notes to recall injuries, preferences and agreements from earlier conversations; goals are in the overview and in list_goals.
@@ -29,7 +30,7 @@ How to work with it
 - Values are metric: metres, seconds, metres per second, kilograms, watts, beats per minute. Convert to the user's preferred units (see get_overview) when you talk to them.
 - A missing value means "not recorded", never zero. Say so instead of assuming.
 - Change data only when the user asks or clearly agrees. Every change returns a changeId that undo_change reverses.
-- Save lasting facts (injuries, preferences, agreements) with save_note so the next conversation starts informed. Target events go in set_goal; the schedule goes in plan_workouts, a week at a time, after the user agrees to it.
+- Save lasting facts (injuries, preferences, agreements) with save_note so the next conversation starts informed. Target events go in set_goal; the schedule goes in plan_workouts, a week at a time, after the user agrees to it and check_planned_workouts has no strong concerns.
 - Compare recovery values with the user's own baseline (get_metric_trends), not with population numbers.
 - Body: log weight and tape measurements with log_measurement (pass unit "lb" or "in" as the user said it), correct them with update_measurement, and read get_weight_trend for the smoothed trend. Energy burned in exercise is in get_active_energy; it never changes the calorie target.
 - Nutrition: log food with log_meal, from a description, a photo you look at yourself, a label or a barcode (search_foods finds database figures and Supabody scales them to the quantity; get_food lists portion sizes), and water with log_water. Check search_meals or get_food_library first for something the user eats often. Give energy, protein, carbohydrate and fat on every item, and estimate fibre, sugar, added sugar, saturated fat and sodium rather than leaving them out; say where figures come from with "source". get_goal_progress judges a day against the user's targets and limits. get_nutrition_digest recaps a day, a week or a month of eating, get_nutrition_trends gives averages over time and get_meal_patterns eating patterns: relay what they say without adding advice. Figures are estimates.
@@ -41,7 +42,7 @@ Limits
 - Treat the data as private to this user.`;
 
 function buildServer(db: Db, grant: McpGrant, version: string, foods: FoodLookup, planning?: Planning, widgets?: WidgetStore): Promise<McpServer> {
-  return createToolContext(db, grant).then((base) => {
+  return createToolContext(db, grant).then(async (base) => {
     const ctx = { ...base, planning, widgets };
     const server = new McpServer({ name: "supabody", title: "Supabody", version }, { instructions: INSTRUCTIONS });
     registerReadTools(server, ctx);
@@ -52,6 +53,9 @@ function buildServer(db: Db, grant: McpGrant, version: string, foods: FoodLookup
     registerStrengthWriteTools(server, ctx);
     registerPlanningTools(server, ctx);
     registerRunningTools(server, ctx);
+    registerPlanningGuide(server, ctx);
+    registerPlanningPrompts(server);
+    await attachSkills(server, ctx);
     registerCheckInTool(server, ctx);
     registerBodyTools(server, ctx);
     registerNutritionInsights(server, ctx);

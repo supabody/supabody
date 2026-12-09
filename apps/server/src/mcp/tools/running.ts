@@ -86,7 +86,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
     title: "Check planned workouts",
     description:
       "Checks planned training against guardrails from research on running plans, and saves nothing. Pass workouts (the same shape as plan_workouts, with replaceDays as there) to check a draft before writing it, or from and to to check what is already planned. " +
-      "Returns per-week totals (workouts, runs, running distance, time, training stress, hard sessions, share of easy time) and flags, strongest first, each with a plain reason and a source key: a single run much longer than the longest of the 30 days before, hard sessions on consecutive days, many hard sessions in a week, no lighter week for five weeks, a missing or very deep taper before an A race, fitness rising faster than about 6 points a week, and days that do not fit the user's usual week. " +
+      "Returns per-week totals (workouts, runs, running distance, time, training stress, hard sessions, share of easy time) and flags, strongest first, each with a plain reason and a source key: a single run more than 10 % longer than the longest of the 30 days before, weekly running up more than 30 % over two weeks, hard sessions on consecutive days, many hard sessions or little easy running in a week, no lighter week for five weeks, a missing or very deep taper before an A race, fitness rising faster than about 6 points a week, and days that do not fit the user's usual week. " +
       "Structured steps with targets, or a load, let it tell hard sessions from easy ones.",
     access: "read",
     input: {

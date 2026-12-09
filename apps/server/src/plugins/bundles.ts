@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSkillFiles } from "./skills.js";
 
 /**
  * Builds the assistant plugins (Claude, ChatGPT, Gemini) from the one source in
@@ -63,9 +64,8 @@ export function buildPlugin(kind: PluginKind, options: { baseUrl: string; source
   const pages = hosted ? { privacy: listing.privacyPolicy, terms: listing.terms, support: listing.support } : undefined;
   const icons: PluginFile[] = ["icon.png", "icon.svg"].map((file) => ({ path: `assets/${file}`, content: readFileSync(path.join(source, "assets", file)) }));
 
-  const skills: PluginFile[] = readdirSync(path.join(source, "skills"))
-    .sort()
-    .map((name) => ({ path: `skills/${name}/SKILL.md`, content: read("skills", name, "SKILL.md").replace("{{coach}}", coach) }));
+  // Every file of every skill: SKILL.md and the references it points to.
+  const skills: PluginFile[] = [...readSkillFiles(source)].map(([file, content]) => ({ path: `skills/${file}`, content }));
 
   if (kind === "claude") {
     return [

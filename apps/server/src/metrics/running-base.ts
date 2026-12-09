@@ -103,7 +103,9 @@ const CS_MAX_S = 20 * 60;
  * Critical speed from best efforts: a straight line through distance against
  * time (distance = CS × time + D′), fitted by least squares over efforts of
  * 2–20 minutes. Needs at least two efforts of clearly different length.
- * Smyth & Muniz-Pumares (2020) estimated it this way from ordinary training data.
+ * Smyth & Muniz-Pumares (2020) estimated it from the fastest 400 m, 800 m and
+ * 5 km in recreational runners' training data; recreational marathons were run
+ * at about 79–93 % of it.
  */
 export function criticalSpeed(efforts: Array<{ distanceM: number; timeS: number }>): CriticalSpeed | null {
   const usable = efforts.filter((effort) => effort.timeS >= CS_MIN_S && effort.timeS <= CS_MAX_S && effort.distanceM > 0);
