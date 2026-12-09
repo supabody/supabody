@@ -10,6 +10,9 @@ const userRef = () =>
     .references(() => users.id, { onDelete: "cascade" });
 
 /** What the user is training for: a dated event such as a race, or an open goal without a date. */
+export const COURSE_SURFACES = ["road", "trail", "track", "mixed"] as const;
+export const COURSE_PROFILES = ["flat", "rolling", "hilly", "mountainous"] as const;
+
 export const goals = pgTable(
   "goals",
   {
@@ -24,6 +27,10 @@ export const goals = pgTable(
     /** A = the main event of the season, B = important, C = training race. */
     priority: text("priority", { enum: ["A", "B", "C"] }),
     targetTimeS: integer("target_time_s"),
+    /** The course of an event: surface, how hilly, and total climb in metres. */
+    courseSurface: text("course_surface", { enum: COURSE_SURFACES }),
+    courseProfile: text("course_profile", { enum: COURSE_PROFILES }),
+    elevationGainM: integer("elevation_gain_m"),
     description: text("description"),
     status: text("status", { enum: ["active", "achieved", "abandoned"] }).notNull().default("active"),
     createdAt: tz("created_at").notNull().defaultNow(),

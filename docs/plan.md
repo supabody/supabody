@@ -231,7 +231,7 @@ each flag with its finding, and leaves every other choice to the assistant.
    prompts `plan_race` and `adjust_plan`.
 4. A training profile (`set_training_profile`: experience, injury history, a current race time, runs per week,
    volume and intensity preferences, extras), read back by `get_running_base`, whose race equivalents use the
-   reported race time. `generate_plan_targets` stays a generic load outline that the assistant may shape
+   reported race time; the course of an event on the goal (surface, how hilly, total climb). `generate_plan_targets` stays a generic load outline that the assistant may shape
    (`taperWeeks`, `maxGrowth`) or ignore.
 
 **Phase 3 — In-chat widgets**

@@ -42,7 +42,7 @@ async function seedPlan(page: Page) {
     const one = async (sql: string, values: unknown[]) => (await db.query(sql, values)).rows[0].id as string;
     // The fixture ride becomes today's ride, so the calendar shows it next to its plan.
     await db.query("update events set start_at = start_at + ($2::date - local_date) * interval '1 day', end_at = end_at + ($2::date - local_date) * interval '1 day', local_date = $2::date where id = $1", [activityId, today]);
-    const goal = await one("insert into goals (user_id, kind, name, event_date, sport, distance_m, priority, target_time_s) values ($1, 'event', 'Lakeside Gran Fondo', $2, 'cycling', 120000, 'A', 16200) returning id", [userId, addDays(today, 10)]);
+    const goal = await one("insert into goals (user_id, kind, name, event_date, sport, distance_m, priority, target_time_s, course_surface, course_profile, elevation_gain_m) values ($1, 'event', 'Lakeside Gran Fondo', $2, 'cycling', 120000, 'A', 16200, 'road', 'rolling', 1400) returning id", [userId, addDays(today, 10)]);
     const plan = await one("insert into training_plans (user_id, name, goal_id, start_date, end_date, notes) values ($1, 'Fondo build', $2, $3, $4, 'Two key rides a week, one long ride at the weekend.') returning id", [userId, goal, addDays(today, -7), addDays(today, 10)]);
 
     const template = await one("insert into workout_templates (user_id, name, sport, environment, in_library) values ($1, 'VO2 intervals', 'cycling', 'indoor', false) returning id", [userId]);
@@ -129,6 +129,7 @@ test("calendar, plan and planned workout show the assistant's plan, read-only", 
   await page.getByText("Where this plan takes you").click();
   await expect(page.getByRole("img", { name: /Training load if you follow the plan/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Goals" })).toBeVisible();
+  await expect(page.getByText(/Rolling road, 1,?400 m climb/)).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${SHOTS}/${project}-plan.png`, fullPage: true });
   expect(await page.locator("main input, main textarea, main select").count()).toBe(0);

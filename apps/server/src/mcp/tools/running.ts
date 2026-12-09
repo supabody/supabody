@@ -90,6 +90,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
             daysAway: goal.daysAway,
             distanceM: goal.distanceM,
             targetTimeS: goal.targetTimeS,
+            course: goal.course,
             estimatedRangeS: range ? { fast: range.fastS, slow: range.slowS } : null,
             ...(range ? { estimateNote: range.note } : { estimateNote: "No recent best efforts of 1 km or more, and no current race time in the training profile, to estimate from." }),
           };

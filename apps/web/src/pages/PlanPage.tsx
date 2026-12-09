@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SERIES, Stat, TrendChart } from "../charts.js";
-import { dateLabel, distance, duration, hoursMinutes, sportName } from "../format.js";
+import { type Units, dateLabel, distance, duration, elevation, hoursMinutes, sportName } from "../format.js";
 import { LABELS } from "../labels.js";
 import { useUnits } from "../hooks.js";
 import { type Goal, planApi } from "../plan-api.js";
@@ -34,7 +34,7 @@ function GoalList({ goals }: { goals: Goal[] }) {
               <strong>{goal.name}</strong>
               {goal.date && ` · ${dateLabel(goal.date)}`}
               <div className="hint small">
-                {[goalText(goal), goal.sport ? sportName(goal.sport) : null, goal.distanceM ? distance(goal.distanceM, units, goal.sport ?? undefined) : null, goal.targetTimeS ? `target ${duration(goal.targetTimeS)}` : null].filter(Boolean).join(" · ")}
+                {[goalText(goal), goal.sport ? sportName(goal.sport) : null, goal.distanceM ? distance(goal.distanceM, units, goal.sport ?? undefined) : null, goal.targetTimeS ? `target ${duration(goal.targetTimeS)}` : null, courseText(goal.course, units)].filter(Boolean).join(" · ")}
               </div>
               {goal.description && <div className="small">{goal.description}</div>}
             </li>
@@ -166,4 +166,13 @@ export function PlanPage() {
       <GoalList goals={goals} />
     </>
   );
+}
+
+/** "Hilly trail, 850 m climb": the course of an event in a few words. */
+function courseText(course: Goal["course"], units: Units): string | null {
+  if (!course) return null;
+  const words = [course.profile, course.surface].filter(Boolean).join(" ");
+  const climb = course.elevationGainM !== null ? `${elevation(course.elevationGainM, units)} climb` : null;
+  const text = [words, climb].filter(Boolean).join(", ");
+  return text ? text[0]!.toUpperCase() + text.slice(1) : null;
 }

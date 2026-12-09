@@ -300,6 +300,7 @@ export function goalView(goal: GoalRow, today: string) {
     distanceM: goal.distanceM,
     priority: goal.priority,
     targetTimeS: goal.targetTimeS,
+    course: goal.courseSurface || goal.courseProfile || goal.elevationGainM !== null ? { surface: goal.courseSurface, profile: goal.courseProfile, elevationGainM: goal.elevationGainM } : null,
     description: goal.description,
     status: goal.status,
   };

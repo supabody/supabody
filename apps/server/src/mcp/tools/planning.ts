@@ -3,7 +3,7 @@ import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENT
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { z } from "zod";
-import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, INJURY_HISTORY, INTENSITY_PREFERENCE, TRAINING_EXPERIENCE, TRAINING_EXTRAS, type TrainingProfile, VOLUME_PREFERENCE, trainingAvailability, trainingPlans, trainingProfiles, workoutTemplates } from "../../db/schema/index.js";
+import { COURSE_PROFILES, COURSE_SURFACES, type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, INJURY_HISTORY, INTENSITY_PREFERENCE, TRAINING_EXPERIENCE, TRAINING_EXTRAS, type TrainingProfile, VOLUME_PREFERENCE, trainingAvailability, trainingPlans, trainingProfiles, workoutTemplates } from "../../db/schema/index.js";
 import { addDays } from "../../ingest/time.js";
 import { LOAD_PER_HOUR, mondayOf, planTargets } from "../../metrics/plan-targets.js";
 import { estimateRaceRange } from "../../metrics/race.js";
@@ -404,7 +404,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     name: "set_goal",
     title: "Set a goal",
     description:
-      "Records what the user is training for: a dated event such as a race (kind \"event\": date, sport, distance, priority A/B/C, target time) or an open goal without a date (kind \"open\", e.g. \"ride 200 km a week\"). " +
+      "Records what the user is training for: a dated event such as a race (kind \"event\": date, sport, distance, priority A/B/C, target time, and the course: surface, how hilly, total climb) or an open goal without a date (kind \"open\", e.g. \"ride 200 km a week\"). " +
       "Pass an id to change an existing goal; only the fields given change. Check list_goals first to avoid duplicates.",
     access: "write",
     destructive: true,
@@ -417,6 +417,9 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       distanceM: z.number().positive().max(10_000_000).nullable().optional().describe("Distance in metres, e.g. 42195."),
       priority: z.enum(GOAL_PRIORITIES).nullable().optional().describe("A = main event of the season, B = important, C = training race."),
       targetTimeS: z.number().int().positive().max(30 * 86_400).nullable().optional().describe("Target finishing time in seconds."),
+      courseSurface: z.enum(COURSE_SURFACES).nullable().optional().describe("What the event is run or ridden on: road, trail, track or mixed."),
+      courseProfile: z.enum(COURSE_PROFILES).nullable().optional().describe("How hilly the course is: flat, rolling, hilly or mountainous."),
+      elevationGainM: z.number().int().min(0).max(20_000).nullable().optional().describe("Total climb of the course in metres, when known."),
       description: z.string().min(1).max(2000).nullable().optional(),
       status: z.enum(["active", "achieved", "abandoned"]).optional(),
     },
@@ -429,6 +432,9 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         ...(input.distanceM !== undefined ? { distanceM: input.distanceM } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
         ...(input.targetTimeS !== undefined ? { targetTimeS: input.targetTimeS } : {}),
+        ...(input.courseSurface !== undefined ? { courseSurface: input.courseSurface } : {}),
+        ...(input.courseProfile !== undefined ? { courseProfile: input.courseProfile } : {}),
+        ...(input.elevationGainM !== undefined ? { elevationGainM: input.elevationGainM } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
       };
@@ -1015,7 +1021,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     description:
       "Saves what the user tells you about themselves as an athlete, so any assistant can plan from it later: experience, running injury history, a race time they believe reflects their fitness now, how many days a week they want to run, and how much volume and intensity they want. " +
       "Only the fields given change; null clears one. Ask in plain words and accept \"prefer not to say\". get_running_base returns the profile, and uses currentRace for race-time estimates when it is closer to the goal distance than recent efforts. " +
-      "Days, times and the long-run day go in set_availability; races in set_goal; anything else in save_note.",
+      "Days, times and the long-run day go in set_availability; races and their course in set_goal; anything else in save_note.",
     access: "write",
     input: {
       experience: z.enum(TRAINING_EXPERIENCE).nullable().optional().describe("beginner: can run 5 km without stopping; intermediate: runs regularly, unstructured; advanced: runs 10 km or more regularly with some structured sessions; competitive: half marathons or more with structured training."),

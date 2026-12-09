@@ -715,6 +715,15 @@ describe("planning inputs: availability, weekly targets and race estimates", () 
     await expect(call("generate_plan_targets")).rejects.toThrow(/Nothing to plan towards/);
     await call("log_activity", { sport: "running", startAt: `${day(-2)}T07:00:00Z`, durationS: 3600, trainingStress: 60 });
     const goal = await call<any>("set_goal", { name: "Spring 10k", date: day(70), sport: "running", distanceM: 10_000, priority: "A" });
+    expect(goal.goal.course).toBeNull();
+    // The course: given fields change, null clears one, and undo brings it back.
+    const hilly = await call<any>("set_goal", { id: goal.goal.id, courseSurface: "trail", courseProfile: "hilly", elevationGainM: 350 });
+    expect(hilly.goal.course).toEqual({ surface: "trail", profile: "hilly", elevationGainM: 350 });
+    const noClimb = await call<any>("set_goal", { id: goal.goal.id, elevationGainM: null });
+    expect(noClimb.goal.course).toEqual({ surface: "trail", profile: "hilly", elevationGainM: null });
+    await call("undo_change", { changeId: noClimb.changeId });
+    expect((await call<any>("list_goals")).goals.find((candidate: any) => candidate.id === goal.goal.id).course.elevationGainM).toBe(350);
+    expect((await call<any>("get_running_base")).goals[0].course).toMatchObject({ surface: "trail", profile: "hilly" });
     await call("set_goal", { name: "Club 5k", date: day(30), sport: "running", distanceM: 5000, priority: "C" });
     await call("set_availability", { days: [{ day: "tue", maxMinutes: 45 }, { day: "thu", maxMinutes: 45 }, { day: "sat", maxMinutes: 90 }] });
 

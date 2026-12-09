@@ -46,6 +46,7 @@ export interface Goal {
   distanceM: number | null;
   priority: string | null;
   targetTimeS: number | null;
+  course: { surface: string | null; profile: string | null; elevationGainM: number | null } | null;
   description: string | null;
   status: string;
 }
