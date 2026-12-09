@@ -2,7 +2,7 @@
 
 ## Context
 
-Supabody (supabody.com) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant is the coach and the only editor of health data. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
+Supabody (supabody.app) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant is the coach and the only editor of health data. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
 
 
 ## Decisions made
@@ -10,7 +10,7 @@ Supabody (supabody.com) is an AI-native health data foundation: it collects a us
 | Topic | Decision |
 |---|---|
 | License | AGPL-3.0. Note: it does **not** block commercial hosting by others; it only forces them to publish changes. |
-| Hosted and self-hosted | The same code runs supabody.com and every self-hosted server; hosted-only features are switched on by configuration. |
+| Hosted and self-hosted | The same code runs supabody.app and every self-hosted server; hosted-only features are switched on by configuration. |
 | Surfaces, in order | 1) MCP server + web app, 2) in-chat widgets, 3) iOS/Android apps (React Native + Expo). |
 | Editing in the web app (2026-12-09) | Read-only, with one exception: strength training. The web app runs strength workouts (log sets, finish with a rating) and lets the user edit, add, skip and move planned strength days and save workouts, like the Tally app. Same functions and change log as the MCP tools (actor `web`, undoable); days the user changed are protected from the assistant. |
 | Editing rule | Web and mobile apps can edit only profile data (name, location, gender, birth date, units, timezone) and manage connections. All health, activity, nutrition and plan data is changed only through MCP tools. |
@@ -61,7 +61,7 @@ Each provider is one folder under `apps/server/src/providers/<name>/` implementi
 
 Every adapter supports two credential modes behind the same interface, selected by configuration. Mapping, storage and MCP tools are identical in both.
 
-- **Partner mode (hosted supabody.com):** Supabody's own approved partner/business app per provider, webhooks/push where offered.
+- **Partner mode (hosted supabody.app):** Supabody's own approved partner/business app per provider, webhooks/push where offered.
 - **Personal mode (self-hosted, the default for self-hosters):** the self-hoster's own personal or self-registered credentials, entered in an admin settings page (or env vars), with polling where the personal tier has no webhooks. No Supabody credentials ever ship in the repo.
 
 | Provider | Hosted (partner mode) | Self-hosted (personal mode) |
@@ -286,7 +286,7 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   changed in the app are protected unless `overrideUserModified`. New tools: `skip_planned_workout`,
   `move_planned_workout`. Percent-of-max loads wait for lifter maxes (step 4); a user's own
   exercises live in the prescriptions and logged workouts, with no table of their own yet.
-- **Hosting:** supabody.com runs this code; its deployment configuration lives in a separate
+- **Hosting:** supabody.app runs this code; its deployment configuration lives in a separate
   private repository. Self-hosters use plain Compose with the one-command `docker/setup.sh`; see
   [self-hosting.md](self-hosting.md).
 - **MCP scopes** are `data:read`, `data:write`, `clinical:read` and `offline_access`, not one pair per

@@ -166,7 +166,7 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     `packages/shared/src/diary-csv.ts`) and regular expressions without overlapping quantifiers.
     `/mcp` refuses bodies over `MCP_MAX_BODY_BYTES`.
 29. **Public repository.** This repository is public. Never commit credentials, server
-    addresses, personal data or anything about how supabody.com itself is deployed; that lives in a
+    addresses, personal data or anything about how supabody.app itself is deployed; that lives in a
     separate private repository. Every page links to the running version's source (`SOURCE_URL`,
     `GIT_COMMIT`; AGPL-3.0 section 13): keep that link when changing the layout.
 30. **Web app UI uses shadcn/ui.** New and reworked screens in `apps/web` are built from the

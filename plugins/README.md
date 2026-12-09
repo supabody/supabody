@@ -5,7 +5,7 @@ Supabody server and the same five skills: `coach`, `plan`, `weekly-review`, `che
 
 - `src/` is the source: the skills, the coaching guide they share and the listing details.
 - `claude/`, `chatgpt/` and `gemini/` are generated from `src/` for the hosted service
-  (`https://supabody.com`). Do not edit them; run `pnpm plugins:build`.
+  (`https://supabody.app`). Do not edit them; run `pnpm plugins:build`.
 
 Every Supabody server also serves the same plugins pointing at itself, under `/plugins/`, so
 people who self-host get the same one-step install. The **Assistant** page of the web app shows

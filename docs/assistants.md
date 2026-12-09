@@ -3,7 +3,7 @@
 The **Assistant** page of a Supabody server shows these steps with that server's own address
 filled in, including a one-click link for Claude. This page is the reference behind it.
 
-Replace `https://supabody.com` with your own address if you self-host. Assistants that run in the
+Replace `https://supabody.app` with your own address if you self-host. Assistants that run in the
 cloud (Claude, ChatGPT, the Gemini app) can only reach a server on a public HTTPS address;
 command-line assistants on your own computer can also use `http://localhost`.
 
@@ -43,33 +43,33 @@ Assistants without the plugin get the same know-how from the server. Supabody ha
 **Claude app (web, desktop, phone), connection only.** Open this link, choose Add, then Connect:
 
 ```
-https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Supabody&connectorUrl=https%3A%2F%2Fsupabody.com%2Fmcp
+https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Supabody&connectorUrl=https%3A%2F%2Fsupabody.app%2Fmcp
 ```
 
-**Claude app, with skills.** Download `https://supabody.com/plugins/supabody-claude.zip` and upload it
+**Claude app, with skills.** Download `https://supabody.app/plugins/supabody-claude.zip` and upload it
 under Customize → Plugins → Add → Upload plugin. Or add the marketplace
-`https://supabody.com/plugins/marketplace.json` there and install Supabody from it.
+`https://supabody.app/plugins/marketplace.json` there and install Supabody from it.
 
 **Claude Code.**
 
 ```
-claude plugin install supabody --marketplace https://supabody.com/plugins/marketplace.json
+claude plugin install supabody --marketplace https://supabody.app/plugins/marketplace.json
 ```
 
 Then run `/mcp`, pick `supabody` and sign in. Connection only:
-`claude mcp add --transport http supabody https://supabody.com/mcp`.
+`claude mcp add --transport http supabody https://supabody.app/mcp`.
 
 ## ChatGPT
 
 **ChatGPT on the web.** Open <https://chatgpt.com/plugins>, choose the plus button, then "Add custom
-MCP server". Paste `https://supabody.com/mcp`, keep sign-in on OAuth, sign in, then choose "Create as
+MCP server". Paste `https://supabody.app/mcp`, keep sign-in on OAuth, sign in, then choose "Create as
 a plugin". It then also works in the phone and desktop apps. This needs a paid plan; on some plans
 custom servers can read but not change data. ChatGPT has no link that fills the form in for you.
 
 **Codex and the ChatGPT desktop app.**
 
 ```
-codex mcp add supabody --url https://supabody.com/mcp
+codex mcp add supabody --url https://supabody.app/mcp
 ```
 
 This opens the sign-in page. With skills, once the repository is public:
@@ -80,27 +80,27 @@ This opens the sign-in page. With skills, once the repository is public:
 **Gemini CLI.**
 
 ```
-gemini mcp add --transport http supabody https://supabody.com/mcp
+gemini mcp add --transport http supabody https://supabody.app/mcp
 ```
 
 Then run `/mcp auth supabody` inside Gemini CLI. With skills and the `/supabody:review`,
 `/supabody:check-in`, `/supabody:plan` and `/supabody:log` commands: download
-`https://supabody.com/plugins/supabody-gemini.zip`, unzip it and run
+`https://supabody.app/plugins/supabody-gemini.zip`, unzip it and run
 `gemini extensions install <folder>`.
 
 **Gemini app.** Settings → Connected Apps → Custom apps → Add a custom app, then paste
-`https://supabody.com/mcp`. Google offers this only to personal accounts in the United States.
+`https://supabody.app/mcp`. Google offers this only to personal accounts in the United States.
 
 **Antigravity.** Add to `~/.gemini/config/mcp_config.json`:
 
 ```json
-{ "mcpServers": { "supabody": { "serverUrl": "https://supabody.com/mcp" } } }
+{ "mcpServers": { "supabody": { "serverUrl": "https://supabody.app/mcp" } } }
 ```
 
 ## Other assistants
 
 Anything that supports remote MCP servers with OAuth sign-in works (Le Chat, for example): add a
-custom connector with the address `https://supabody.com/mcp`.
+custom connector with the address `https://supabody.app/mcp`.
 
 ## Daily updates
 

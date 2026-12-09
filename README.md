@@ -11,7 +11,7 @@ for what is not yet verified against live services.
 
 ## Hosted or self-hosted
 
-[supabody.com](https://supabody.com) runs this code as a hosted service: sign up there and connect
+[supabody.app](https://supabody.app) runs this code as a hosted service: sign up there and connect
 your assistant, nothing to install. Or run your own server with the steps under Self-hosting; it
 does the same, with your own provider keys.
 
@@ -21,7 +21,7 @@ Sign in to Supabody and open **Assistant**: it shows a one-click link or a one-l
 Claude, ChatGPT and Gemini. For Claude Code, with the coaching skills:
 
 ```
-/plugin install supabody --marketplace https://supabody.com/plugins/marketplace.json
+/plugin install supabody --marketplace https://supabody.app/plugins/marketplace.json
 ```
 
 All routes are described in [docs/assistants.md](docs/assistants.md).
@@ -82,6 +82,6 @@ a modified version for others, the licence requires you to offer them its source
 
 The licence covers the code, not the name. "Supabody" and the Supabody logo are trademarks of
 Sebastian Brandes. You may say that your service runs Supabody, but please give a service you run
-for others its own name and logo, so that people can tell it apart from supabody.com.
+for others its own name and logo, so that people can tell it apart from supabody.app.
 
 Supabody provides training and wellness information, not medical advice.

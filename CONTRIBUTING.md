@@ -1,7 +1,7 @@
 # Contributing to Supabody
 
 Thank you for helping. Supabody is built in the open under the AGPL-3.0, and runs both on
-self-hosted servers and as the hosted service at supabody.com.
+self-hosted servers and as the hosted service at supabody.app.
 
 ## Before you start
 
