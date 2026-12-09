@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,26 +25,20 @@ export function SignInPage() {
   }
 
   return (
-    <main className="page narrow">
+    <main className="w-full max-w-lg">
       <Card>
         <CardHeader className="gap-3">
           <CardTitle className="text-2xl">
             <h1 className="m-0 text-2xl">{isAssistantSignIn ? "Connect your assistant to Supabody" : "Sign in to Supabody"}</h1>
           </CardTitle>
-          <CardDescription className="flex flex-col gap-3">
-            <Badge variant="secondary">Free, and always will be</Badge>
-            {!magicLink.isSuccess && (
-              <>
-                <span>
-                  <strong className="text-foreground">New to Supabody?</strong> Enter your email and we create your free account.
-                </span>
-                <span>
-                  <strong className="text-foreground">Already have an account?</strong> Enter the same email to sign in.
-                </span>
-                {isAssistantSignIn && <span>Next, you choose what your assistant may access.</span>}
-              </>
-            )}
-          </CardDescription>
+          {!magicLink.isSuccess && (
+            <CardDescription className="flex flex-col gap-3">
+              <span>
+                Sign in or create an account in Supabody. We send an email to your inbox with a one-time link that signs you in. If you don't already have an account, one is created for you automatically.
+              </span>
+              {isAssistantSignIn && <span>Next, you choose what your assistant may access.</span>}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           {magicLink.isSuccess ? (

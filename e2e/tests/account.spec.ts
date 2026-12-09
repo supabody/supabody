@@ -57,7 +57,7 @@ test("signing out returns to the sign-in page", async ({ page }, testInfo) => {
 
 test("every page links to the source of the running version (AGPL-3.0, section 13)", async ({ page }, testInfo) => {
   await page.goto("/");
-  const link = page.getByRole("contentinfo").getByRole("link", { name: "Source code" });
+  const link = page.getByRole("contentinfo").getByRole("link", { name: "open source" });
   await expect(link).toHaveAttribute("href", /^https:\/\/github\.com\/supabody\/supabody/);
   await signIn(page, `e2e-source-${testInfo.project.name}@example.com`);
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Source code" })).toBeVisible();

@@ -40,10 +40,10 @@ function Shell() {
   if (account.isError) return <main className="page">Supabody is not reachable right now. Reload to try again.</main>;
   if (!account.data)
     return (
-      <>
+      <div className="flex min-h-svh flex-col items-center justify-center px-4 py-6">
         <SignInPage />
-        <SourceFooter />
-      </>
+        <SourceFooter compact />
+      </div>
     );
   if (path === "/login") return <ResumeLogin />;
   if (path === "/oauth/consent") return <ConsentPage />;
