@@ -70,6 +70,12 @@ test("the sign-in page fits a desktop window without scrolling", async ({ page }
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toContainText("open source under AGPL-3.0.");
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  // The card sits at the very centre of the window.
+  const card = await page.locator('[data-slot="card"]').boundingBox();
+  const viewport = page.viewportSize();
+  expect(card && viewport).toBeTruthy();
+  expect(Math.abs(card!.y + card!.height / 2 - viewport!.height / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(card!.x + card!.width / 2 - viewport!.width / 2)).toBeLessThanOrEqual(1);
 });
 
 test("the sign-in page stays light when the device prefers dark, and the app after it does not", async ({ page }, testInfo) => {

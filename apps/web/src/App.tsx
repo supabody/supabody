@@ -41,9 +41,8 @@ function Shell() {
   if (account.isError) return <main className="page">Supabody is not reachable right now. Reload to try again.</main>;
   if (!account.data)
     return (
-      <SignInBackdrop>
+      <SignInBackdrop footer={<SourceFooter compact />}>
         <SignInPage />
-        <SourceFooter compact />
       </SignInBackdrop>
     );
   if (path === "/login") return <ResumeLogin />;
