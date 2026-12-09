@@ -41,6 +41,8 @@ export interface PlanWeekTarget {
   phase: "build" | "recovery" | "taper" | "race";
   load: number;
   hours: number;
+  /** Running distance to aim for in metres, for running goals. */
+  distanceM?: number | undefined;
 }
 
 /** When the user can train: the days of a usual week, how long on each, and the day for the long session. */

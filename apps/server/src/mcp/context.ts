@@ -61,6 +61,8 @@ export interface ToolDefinition<Shape extends z.ZodRawShape> {
   /** For a tool that shows no widget itself but is called from one: that widget. A write tool also has to be listed in WIDGET_WRITE_TOOLS (mcp/widgets.ts). */
   calledFromWidget?: WidgetKey;
   input: Shape;
+  /** The shape of the result, published as the tool's outputSchema. Fields not listed are allowed. */
+  output?: z.ZodRawShape;
   run: (input: z.infer<z.ZodObject<Shape>>, ctx: ToolContext) => Promise<unknown>;
 }
 
@@ -75,6 +77,7 @@ export function defineTool<Shape extends z.ZodRawShape>(server: McpServer, ctx: 
       title: def.title,
       description: def.description,
       inputSchema: z_.object(def.input),
+      ...(def.output ? { outputSchema: z_.looseObject(def.output) } : {}),
       annotations: {
         title: def.title,
         readOnlyHint: def.access === "read",

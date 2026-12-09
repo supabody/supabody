@@ -6,7 +6,9 @@ import { z } from "zod";
 import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, workoutTemplates } from "../../db/schema/index.js";
 import { addDays } from "../../ingest/time.js";
 import { LOAD_PER_HOUR, mondayOf, planTargets } from "../../metrics/plan-targets.js";
-import { estimateRaceTime } from "../../metrics/race.js";
+import { estimateRaceRange } from "../../metrics/race.js";
+import { runningBase } from "../../metrics/running-base.js";
+import { listRuns } from "../../read/running.js";
 import { availabilityView, availabilityWarnings, availableHours, readAvailability } from "../../planning/availability.js";
 import { rematchPlanned } from "../../planning/match.js";
 import { getProjectedLoad, loadAtStartOf } from "../../planning/projection.js";
@@ -16,6 +18,7 @@ import {
   snapshotTemplate, summariseCompliance, templateView, thresholdLookup, weeklyCompliance, writeBlocks,
 } from "../../planning/store.js";
 import { type ToolContext, ToolError, audit, defineTool } from "../context.js";
+import { checkPlanned } from "../../planning/check.js";
 
 const uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Not a valid id");
 const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -25,6 +28,7 @@ const weeklyTarget = z.object({
   phase: z.enum(["build", "recovery", "taper", "race"]),
   load: z.number().min(0).max(5000).describe("Training stress for the week."),
   hours: z.number().min(0).max(80),
+  distanceM: z.number().min(0).max(1_000_000).optional().describe("Running distance for the week in metres, for running goals."),
 });
 const BLOCKS_HELP =
   "Blocks in order; each has steps and an optional repeat count, e.g. warm-up block, a main set of {repeat: 4, steps: [8 min at 95–105 % of FTP, 3 min easy]}, cool-down block. " +
@@ -138,7 +142,7 @@ async function restorePlanned(ctx: ToolContext, before: { workouts?: unknown[]; 
   return rows.map((row) => row.scheduledDate);
 }
 
-const plannedWorkoutInput = z.object({
+export const plannedWorkoutInput = z.object({
   date: localDate.describe("Local date of the workout (YYYY-MM-DD)."),
   timeOfDay: timeOfDay.optional().describe("Local start time, HH:MM. Leave out when the time of day is open. Give it for two workouts on one day."),
   name: z.string().min(1).max(120).optional().describe("Title, e.g. \"Threshold 4 × 8 min\". Defaults to the template's name or the sport."),
@@ -210,13 +214,18 @@ function checkPlannedInput(input: PlannedInput, index: number): void {
 }
 
 /** Weekly compliance with the plan's targets beside it, and the load actually trained in weeks that have begun. */
-async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weeklyCompliance>, targets: Array<{ weekStart: string; phase: string; load: number; hours: number }> | null) {
+async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weeklyCompliance>, targets: Array<{ weekStart: string; phase: string; load: number; hours: number; distanceM?: number | undefined }> | null) {
   if (!targets?.length) return weeks;
   const first = targets[0]!.weekStart;
+  const last = addDays(targets.at(-1)!.weekStart, 6);
   const rows = await ctx.db.select({ date: dailyLoad.localDate, stress: dailyLoad.trainingStress }).from(dailyLoad)
-    .where(and(eq(dailyLoad.userId, ctx.userId), gte(dailyLoad.localDate, first), lte(dailyLoad.localDate, addDays(targets.at(-1)!.weekStart, 6))));
+    .where(and(eq(dailyLoad.userId, ctx.userId), gte(dailyLoad.localDate, first), lte(dailyLoad.localDate, last)));
   const trained = new Map<string, number>();
   for (const row of rows) trained.set(mondayOf(row.date), (trained.get(mondayOf(row.date)) ?? 0) + row.stress);
+  const ran = new Map<string, number>();
+  if (targets.some((target) => target.distanceM !== undefined)) {
+    for (const run of await listRuns(ctx.db, ctx.userId, first, last)) ran.set(mondayOf(run.date), (ran.get(mondayOf(run.date)) ?? 0) + (run.distanceM ?? 0));
+  }
   const byWeek = new Map(weeks.map((week) => [week.weekStart, week]));
   const starts = [...new Set([...byWeek.keys(), ...targets.map((target) => target.weekStart)])].sort();
   return starts.map((weekStart) => {
@@ -224,7 +233,12 @@ async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weekl
     const week = byWeek.get(weekStart) ?? { weekStart, workouts: 0 };
     // A week not yet begun has trained nothing; one that has begun without a load row is a rest so far.
     const begun = weekStart <= ctx.today;
-    return { ...week, ...(target ? { target: { phase: target.phase, load: target.load, hours: target.hours } } : {}), ...(begun ? { trainedLoad: Math.round(trained.get(weekStart) ?? 0) } : {}) };
+    const distance = target?.distanceM !== undefined;
+    return {
+      ...week,
+      ...(target ? { target: { phase: target.phase, load: target.load, hours: target.hours, ...(distance ? { distanceM: target.distanceM } : {}) } } : {}),
+      ...(begun ? { trainedLoad: Math.round(trained.get(weekStart) ?? 0), ...(distance ? { ranDistanceM: Math.round(ran.get(weekStart) ?? 0) } : {}) } : {}),
+    };
   });
 }
 
@@ -289,18 +303,21 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     title: "List goals",
     description:
       "Lists the user's goals: upcoming events (races and the like) with date, days away, sport, distance, priority and target time, and open goals. Soonest first. " +
-      "Running goals with a distance carry an estimatedTimeS from the user's fastest efforts of the last 90 days: a rough guide for setting realistic paces and targets, not a prediction.",
+      "Running goals with a distance carry an estimatedRangeS (fast and slow end) from the user's fastest efforts of the last 90 days and their weekly running: a rough guide for setting realistic paces and targets, not a prediction. estimatedTimeS is the fast end.",
     access: "read",
     input: { includePast: z.boolean().optional().describe("Also return past events and goals marked achieved or abandoned. Default false.") },
     run: async ({ includePast }) => {
       const list = await listGoals(db, userId, ctx.today, { includePast: includePast ?? false });
       const running = list.some((goal) => goal.sport === "running" && goal.distanceM);
       const bests = running ? (await getBestEfforts(db, userId, { from: addDays(ctx.today, -89), to: ctx.today, sport: "running" }))[0]?.pace ?? [] : [];
+      const weekly = running ? runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6).recent.weeklyDistanceM : 0;
       return {
         today: ctx.today,
         goals: list.map((goal) => {
-          const estimate = goal.sport === "running" && goal.distanceM ? estimateRaceTime(goal.distanceM, bests) : null;
-          return estimate ? { ...goal, estimatedTimeS: estimate.timeS, estimate: { basedOnActivityId: estimate.basedOn.activityId, note: estimate.note } } : goal;
+          const range = goal.sport === "running" && goal.distanceM ? estimateRaceRange(goal.distanceM, bests, weekly || null) : null;
+          return range
+            ? { ...goal, estimatedTimeS: range.fastS, estimatedRangeS: { fast: range.fastS, slow: range.slowS }, estimate: { basedOnActivityId: range.basedOn.activityId, note: range.note } }
+            : goal;
         }),
       };
     },
@@ -537,7 +554,8 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       "With replaceDays: true the workouts already planned on the given dates are replaced, which is how to rewrite a week. " +
       "Days are protected: nothing is written on a past date or on a day that has a completed workout, and completed, skipped and missed workouts are never replaced; such days come back under protectedDays. " +
       "Pass allowProtectedDays: true, after checking with list_planned_workouts, to write on those days as well. New workouts are matched to completed activities by date and sport on their own. " +
-      "Workouts on the user's rest days, or longer than they usually have that day, are saved but come back under availabilityWarnings.",
+      "Workouts on the user's rest days, or longer than they usually have that day, are saved but come back under availabilityWarnings. " +
+      "Concerns about the weeks written (as from check_planned_workouts) come back under guardrails.",
     access: "write",
     destructive: true,
     input: {
@@ -587,6 +605,9 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       const views = await listPlanned(db, userId, { ids: created.map((row) => row.id) });
       const sameDays = (await listPlanned(db, userId, { from: dates[0]!, to: dates.at(-1)! })).filter((item) => acceptedDates.has(item.date) && item.status === "planned");
       const warnings = availabilityWarnings(await readAvailability(db, userId), sameDays.map((item) => ({ date: item.date, name: item.name, durationS: item.planned.durationS })));
+      // The same checks as check_planned_workouts, over the weeks just written; availability is reported above.
+      const check = await checkPlanned(db, userId, ctx.today, { from: mondayOf(dates[0]!), to: addDays(mondayOf(dates.at(-1)!), 6) });
+      const guardrails = check.flags.filter((flag) => flag.code !== "availability");
       return {
         saved: true,
         changeId,
@@ -594,6 +615,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         ...(warnings.length ? { availabilityWarnings: warnings, availabilityNote: "These days do not fit the user's usual week (set_availability). Fine if the user agreed; otherwise move them." } : {}),
         replaced: replaced.map((row) => ({ id: row.id, date: row.scheduledDate, name: row.name })),
         ...(blocked.size ? { protectedDays: protectedDays.filter((day) => blocked.has(day.date)), note: "Workouts on protected days were not written. Pass allowProtectedDays: true to write them." } : {}),
+        ...(guardrails.length ? { guardrails, guardrailNote: "Concerns in the weeks written, strongest first. Adjust with update_planned_workout or tell the user why they are fine." } : {}),
         push: await pushInfo(ctx),
       };
     },
@@ -855,7 +877,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     name: "generate_plan_targets",
     title: "Generate weekly plan targets",
     description:
-      "Works out how much to train each week up to a goal: load and rough hours per week, starting from what the user does now, growing a little in build weeks, with a lighter week every fourth week and a taper into an event. " +
+      "Works out how much to train each week up to a goal: load and rough hours per week (and running distance for a running goal), starting from what the user does now, growing a little in build weeks, with a lighter week every fourth week and a taper into an event. " +
       "Keeps within the hours available (set_availability, or weeklyHours). Returns the weeks and the fitness and form expected on the last day; nothing is saved. " +
       "Show the user the outline in plain words, then save the weeks with save_plan (weeklyTargets) and fill each week with workouts adding up to about its load (plan_workouts).",
     access: "read",
@@ -888,6 +910,12 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       const start = await loadAtStartOf(db, userId, from);
       const event = Boolean(goal?.eventDate && goal.eventDate === to);
       const result = planTargets({ from, to, event, ctl: start.ctl, atl: start.atl, weeklyHours });
+      // For a running goal, each week's load also as running distance, scaled from what the user runs now.
+      const running = goal?.sport === "running" ? runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6).recent.weeklyDistanceM : 0;
+      if (running > 0 && result.startingWeeklyLoad > 0) {
+        result.weeks = result.weeks.map((week) => ({ ...week, distanceM: Math.round((running * week.load) / result.startingWeeklyLoad / 500) * 500 }));
+        result.notes.push(`Running distances start from the ${Math.round(running / 1000)} km a week the user ran on average over the last four weeks and grow with the load.`);
+      }
       return {
         from,
         to,

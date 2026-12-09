@@ -14,6 +14,7 @@ import { registerWriteTools } from "./tools/write.js";
 import type { Planning } from "../planning/push.js";
 import { registerCheckInTool } from "./tools/checkin.js";
 import { registerPlanningTools } from "./tools/planning.js";
+import { registerRunningTools } from "./tools/running.js";
 import { registerBodyTools } from "./tools/body.js";
 import { registerNutritionInsights } from "./tools/nutrition-insights.js";
 import { registerImportExportTools } from "./tools/import-export.js";
@@ -50,6 +51,7 @@ function buildServer(db: Db, grant: McpGrant, version: string, foods: FoodLookup
     registerTrainingReadTools(server, ctx);
     registerStrengthWriteTools(server, ctx);
     registerPlanningTools(server, ctx);
+    registerRunningTools(server, ctx);
     registerCheckInTool(server, ctx);
     registerBodyTools(server, ctx);
     registerNutritionInsights(server, ctx);

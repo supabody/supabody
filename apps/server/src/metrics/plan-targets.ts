@@ -18,6 +18,8 @@ export interface WeeklyTarget {
   phase: WeekPhase;
   load: number;
   hours: number;
+  /** Running distance in metres; added by the caller for running goals. */
+  distanceM?: number;
 }
 
 export interface PlanTargetInput {
