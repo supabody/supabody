@@ -215,23 +215,24 @@ any assistant can act on it without sports-science knowledge. Gear tracking and 
 
 **Phase 2.6 — Evidence-based running plans**
 
-The user's assistant builds running plans from 5 km to the marathon for recreational runners, with Supabody
-supplying the data, the checks and the know-how. The know-how comes from a review of the research
-([research/running-plans.md](research/running-plans.md)): what is well supported (single long runs within about
-10 % of the 30-day longest, a progressive taper, strength training) becomes rules and server checks; what is not
-(intensity split, mileage, plan length) becomes ranges and options.
+The user's assistant designs running plans from 5 km to the marathon for recreational runners, using what it
+knows about training. Supabody supplies the data, the numbers and a briefing on current research
+([research/running-plans.md](research/running-plans.md)), and decides nothing: the server flags only what strong
+research speaks to (a single run much longer than the 30-day longest, the taper before a half or full marathon),
+each flag with its finding, and leaves every other choice to the assistant.
 
 1. `get_running_base`: weekly running, longest recent runs, typical speed, best efforts, critical speed and a
    finishing-time range per running goal (Riegel as the fast end, wider for the marathon and low volume).
-2. `check_planned_workouts` and guardrails on `plan_workouts`; running distance in weekly targets.
-3. The `running-plan` skill with references (principles, sessions, distances, special cases, race week, sources),
-   served in the plugins, over the MCP Skills extension and by `get_planning_guide`; prompts `plan_race` and
-   `adjust_plan`.
-4. Doing the arithmetic for the assistant: `generate_plan_targets` gives each week's long run in safe steps,
-   a taper that suits the distance and a cap on how far weekly running grows, and says when a race is too soon;
-   `get_running_base` gives paces per kilometre per session type, from the threshold pace or a suggested one;
-   `get_planning_guide` returns everything for one race distance in a single call, with worked example plans
-   that tests keep equal to what the generator gives.
+2. `check_planned_workouts` as a calculator for drafts (weekly distance, time, load, hard sessions, easy share,
+   longest run against the 30 days before, fitness), with the same flags on `plan_workouts`; running distance
+   and long run in weekly targets, set by the assistant.
+3. The `running-plan` skill as an evidence briefing (graded evidence, how to write workouts, special cases,
+   race week, sources), served in the plugins, over the MCP Skills extension and by `get_planning_guide`;
+   prompts `plan_race` and `adjust_plan`.
+4. A training profile (`set_training_profile`: experience, injury history, a current race time, runs per week,
+   volume and intensity preferences, extras), read back by `get_running_base`, whose race equivalents use the
+   reported race time. `generate_plan_targets` stays a generic load outline that the assistant may shape
+   (`taperWeeks`, `maxGrowth`) or ignore.
 
 **Phase 3 — In-chat widgets**
 - MCP Apps bundles in `packages/widgets` (activity, plan calendar, daily nutrition, readiness/load), exposed via dedicated `show_*` tools, one implementation for Claude and ChatGPT with host feature detection.

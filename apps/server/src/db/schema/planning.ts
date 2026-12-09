@@ -59,6 +59,35 @@ export const trainingAvailability = pgTable("training_availability", {
   updatedAt: tz("updated_at").notNull().defaultNow(),
 });
 
+/**
+ * What the user told their assistant about themselves as an athlete, kept so
+ * any assistant can plan from it later: experience, injury history, a current
+ * race time they believe in, and how they like to train. Every field is
+ * optional; the assistant asks and the user may decline.
+ */
+export const TRAINING_EXPERIENCE = ["beginner", "intermediate", "advanced", "competitive"] as const;
+export const INJURY_HISTORY = ["rarely", "occasional_or_past", "frequent_or_recent", "prefer_not_to_say"] as const;
+export const VOLUME_PREFERENCE = ["steady", "moderate", "ambitious"] as const;
+export const INTENSITY_PREFERENCE = ["comfortable", "balanced", "challenging"] as const;
+export const TRAINING_EXTRAS = ["strength", "mobility", "injury_prevention", "nutrition", "sleep"] as const;
+export interface TrainingProfile {
+  experience?: (typeof TRAINING_EXPERIENCE)[number] | undefined;
+  injuryHistory?: (typeof INJURY_HISTORY)[number] | undefined;
+  /** A race time the user believes reflects their fitness now; not a personal best from years ago. */
+  currentRace?: { distanceM: number; timeS: number; date?: string | undefined } | undefined;
+  runsPerWeek?: number | undefined;
+  volume?: (typeof VOLUME_PREFERENCE)[number] | undefined;
+  intensity?: (typeof INTENSITY_PREFERENCE)[number] | undefined;
+  extras?: Array<(typeof TRAINING_EXTRAS)[number]> | undefined;
+  notes?: string | undefined;
+}
+
+export const trainingProfiles = pgTable("training_profiles", {
+  userId: userRef().primaryKey(),
+  profile: jsonb("profile").$type<TrainingProfile>().notNull(),
+  updatedAt: tz("updated_at").notNull().defaultNow(),
+});
+
 /** A block of training that groups planned workouts, usually towards one goal. */
 export const trainingPlans = pgTable(
   "training_plans",

@@ -133,32 +133,7 @@ export function criticalSpeed(efforts: Array<{ distanceM: number; timeS: number 
   };
 }
 
-/**
- * Pace bands for the main running sessions as percentages of threshold speed:
- * the same numbers as the sessions table of the running-plan guide
- * (plugins/src/skills/running-plan/references/sessions.md; guide.test.ts keeps
- * them in step). They are coaching practice, not research findings.
- */
-export const PACE_BANDS = [
-  { session: "easy", low: 72, high: 82 },
-  { session: "long_run", low: 72, high: 85 },
-  { session: "marathon_pace", low: 86, high: 92 },
-  { session: "half_marathon_pace", low: 95, high: 97 },
-  { session: "threshold", low: 97, high: 102 },
-  { session: "10k_pace", low: 103, high: 105 },
-  { session: "5k_pace_and_vo2_intervals", low: 106, high: 112 },
-] as const;
-
 export const paceText = (mps: number) => {
   const secondsPerKm = Math.round(1000 / mps);
   return `${Math.floor(secondsPerKm / 60)}:${String(secondsPerKm % 60).padStart(2, "0")}`;
 };
-
-/** Each band as minutes per kilometre for a threshold speed: slower end first, as runners read paces. */
-export function paceBands(thresholdMps: number) {
-  return PACE_BANDS.map((band) => ({
-    session: band.session,
-    percentThreshold: { low: band.low, high: band.high },
-    perKm: `${paceText((band.low / 100) * thresholdMps)}–${paceText((band.high / 100) * thresholdMps)} /km`,
-  }));
-}

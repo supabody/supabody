@@ -724,8 +724,10 @@ describe("planning inputs: availability, weekly targets and race estimates", () 
     expect(targets.weeks.length).toBeGreaterThanOrEqual(10);
     expect(targets.weeks.at(-1).phase).toBe("race");
     expect(targets.weeks.some((week: any) => week.phase === "recovery")).toBe(true);
-    // A 10 km tapers in race week alone (docs/research/running-plans.md, section 4).
-    expect(targets.weeks.some((week: any) => week.phase === "taper")).toBe(false);
+    // The outline is generic: it tapers by plan length unless the assistant says otherwise.
+    expect(targets.weeks.some((week: any) => week.phase === "taper")).toBe(true);
+    const noTaper = await call<any>("generate_plan_targets", { taperWeeks: 0 });
+    expect(noTaper.weeks.some((week: any) => week.phase === "taper")).toBe(false);
     expect(targets.weeks.at(-1).load).toBeLessThan(targets.weeks.at(-2).load);
     expect(Math.max(...targets.weeks.map((week: any) => week.load))).toBeLessThanOrEqual(180);
     // Nothing is saved by generating.

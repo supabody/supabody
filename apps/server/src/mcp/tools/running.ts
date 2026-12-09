@@ -2,12 +2,12 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { addDays } from "../../ingest/time.js";
 import { estimateRaceRange } from "../../metrics/race.js";
-import { criticalSpeed, paceBands, paceText, runningBase } from "../../metrics/running-base.js";
+import { criticalSpeed, paceText, runningBase } from "../../metrics/running-base.js";
 import { thresholdsOn } from "../../ingest/writer.js";
 import { type PlanCheck, checkPlanned } from "../../planning/check.js";
 import { listGoals } from "../../planning/store.js";
-import { getBestEfforts, getThresholdSuggestions } from "../../read/training.js";
-import { listRuns } from "../../read/running.js";
+import { getThresholdSuggestions } from "../../read/training.js";
+import { listRuns, raceEfforts } from "../../read/running.js";
 import { type ToolContext, ToolError, defineTool } from "../context.js";
 import { plannedWorkoutInput } from "./planning.js";
 
@@ -24,8 +24,8 @@ export function checkView(check: PlanCheck) {
     flags: check.flags,
     summary:
       check.flags.length === 0
-        ? "No concerns found."
-        : `${strong} strong and ${warn} other warning(s), ${check.flags.length - strong - warn} note(s). Each flag says why; fix strong ones before writing unless the user chose otherwise.`,
+        ? "Nothing the research flags."
+        : `${check.flags.length} flag(s): ${strong} strong, ${warn} warn, ${check.flags.length - strong - warn} note. Each gives the finding behind it; weigh them with what you know about the runner.`,
     ...(check.estimatedDistances ? { distanceNote: "Some run distances were worked out from planned time and the user's typical speed; give distanceM for better checks." } : {}),
   };
 }
@@ -40,7 +40,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
     description:
       "Returns what a running plan starts from, in one call: running distance, time and number of runs per week for the last 12 weeks, the average of the last four full weeks, the longest run in the last 30 and 90 days, the user's typical running speed, " +
       "best efforts of the last 90 days, a critical-speed estimate when there are hard efforts of 2–20 minutes, a finishing-time range for each upcoming running goal with a distance, " +
-      "and paces: the threshold pace on record or one suggested from recent bests, with the pace per kilometre for each session type (easy, long run, marathon, half-marathon, threshold, 10 km and 5 km pace). " +
+      "race equivalents (a time and pace range for 5 km, 10 km, half and full marathon from the same efforts), the threshold pace on record or one suggested from recent bests, and the training profile the user gave (set_training_profile), whose currentRace counts as an effort. " +
       "Ranges and estimates are rough guides from training data, not predictions.",
     access: "read",
     input: {},
@@ -53,33 +53,28 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
       typicalSpeedMps: z.number().nullable(),
       criticalSpeed: z.looseObject({ speedMps: z.number(), dPrimeM: z.number() }).nullable(),
       goals: z.array(z.looseObject({ id: z.string(), name: z.string(), estimatedRangeS: z.object({ fast: z.number(), slow: z.number() }).nullable() })),
-      paces: z.looseObject({
-        thresholdPaceMps: z.number().nullable(),
-        source: z.enum(["settings", "suggested", "none"]),
-        bands: z.array(z.looseObject({ session: z.string(), percentThreshold: z.object({ low: z.number(), high: z.number() }), perKm: z.string() })),
-        note: z.string(),
-      }),
+      raceEquivalents: z.array(z.looseObject({ distanceM: z.number(), timeS: z.object({ fast: z.number(), slow: z.number() }), perKm: z.string() })),
+      threshold: z.looseObject({ paceMps: z.number().nullable(), perKm: z.string().nullable(), suggestion: z.looseObject({ paceMps: z.number(), perKm: z.string(), reason: z.string() }).nullable() }),
+      profile: z.looseObject({}).nullable(),
     },
     run: async () => {
       const runs = await listRuns(db, userId, addDays(ctx.today, -7 * 12 - 6), ctx.today);
       const base = runningBase(runs, ctx.today);
-      const bests = (await getBestEfforts(db, userId, { from: addDays(ctx.today, -89), to: ctx.today, sport: "running" }))[0]?.pace ?? [];
+      const { bests, efforts, profile: profileRow } = await raceEfforts(db, userId, ctx.today);
       const cs = criticalSpeed(bests);
       const goals = (await listGoals(db, userId, ctx.today)).filter((goal) => goal.sport === "running" && goal.distanceM);
       const settings = await thresholdsOn(db, userId, ctx.today);
       const suggestion = (await getThresholdSuggestions(db, userId, ctx.today)).find((candidate) => candidate.field === "thresholdPaceMps");
-      const current = settings.thresholdPaceMps ?? null;
-      const threshold = current ?? suggestion?.suggested ?? null;
-      const paces = {
-        thresholdPaceMps: threshold,
-        source: current ? ("settings" as const) : suggestion ? ("suggested" as const) : ("none" as const),
-        bands: threshold ? paceBands(threshold) : [],
-        note: current
-          ? `Threshold pace ${paceText(current)} /km from the user's settings.` +
-            (suggestion ? ` Recent bests suggest it is out of date: ${suggestion.reason} Offer to update it with set_athlete_settings (thresholdPaceMps ${suggestion.suggested}) before writing targets.` : "")
-          : suggestion
-            ? `No threshold pace is set. ${suggestion.reason} The bands use it; confirm it with the user and save it with set_athlete_settings (thresholdPaceMps ${suggestion.suggested}) so percent_threshold targets work.`
-            : "No threshold pace is set and there are no recent 5 or 10 km bests to suggest one. Ask for a recent race time, or plan with effort (RPE) targets until there is one.",
+      const weekly = base.recent.weeklyDistanceM || null;
+      const perKm = (distanceM: number, timeS: number) => paceText(distanceM / timeS);
+      const raceEquivalents = [5000, 10_000, 21_097.5, 42_195].flatMap((distanceM) => {
+        const range = estimateRaceRange(distanceM, efforts, weekly);
+        return range ? [{ distanceM, timeS: { fast: range.fastS, slow: range.slowS }, perKm: `${perKm(distanceM, range.slowS)}–${perKm(distanceM, range.fastS)} /km` }] : [];
+      });
+      const threshold = {
+        paceMps: settings.thresholdPaceMps ?? null,
+        perKm: settings.thresholdPaceMps ? `${paceText(settings.thresholdPaceMps)} /km` : null,
+        suggestion: suggestion ? { paceMps: suggestion.suggested, perKm: `${paceText(suggestion.suggested)} /km`, reason: suggestion.reason } : null,
       };
       return {
         today: ctx.today,
@@ -87,7 +82,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
         bestEfforts: bests.map((effort) => ({ distanceM: effort.distanceM, timeS: effort.timeS, date: effort.date, activityId: effort.activityId })),
         criticalSpeed: cs,
         goals: goals.map((goal) => {
-          const range = estimateRaceRange(goal.distanceM!, bests, base.recent.weeklyDistanceM || null);
+          const range = estimateRaceRange(goal.distanceM!, efforts, weekly);
           return {
             id: goal.id,
             name: goal.name,
@@ -96,10 +91,12 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
             distanceM: goal.distanceM,
             targetTimeS: goal.targetTimeS,
             estimatedRangeS: range ? { fast: range.fastS, slow: range.slowS } : null,
-            ...(range ? { estimateNote: range.note } : { estimateNote: "No recent best efforts of 1 km or more to estimate from." }),
+            ...(range ? { estimateNote: range.note } : { estimateNote: "No recent best efforts of 1 km or more, and no current race time in the training profile, to estimate from." }),
           };
         }),
-        paces,
+        raceEquivalents,
+        threshold,
+        profile: profileRow ? { ...profileRow.profile, updatedAt: profileRow.updatedAt.toISOString() } : null,
         ...(runs.length === 0 ? { note: "No runs recorded in the last 12 weeks. Ask the user what running they do now before planning." } : {}),
       };
     },
@@ -107,10 +104,11 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
 
   defineTool(server, ctx, z, {
     name: "check_planned_workouts",
-    title: "Check planned workouts",
+    title: "Summarise and check planned workouts",
     description:
-      "Checks planned training against guardrails from research on running plans, and saves nothing. Pass workouts (the same shape as plan_workouts, with replaceDays as there) to check a draft before writing it, or from and to to check what is already planned. " +
-      "Returns per-week totals (workouts, runs, running distance, time, training stress, hard sessions, share of easy time) and flags, strongest first, each with a plain reason and a source key: a single run more than 10 % longer than the longest of the 30 days before, weekly running up more than 30 % over two weeks, hard sessions on consecutive days, many hard sessions or little easy running in a week, no lighter week for five weeks, a missing or very deep taper before an A race, fitness rising faster than about 6 points a week, and days that do not fit the user's usual week. " +
+      "Works out the numbers of a draft or of what is planned, and saves nothing. Pass workouts (the same shape as plan_workouts, with replaceDays as there) for a draft, or from and to for what is planned. " +
+      "Per week: workouts, runs, running distance and its change on the week before (done runs included), time, training stress, hard sessions, share of easy time, the longest run against the longest of the 30 days before it, and fitness at the end of the week. " +
+      "Flags only what strong research speaks to, each with the finding and a source key: a single run more than 10 % longer than the longest of the 30 days before, and the taper before a half or full marathon of A priority; plus days that do not fit the week the user described. " +
       "Structured steps with targets, or a load, let it tell hard sessions from easy ones.",
     access: "read",
     input: {
@@ -122,7 +120,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
     output: {
       from: z.string(),
       to: z.string(),
-      weeks: z.array(z.looseObject({ weekStart: z.string(), runs: z.number(), runDistanceM: z.number(), load: z.number(), hardSessions: z.number(), easyShare: z.number().nullable() })),
+      weeks: z.array(z.looseObject({ weekStart: z.string(), runs: z.number(), runDistanceM: z.number(), load: z.number(), hardSessions: z.number(), easyShare: z.number().nullable(), longestRunM: z.number(), longestBeforeM: z.number(), runDistanceChange: z.number().nullable(), fitnessEnd: z.number() })),
       flags: z.array(z.looseObject({ code: z.string(), level: z.enum(["strong", "warn", "note"]), message: z.string(), source: z.string() })),
       summary: z.string(),
     },

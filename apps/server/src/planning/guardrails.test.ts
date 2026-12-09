@@ -6,8 +6,9 @@ import { type CheckedWorkout, type GuardrailInput, checkPlan, hardSeconds, isHar
 /**
  * Scenario checks: four runner profiles, each with a sensible and a careless
  * 16-week marathon plan. The sensible plans must raise no strong flag; the
- * careless ones must raise the long-run jump, back-to-back hard days and the
- * missing taper.
+ * careless ones must raise the long-run jump and the missing taper. Other
+ * choices (hard days in a row, lighter weeks) are the assistant's and only
+ * show in the weekly numbers.
  */
 const today = "2026-12-07"; // A Monday.
 const raceDate = addDays(today, 7 * 16 - 1); // Sunday of week 16.
@@ -114,16 +115,14 @@ describe("guardrails on 16-week marathon plans", () => {
       const result = checkPlan(input(profile, goodPlan(profile)));
       expect(result.flags.filter((flag) => flag.level === "strong").map((flag) => flag.message)).toEqual([]);
       expect(result.flags.map((flag) => flag.code)).not.toContain("taper_missing");
-      expect(result.flags.map((flag) => flag.code)).not.toContain("hard_days_back_to_back");
       expect(result.weeks).toHaveLength(16);
     });
 
     it(`flags a careless plan (${profile.name})`, () => {
       const codes = checkPlan(input(profile, badPlan(profile))).flags.map((flag) => flag.code);
       expect(codes).toContain("long_run_jump");
-      expect(codes).toContain("hard_days_back_to_back");
       expect(codes).toContain("taper_missing");
-      expect(codes).toContain("no_lighter_week");
+      expect(new Set(codes)).toEqual(new Set(["long_run_jump", "taper_missing"]));
     });
   }
 
@@ -142,11 +141,24 @@ describe("guardrails on 16-week marathon plans", () => {
     expect(flags.every((flag) => flag.source.length > 0)).toBe(true);
   });
 
-  it("sums weeks with running distance, hard sessions and easy share", () => {
-    const week = checkPlan(input(PROFILES[1]!, badPlan(PROFILES[1]!))).weeks[0]!;
-    expect(week).toMatchObject({ weekStart: today, workouts: 4, runs: 4, hardSessions: 2 });
+  it("sums weeks with running distance, hard sessions, easy share, longest runs and fitness", () => {
+    const weeks = checkPlan(input(PROFILES[1]!, badPlan(PROFILES[1]!))).weeks;
+    const week = weeks[0]!;
+    expect(week).toMatchObject({ weekStart: today, workouts: 4, runs: 4, hardSessions: 2, longestRunM: 24_000, longestBeforeM: 16_000 });
     expect(week.runDistanceM).toBe(30_000 + 24_000);
     expect(week.easyShare).toBeGreaterThan(0.6);
+    // 54 km against the 40 km of the week before.
+    expect(week.runDistanceChange).toBeCloseTo(0.35, 2);
+    // The second week's longest (25 km) is compared with the first week's 24 km.
+    expect(weeks[1]).toMatchObject({ longestRunM: 25_000, longestBeforeM: 24_000 });
+    expect(weeks[0]!.fitnessChange).toBeGreaterThan(0);
+    expect(weeks[1]!.fitnessEnd).toBeGreaterThan(weeks[0]!.fitnessEnd);
+  });
+
+  it("leaves the taper of 5 and 10 km races to the assistant", () => {
+    const plan = badPlan(PROFILES[1]!);
+    const tenK = { ...input(PROFILES[1]!, plan), races: [{ date: raceDate, name: "City 10K", priority: "A" as const, sport: "running", distanceM: 10_000 }] };
+    expect(checkPlan(tenK).flags.map((flag) => flag.code)).not.toContain("taper_missing");
   });
 });
 

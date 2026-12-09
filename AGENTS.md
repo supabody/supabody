@@ -98,7 +98,8 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     is also what assistants without the plugin read. Skill frontmatter must parse as strict YAML
     (quote a description that contains ": "). Running-plan advice follows
     `docs/research/running-plans.md`: change the review first, then the skill and the guardrails in
-    `planning/guardrails.ts`. Supabody never runs a language model itself.
+    `planning/guardrails.ts`. The assistant designs plans: server checks report numbers and flag only
+    what strong research supports, and never decide for it. Supabody never runs a language model itself.
 17. **Auth tables.** Code that reads or deletes better-auth's OAuth tables (grants, tokens) lives in
     `auth/assistants.ts`. `protectMcp` must keep checking that the user's grant still exists.
 18. **Undo.** A new undoable entity type needs a case in `revert()` (`mcp/tools/write.ts`) or in the

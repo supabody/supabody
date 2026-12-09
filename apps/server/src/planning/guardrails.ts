@@ -6,24 +6,16 @@ import type { Run } from "../metrics/running-base.js";
 import { type AvailabilityView, availabilityWarnings } from "./availability.js";
 
 /**
- * Checks of planned training against what the research on running plans
- * supports (docs/research/running-plans.md). Each flag names its source, so the
- * assistant can explain it. Flags are advice: the user may have agreed otherwise.
+ * The numbers of planned training, and flags only where strong research speaks
+ * to them (docs/research/running-plans.md): a single run much longer than the
+ * recent longest (frandsen2025), the taper before a half or full marathon
+ * (bosquet2007), and days that do not fit the week the user described. Flags
+ * inform the assistant, which designs the plan; they decide nothing.
  */
 export type FlagLevel = "note" | "warn" | "strong";
 
 export interface GuardrailFlag {
-  code:
-    | "long_run_jump"
-    | "weekly_distance_jump"
-    | "hard_days_back_to_back"
-    | "many_hard_sessions"
-    | "little_easy_running"
-    | "no_lighter_week"
-    | "taper_missing"
-    | "taper_too_deep"
-    | "ramp_too_fast"
-    | "availability";
+  code: "long_run_jump" | "taper_missing" | "taper_too_deep" | "availability";
   level: FlagLevel;
   date?: string;
   weekStart?: string;
@@ -57,6 +49,14 @@ export interface CheckedWeek {
   /** Share of planned time below threshold-like effort, where it can be told. */
   easyShare: number | null;
   unscoredWorkouts: number;
+  /** The week's longest run (planned), and the longest run in the 30 days before it (done or planned). */
+  longestRunM: number;
+  longestBeforeM: number;
+  /** Running distance against the week before (done and planned), as a fraction: 0.1 = 10 % more. */
+  runDistanceChange: number | null;
+  /** Fitness (CTL) at the end of the week if the plan is followed, and its change over the week. */
+  fitnessEnd: number;
+  fitnessChange: number;
 }
 
 /**
@@ -104,12 +104,10 @@ const km = (metres: number) => `${(metres / 1000).toFixed(1)} km`;
  */
 const LONG_RUN_WARN = 0.1;
 const LONG_RUN_STRONG = 1;
-/** Weekly running distance rising more than this over two weeks went with more distance-related injuries in novices (nielsen2014). */
-const WEEKLY_JUMP = 0.3;
-/** Below this share of easy time, a week with several runs is mostly hard (most recreational plans keep 70–90 % easy). */
-const MIN_EASY_SHARE = 0.7;
 /** Runs shorter than this are not compared: a jump from 4 to 5 km is no concern. */
 const LONG_RUN_MIN_M = 8000;
+/** The taper studies concern events of about an hour and more; shorter races are left to the assistant. */
+const TAPER_MIN_RACE_M = 15_000;
 
 export interface RaceDay {
   date: string;
@@ -150,12 +148,12 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
     ...input.history.filter((run) => run.distanceM !== null).map((run) => ({ date: run.date, distanceM: run.distanceM! })),
     ...workouts.filter((workout) => isRun(workout.sport) && workout.distanceM !== null).map((workout) => ({ date: workout.date, distanceM: workout.distanceM! })),
   ];
+  const longestBefore = (date: string) => Math.max(0, ...runs.filter((run) => run.date >= addDays(date, -30) && run.date < date).map((run) => run.distanceM));
   for (const workout of workouts) {
     if (!isRun(workout.sport) || workout.distanceM === null || workout.distanceM < LONG_RUN_MIN_M || raceDates.has(workout.date)) continue;
-    const from = addDays(workout.date, -30);
-    const longest = Math.max(0, ...runs.filter((run) => run.date >= from && run.date < workout.date).map((run) => run.distanceM));
+    const longest = longestBefore(workout.date);
     if (longest === 0) {
-      flags.push({ code: "long_run_jump", level: "warn", date: workout.date, source: "frandsen2025", message: `${workout.date} ${workout.name}: ${km(workout.distanceM)} with no run recorded or planned in the 30 days before. Start shorter and build up.` });
+      flags.push({ code: "long_run_jump", level: "warn", date: workout.date, source: "frandsen2025", message: `${workout.date} ${workout.name}: ${km(workout.distanceM)} with no run recorded or planned in the 30 days before, so there is no recent longest run to compare with.` });
       continue;
     }
     const jump = workout.distanceM / longest - 1;
@@ -167,27 +165,23 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
       source: "frandsen2025",
       message:
         `${workout.date} ${workout.name}: ${workout.distanceEstimated ? "about " : ""}${km(workout.distanceM)}, ${Math.round(jump * 100)} % longer than the longest run in the 30 days before (${km(longest)}). ` +
-        "In a large study, runs more than 10 % longer than the recent longest went with more overuse injuries; build the long run in steps of 10 % or less, at most once a week.",
+        "In a cohort of 5,205 runners, single runs more than 10 % longer than the 30-day longest went with about 1.5 times the rate of overuse injury (2.3 times above double the distance); week-to-week changes in distance did not.",
     });
   }
 
-  // 2. Hard sessions on consecutive days.
-  const hardDates = [...new Set(workouts.filter((workout) => workout.hard && !raceDates.has(workout.date)).map((workout) => workout.date))].sort();
-  for (let i = 1; i < hardDates.length; i++) {
-    if (addDays(hardDates[i - 1]!, 1) === hardDates[i]) {
-      flags.push({ code: "hard_days_back_to_back", level: "warn", date: hardDates[i]!, source: "practice", message: `Hard sessions on ${hardDates[i - 1]} and ${hardDates[i]}. Put an easy day or a rest day between hard days.` });
-    }
-  }
-
   // Weekly totals.
-  const byWeek = new Map<string, CheckedWeek & { easyS: number; knownS: number }>();
+  const byWeek = new Map<string, CheckedWeek & { easyS: number; knownS: number; longestDate: string }>();
   for (const workout of workouts) {
     const weekStart = mondayOf(workout.date);
-    const week = byWeek.get(weekStart) ?? { weekStart, workouts: 0, runs: 0, runDistanceM: 0, durationS: 0, load: 0, hardSessions: 0, easyShare: null, unscoredWorkouts: 0, easyS: 0, knownS: 0 };
+    const week = byWeek.get(weekStart) ?? { weekStart, workouts: 0, runs: 0, runDistanceM: 0, durationS: 0, load: 0, hardSessions: 0, easyShare: null, unscoredWorkouts: 0, longestRunM: 0, longestBeforeM: 0, runDistanceChange: null, fitnessEnd: 0, fitnessChange: 0, easyS: 0, knownS: 0, longestDate: "" };
     week.workouts++;
     if (isRun(workout.sport)) {
       week.runs++;
       week.runDistanceM += workout.distanceM ?? 0;
+      if ((workout.distanceM ?? 0) > week.longestRunM) {
+        week.longestRunM = workout.distanceM!;
+        week.longestDate = workout.date;
+      }
     }
     week.durationS += workout.durationS ?? 0;
     if (workout.load === null) week.unscoredWorkouts++;
@@ -200,55 +194,40 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
     }
     byWeek.set(weekStart, week);
   }
-  const weeks: CheckedWeek[] = [...byWeek.values()]
-    .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
-    .map(({ easyS, knownS, ...week }) => ({ ...week, runDistanceM: Math.round(week.runDistanceM), load: Math.round(week.load), easyShare: knownS ? Number((easyS / knownS).toFixed(2)) : null }));
-
-  // 3. Many hard sessions in one week.
-  for (const week of weeks) {
-    if (week.hardSessions > 3) flags.push({ code: "many_hard_sessions", level: "warn", weekStart: week.weekStart, source: "casado2022", message: `Week of ${week.weekStart} has ${week.hardSessions} hard sessions. One or two a week is the usual default, three at most for experienced runners who run five days or more.` });
-    if (week.runs >= 3 && week.easyShare !== null && week.easyShare < MIN_EASY_SHARE) {
-      flags.push({ code: "little_easy_running", level: "note", weekStart: week.weekStart, source: "rosenblat2025", message: `Week of ${week.weekStart}: only ${Math.round(week.easyShare * 100)} % of the planned time is easy. Recreational plans usually keep about 70–90 % of running easy, whether polarised or pyramidal.` });
-    }
-  }
-
-  // 3b. Weekly running distance against two weeks before, counting completed runs for weeks already behind.
+  // Running per week, done and planned, to compare each week with the one before.
   const ranByWeek = new Map<string, number>();
   for (const run of runs) ranByWeek.set(mondayOf(run.date), (ranByWeek.get(mondayOf(run.date)) ?? 0) + run.distanceM);
-  for (const week of weeks) {
-    const now = ranByWeek.get(week.weekStart) ?? 0;
-    const before = ranByWeek.get(addDays(week.weekStart, -14)) ?? 0;
-    if (before > 0 && now > before * (1 + WEEKLY_JUMP) && now - before >= 5000) {
-      flags.push({
-        code: "weekly_distance_jump",
-        level: "note",
-        weekStart: week.weekStart,
-        source: "nielsen2014",
-        message: `Week of ${week.weekStart}: ${km(now)} of running, ${Math.round((now / before - 1) * 100)} % more than two weeks earlier (${km(before)}). For newer runners, keeping the rise under about 30 % over two weeks is a sensible limit.`,
-      });
-    }
-  }
+  // Fitness if the plan is followed.
+  const stress = new Map(input.doneStress);
+  for (const workout of workouts) if (workout.load !== null && workout.date >= input.start.date) stress.set(workout.date, (stress.get(workout.date) ?? 0) + workout.load);
+  const series = projectLoadSeries(input.start, stress, input.start.date, workouts.at(-1)!.date);
+  const fitnessOn = (date: string) => (series.find((day) => day.localDate === date) ?? (date < input.start.date ? { ctl: input.start.ctl } : series.at(-1)!)).ctl;
 
-  // 4. Lighter weeks: more than four weeks in a row without one.
-  let sinceLighter = 0;
-  let peak = 0;
-  for (const week of weeks) {
-    if (week.load > 0 && peak > 0 && week.load <= peak * 0.8) {
-      sinceLighter = 0;
-      peak = week.load;
-      continue;
-    }
-    sinceLighter++;
-    peak = Math.max(peak, week.load);
-    if (sinceLighter === 5) flags.push({ code: "no_lighter_week", level: "note", weekStart: week.weekStart, source: "practice", message: `Five weeks in a row up to the week of ${week.weekStart} without a lighter week. A lighter week every fourth week is common practice.` });
-  }
+  const weeks: CheckedWeek[] = [...byWeek.values()]
+    .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+    .map(({ easyS, knownS, longestDate, ...week }) => {
+      const before = ranByWeek.get(addDays(week.weekStart, -7)) ?? 0;
+      const now = ranByWeek.get(week.weekStart) ?? 0;
+      const end = fitnessOn(addDays(week.weekStart, 6));
+      const start = fitnessOn(addDays(week.weekStart, -1));
+      return {
+        ...week,
+        runDistanceM: Math.round(week.runDistanceM),
+        load: Math.round(week.load),
+        easyShare: knownS ? Number((easyS / knownS).toFixed(2)) : null,
+        longestRunM: Math.round(week.longestRunM),
+        longestBeforeM: longestDate ? Math.round(longestBefore(longestDate)) : 0,
+        runDistanceChange: before > 0 ? Number((now / before - 1).toFixed(2)) : null,
+        fitnessEnd: Number(end.toFixed(1)),
+        fitnessChange: Number((end - start).toFixed(1)),
+      };
+    });
 
-  // 5. Taper before an A race that the checked weeks lead up to.
+  // 2. Taper before an A race of a half marathon or longer that the checked weeks lead up to.
   for (const race of input.races) {
     if (race.priority !== "A" || (race.sport && !isRun(race.sport))) continue;
-    // A 5 or 10 km tapers in race week alone (practice); longer races over about two weeks (Bosquet et al. 2007).
-    const short = race.distanceM !== null && race.distanceM !== undefined && race.distanceM <= 15_000;
-    const taperWeeks = short ? 1 : 2;
+    if (race.distanceM !== null && race.distanceM !== undefined && race.distanceM < TAPER_MIN_RACE_M) continue;
+    const taperWeeks = 2;
     const taperFrom = addDays(race.date, -(7 * taperWeeks - 1));
     const beforeFrom = addDays(taperFrom, -28);
     // Completed runs count too: the build weeks may be behind the user already.
@@ -258,25 +237,12 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
     const build = sum(beforeFrom, taperFrom) / 4;
     if (build === 0) continue;
     const cut = 1 - taper / build;
-    const period = short ? "race week" : "the last two weeks";
-    const advice = short ? "For a 5 or 10 km, shorter runs in race week with a little race pace are usual." : "A taper of about two weeks that cuts volume by roughly 40–60 % while keeping some intensity works best.";
-    if (cut < (short ? 0.2 : 0.3)) flags.push({ code: "taper_missing", level: "warn", date: race.date, source: short ? "practice" : "bosquet2007", message: `${race.name} on ${race.date}: running in ${period} is only ${Math.round(cut * 100)} % below the weeks before. ${advice}` });
-    else if (cut > 0.75) flags.push({ code: "taper_too_deep", level: "note", date: race.date, source: short ? "practice" : "bosquet2007", message: `${race.name} on ${race.date}: running in ${period} is ${Math.round(cut * 100)} % below the weeks before, more than the 40–60 % that works best. Keep some shorter runs with race-pace parts.` });
+    const evidence = "In a meta-analysis, tapers of about two weeks that cut volume progressively by roughly 40–60 % while keeping intensity and frequency gave the largest gains.";
+    if (cut < 0.3) flags.push({ code: "taper_missing", level: "warn", date: race.date, source: "bosquet2007", message: `${race.name} on ${race.date}: running in the last two weeks is ${Math.round(cut * 100)} % below the four weeks before. ${evidence}` });
+    else if (cut > 0.75) flags.push({ code: "taper_too_deep", level: "note", date: race.date, source: "bosquet2007", message: `${race.name} on ${race.date}: running in the last two weeks is ${Math.round(cut * 100)} % below the four weeks before. ${evidence}` });
   }
 
-  // 6. How fast fitness would rise if the plan is followed.
-  const stress = new Map(input.doneStress);
-  for (const workout of workouts) if (workout.load !== null && workout.date >= input.start.date) stress.set(workout.date, (stress.get(workout.date) ?? 0) + workout.load);
-  const series = projectLoadSeries(input.start, stress, input.start.date, workouts.at(-1)!.date);
-  for (const week of weeks) {
-    const end = series.find((day) => day.localDate === addDays(week.weekStart, 6)) ?? series.at(-1)!;
-    const before = series.find((day) => day.localDate === addDays(end.localDate, -7));
-    if (!before) continue;
-    const rise = end.ctl - before.ctl;
-    if (rise > 6) flags.push({ code: "ramp_too_fast", level: rise > 8 ? "strong" : "warn", weekStart: week.weekStart, source: "practice", message: `Week of ${week.weekStart}: fitness would rise about ${rise.toFixed(1)} points, faster than the 6 a week most people absorb well. Spread the increase over more weeks.` });
-  }
-
-  // 7. The user's usual week.
+  // 3. The week the user described.
   for (const message of availabilityWarnings(input.availability, workouts.map((workout) => ({ date: workout.date, name: workout.name, durationS: workout.durationS })))) {
     flags.push({ code: "availability", level: "note", source: "user", message });
   }

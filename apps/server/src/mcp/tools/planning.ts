@@ -3,16 +3,15 @@ import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENT
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { z } from "zod";
-import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, workoutTemplates } from "../../db/schema/index.js";
+import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, INJURY_HISTORY, INTENSITY_PREFERENCE, TRAINING_EXPERIENCE, TRAINING_EXTRAS, type TrainingProfile, VOLUME_PREFERENCE, trainingAvailability, trainingPlans, trainingProfiles, workoutTemplates } from "../../db/schema/index.js";
 import { addDays } from "../../ingest/time.js";
-import { LOAD_PER_HOUR, type LongRunPlan, mondayOf, planTargets, runningTargetDefaults, runningTargets } from "../../metrics/plan-targets.js";
+import { LOAD_PER_HOUR, mondayOf, planTargets } from "../../metrics/plan-targets.js";
 import { estimateRaceRange } from "../../metrics/race.js";
 import { runningBase } from "../../metrics/running-base.js";
-import { listRuns } from "../../read/running.js";
+import { listRuns, raceEfforts } from "../../read/running.js";
 import { availabilityView, availabilityWarnings, availableHours, readAvailability } from "../../planning/availability.js";
 import { rematchPlanned } from "../../planning/match.js";
 import { getProjectedLoad, loadAtStartOf } from "../../planning/projection.js";
-import { getBestEfforts } from "../../read/training.js";
 import {
   type PlannedRow, type PlannedView, type TemplateSnapshot, currentPlan, getPlanned, goalView, listGoals, listPlanned, planView, readBlocks, restoreTemplate, reviveRows,
   snapshotTemplate, summariseCompliance, templateView, thresholdLookup, weeklyCompliance, writeBlocks,
@@ -40,7 +39,7 @@ const BLOCKS_HELP =
   "A step ends on time (seconds), distance (metres), lap_button, open or reps, and may have targets for power, heart_rate, pace, cadence or rpe.";
 
 /** Audit entity types this file owns; undo_change sends them to revertPlanning. */
-export const PLANNING_ENTITIES: ReadonlySet<string> = new Set(["goal", "training_plan", "workout_template", "planned_workout", "planned_workout_batch", "workout_push_setting", "training_availability"]);
+export const PLANNING_ENTITIES: ReadonlySet<string> = new Set(["goal", "training_plan", "workout_template", "planned_workout", "planned_workout_batch", "workout_push_setting", "training_availability", "training_profile"]);
 
 function needActivityConsent(ctx: ToolContext): void {
   if (ctx.consents.has("activity")) return;
@@ -465,7 +464,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     run: async ({ includePast }) => {
       const list = await listGoals(db, userId, ctx.today, { includePast: includePast ?? false });
       const running = list.some((goal) => goal.sport === "running" && goal.distanceM);
-      const bests = running ? (await getBestEfforts(db, userId, { from: addDays(ctx.today, -89), to: ctx.today, sport: "running" }))[0]?.pace ?? [] : [];
+      const bests = running ? (await raceEfforts(db, userId, ctx.today)).efforts : [];
       const weekly = running ? runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6).recent.weeklyDistanceM : 0;
       return {
         today: ctx.today,
@@ -1011,13 +1010,53 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
   });
 
   defineTool(server, ctx, z, {
+    name: "set_training_profile",
+    title: "Save the user's training profile",
+    description:
+      "Saves what the user tells you about themselves as an athlete, so any assistant can plan from it later: experience, running injury history, a race time they believe reflects their fitness now, how many days a week they want to run, and how much volume and intensity they want. " +
+      "Only the fields given change; null clears one. Ask in plain words and accept \"prefer not to say\". get_running_base returns the profile, and uses currentRace for race-time estimates when it is closer to the goal distance than recent efforts. " +
+      "Days, times and the long-run day go in set_availability; races in set_goal; anything else in save_note.",
+    access: "write",
+    input: {
+      experience: z.enum(TRAINING_EXPERIENCE).nullable().optional().describe("beginner: can run 5 km without stopping; intermediate: runs regularly, unstructured; advanced: runs 10 km or more regularly with some structured sessions; competitive: half marathons or more with structured training."),
+      injuryHistory: z.enum(INJURY_HISTORY).nullable().optional().describe("rarely (rarely or never injured), occasional_or_past (occasional minor injuries, or one major injury fully recovered from), frequent_or_recent (frequent injuries, ongoing issues or a recent significant injury), prefer_not_to_say."),
+      currentRace: z
+        .object({
+          distanceM: z.number().min(1000).max(100_000).describe("E.g. 5000."),
+          timeS: z.number().int().min(120).max(86_400).describe("The time they could run it now, in seconds."),
+          date: localDate.optional().describe("When they last ran it, if they did."),
+        })
+        .nullable()
+        .optional()
+        .describe("A race time the user believes reflects their fitness now, not an old personal best or a goal time."),
+      runsPerWeek: z.number().int().min(1).max(14).nullable().optional().describe("Runs a week they want."),
+      volume: z.enum(VOLUME_PREFERENCE).nullable().optional().describe("How much running they want to build up to: steady (keep it modest), moderate, ambitious (as much as they can absorb)."),
+      intensity: z.enum(INTENSITY_PREFERENCE).nullable().optional().describe("How hard they want it: comfortable, balanced or challenging."),
+      extras: z.array(z.enum(TRAINING_EXTRAS)).max(5).nullable().optional().describe("What else they want help with alongside running."),
+      notes: z.string().min(1).max(1000).nullable().optional().describe("Anything else about how they like to train."),
+    },
+    run: async (input) => {
+      needActivityConsent(ctx);
+      const [before] = await db.select().from(trainingProfiles).where(eq(trainingProfiles.userId, userId));
+      const profile: TrainingProfile = { ...(before?.profile ?? {}) };
+      for (const [key, value] of Object.entries(input) as Array<[keyof TrainingProfile, unknown]>) {
+        if (value === undefined) continue;
+        if (value === null) delete profile[key];
+        else (profile as Record<string, unknown>)[key] = value;
+      }
+      const row = { userId, profile, updatedAt: new Date() };
+      const [after] = await db.insert(trainingProfiles).values(row).onConflictDoUpdate({ target: trainingProfiles.userId, set: row }).returning();
+      const changeId = await audit(ctx, { tool: "set_training_profile", entityType: "training_profile", entityId: userId, action: before ? "update" : "create", before: before ?? null, after });
+      return { saved: true, changeId, profile: after!.profile, updatedAt: after!.updatedAt.toISOString() };
+    },
+  });
+
+  defineTool(server, ctx, z, {
     name: "generate_plan_targets",
     title: "Generate weekly plan targets",
     description:
-      "Works out how much to train each week up to a goal: load and rough hours per week, starting from what the user does now, growing a little in build weeks, with a lighter week every fourth week and a taper into an event. " +
-      "For a running race it also gives weekly running distance and each week's long run (longRunM), grown in steps of at most 10 % from the longest run of the last 30 days to a peak that suits the distance, with a taper of the right length; notes say when the race is too soon to reach that peak safely. " +
-      "Keeps within the hours available (set_availability, or weeklyHours). Returns the weeks and the fitness and form expected on the last day; nothing is saved. " +
-      "Show the user the outline in plain words, then save the weeks with save_plan (weeklyTargets) and fill each week with workouts adding up to about its load (plan_workouts).",
+      "A generic outline of training load per week up to a goal, to start from or ignore: load and rough hours per week from what the user does now, growing about 8 % in build weeks, a lighter week every fourth week and a taper into an event, within the hours available. " +
+      "taperWeeks and maxGrowth change the shape. It knows nothing about the sport, so for a running plan you will usually design the weeks yourself (running distance and long run per week) and save them with save_plan. Returns the weeks and the fitness and form expected on the last day; nothing is saved.",
     access: "read",
     input: {
       goalId: uuid.optional().describe("The goal to plan towards. Default: the plan's goal, else the next A-priority event, else the next event."),
@@ -1025,6 +1064,8 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       from: localDate.optional().describe("First day. Default: today, or the plan's start if later."),
       to: localDate.optional().describe("Last day. Default: the goal's date, else the plan's end."),
       weeklyHours: z.number().positive().max(40).optional().describe("Hours a week available. Default: from set_availability."),
+      taperWeeks: z.number().int().min(0).max(2).optional().describe("Taper weeks before race week. Default: 1 for plans under ten weeks, else 2."),
+      maxGrowth: z.number().min(1).max(3).optional().describe("Most the weekly load may reach, as a multiple of the first week, e.g. 1.5."),
     },
     run: async (input) => {
       const plan = input.planId ? await ownedPlan(ctx, input.planId) : null;
@@ -1047,17 +1088,16 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       const weeklyHours = input.weeklyHours ?? availableHours(availability);
       const start = await loadAtStartOf(db, userId, from);
       const event = Boolean(goal?.eventDate && goal.eventDate === to);
-      // A running race gets its own taper length and a limit on how far weekly running grows (see runningTargetDefaults).
-      const race = goal?.sport === "running" && event && goal.distanceM ? goal.distanceM : null;
-      const result = planTargets({ from, to, event, ctl: start.ctl, atl: start.atl, weeklyHours, ...(race ? runningTargetDefaults(race) : {}) });
-      let longRuns: LongRunPlan | null = null;
-      if (goal?.sport === "running") {
-        const base = runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6);
-        const running = runningTargets(result, { recentWeeklyM: base.recent.weeklyDistanceM, longest30DaysM: base.longest30Days?.distanceM ?? null, raceDistanceM: race });
-        result.weeks = running.weeks;
-        result.notes.push(...running.notes);
-        longRuns = running.longRuns;
-      }
+      const result = planTargets({
+        from,
+        to,
+        event,
+        ctl: start.ctl,
+        atl: start.atl,
+        weeklyHours,
+        ...(input.taperWeeks !== undefined ? { taperWeeks: input.taperWeeks } : {}),
+        ...(input.maxGrowth !== undefined ? { maxGrowth: input.maxGrowth } : {}),
+      });
       return {
         from,
         to,
@@ -1066,7 +1106,6 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         ...(weeklyHours === null ? { hoursNote: "The hours the user has are unknown; ask them and call set_availability, or the targets may not fit their week." } : {}),
         now: { fitness: Number(start.ctl.toFixed(1)), fatigue: Number(start.atl.toFixed(1)), form: Number((start.ctl - start.atl).toFixed(1)) },
         ...result,
-        ...(longRuns ? { longRun: { peakM: longRuns.peakM, suitedPeakM: longRuns.targetPeakM } } : {}),
         guide:
           `Load is training stress (an hour at threshold is 100); hours assume a mostly easy mix of about ${LOAD_PER_HOUR} an hour. Recovery weeks keep the same days with shorter sessions; ` +
           "taper weeks keep a little intensity with less volume. Move a recovery week if the user's life calls for it.",
@@ -1205,6 +1244,12 @@ export async function revertPlanning(ctx: ToolContext, change: typeof auditLog.$
       if (!before) return void (await db.delete(trainingAvailability).where(eq(trainingAvailability.userId, userId)));
       const row = { ...before, userId, updatedAt: new Date(before.updatedAt) };
       await db.insert(trainingAvailability).values(row).onConflictDoUpdate({ target: trainingAvailability.userId, set: row });
+      return;
+    }
+    case "training_profile": {
+      if (!before) return void (await db.delete(trainingProfiles).where(eq(trainingProfiles.userId, userId)));
+      const row = { userId, profile: before.profile, updatedAt: new Date(before.updatedAt) };
+      await db.insert(trainingProfiles).values(row).onConflictDoUpdate({ target: trainingProfiles.userId, set: row });
       return;
     }
     case "workout_push_setting": {

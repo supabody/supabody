@@ -19,7 +19,7 @@ The connection alone gives the assistant the Supabody tools. The plugins add six
 |---|---|
 | `coach` | How to read Supabody data well: where to start, units, gaps, training load, what never to guess |
 | `plan` | Building and adjusting a training plan (goals, weeks of structured workouts, sending them to devices) and a meal plan |
-| `running-plan` | Running plans from 5 km to the marathon, built on research on recreational runners, with references on principles, sessions, distances, special cases and race week |
+| `running-plan` | A briefing for running plans from 5 km to the marathon: current research on recreational runners with how strong each finding is, the tools to use, and what to ask the runner. The assistant designs the plan |
 | `weekly-review` | A review of the last week against the weeks before |
 | `check-in` | A short daily look at sleep, recovery and load, with a suggestion for the day |
 | `log` | Recording what you tell it (weight, a meal, a workout without a watch, a note) and reading it back |
@@ -27,16 +27,16 @@ The connection alone gives the assistant the Supabody tools. The plugins add six
 Assistants without the plugin get the same know-how from the server. Supabody has no AI of its own:
 
 - `get_planning_guide` returns the running-plan skill and its references, so any assistant that calls
-  tools can follow it. With a race distance it returns everything for that race in one call: the
-  workflow, the principles, plan length and taper, the session library and a worked example plan.
-- `generate_plan_targets` works out each week's running distance and long run for a race, with the
-  long run grown in safe steps and a taper that suits the distance; `get_running_base` gives the
-  paces per kilometre for each kind of session. Assistants get the arithmetic right without doing it.
+  tools can read it. Without arguments it returns the briefing and the graded evidence in one call.
+- `get_running_base` gives what a running plan starts from: weekly running, the longest recent runs,
+  best efforts, critical speed, race equivalents, the threshold pace and the runner's training
+  profile (`set_training_profile`: experience, injury history, a current race time, preferences).
 - Hosts that load skills from an MCP server (the MCP Skills extension) find all six skills there.
 - Hosts that show MCP prompts offer **Plan for a race** (`plan_race`) and **Adjust my training plan**
   (`adjust_plan`); in Gemini CLI they are slash commands.
-- `check_planned_workouts` checks a draft plan against the same research before anything is saved,
-  and `plan_workouts` reports the same concerns after writing.
+- `check_planned_workouts` works out the numbers of a draft before anything is saved (weekly distance,
+  time, load, hard sessions, each week's longest run against the 30 days before, fitness) and flags
+  only what strong research speaks to; `plan_workouts` reports the same flags after writing.
 
 ## Claude
 

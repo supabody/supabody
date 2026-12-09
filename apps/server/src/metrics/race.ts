@@ -21,6 +21,8 @@ export interface RaceEstimate {
 }
 
 const RIEGEL_EXPONENT = 1.06;
+/** The activityId of an effort the user reported rather than one recorded in a workout. */
+export const REPORTED = "reported";
 /** Efforts shorter than this say little about longer races. */
 const MIN_EFFORT_M = 1000;
 /** Beyond this ratio the estimate is too rough to give. */
@@ -92,11 +94,14 @@ export function estimateRaceTime(distanceM: number, efforts: RunEffort[]): RaceE
   if (ratio > MAX_RATIO || ratio < 1 / MAX_RATIO) return null;
   const timeS = Math.round(closest.timeS * ratio ** RIEGEL_EXPONENT);
   const km = (metres: number) => `${Number((metres / 1000).toFixed(1))} km`;
+  const source = closest.activityId === REPORTED
+    ? `From the ${km(closest.distanceM)} time the user reported as their current fitness. `
+    : `From the fastest ${km(closest.distanceM)} in the last 90 days (${closest.date}). `;
   return {
     timeS,
     basedOn: closest,
     note:
-      `From the fastest ${km(closest.distanceM)} in the last 90 days (${closest.date}). ` +
+      source +
       (ratio > 2.5 ? "That is much shorter than the race, so this assumes enough long runs to hold the pace." : "A rough guide, not a prediction."),
   };
 }

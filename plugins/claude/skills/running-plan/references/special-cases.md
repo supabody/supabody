@@ -19,11 +19,11 @@ With symptoms or known disease, recommend seeing a doctor before hard sessions o
 - Novices get injured more than twice as often per hour of running as established runners. (A; videbaek2015)
 - Start with run/walk and short sessions; increase time running before speed. No structured hard intervals until several weeks of consistent easy running. (D; run/walk as a race strategy A, hottenrott2016)
 - A 5 km is a sensible first goal. A longer, slower plan is not automatically safer. (D; buist2008)
-- Keep weekly distance rising less than about 30 % over two weeks. (B, weak; nielsen2014)
+- In one cohort, novices whose weekly distance rose more than 30 % over two weeks had more distance-related injuries; exploratory and not significant. (B, weak; nielsen2014)
 
 ## Coming back after a break or an injury
 
-- No run in the last 30 days means no baseline: start well below the former level and rebuild with the 10 % rule from what they run now. (D/B; frandsen2025)
+- No run in the last 30 days means no baseline: start well below the former level and grow single runs from what they run now, not from what they used to run. (D/B; frandsen2025)
 - After an injury, ask whether it was assessed and whether running is pain-free. If not, suggest a physiotherapist or doctor before planning. A previous injury is one of the most consistent risk factors, so build more slowly. (A; vanderworp2015)
 
 ## Older runners
@@ -52,7 +52,7 @@ With symptoms or known disease, recommend seeing a doctor before hard sessions o
 
 - Fever, body aches, chest symptoms, vomiting or diarrhoea: no training until it has passed, then a few days of easy running before hard sessions. (C/D; schwellnus2016)
 - A mild head cold without fever: easy running is reasonable if they feel well. The "neck check" is a rule of thumb, not a tested rule. (A, small; weidner1998)
-- Performance can stay down for 2–4 days after a cold has passed. Re-enter below the former level and keep to the 10 % rule; do not squeeze in missed sessions. (C; schwellnus2016)
+- Performance can stay down for 2–4 days after a cold has passed. Re-enter below the former level; do not squeeze in missed sessions. (C; schwellnus2016)
 
 ## Pain
 

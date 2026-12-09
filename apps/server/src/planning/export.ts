@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { assistantCheckIns, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, workoutPushSettings, workoutTemplates } from "../db/schema/index.js";
+import { assistantCheckIns, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, trainingProfiles, workoutPushSettings, workoutTemplates } from "../db/schema/index.js";
 import { readBlocks } from "./store.js";
 
 /** Every planning table for the account export, as sections keyed by name. Templates carry their blocks and steps. */
@@ -16,6 +16,7 @@ export async function exportPlanning(db: Db, userId: string): Promise<Record<str
     plannedWorkoutPushes: strip(await db.select().from(plannedWorkoutPushes).where(eq(plannedWorkoutPushes.userId, userId))),
     workoutPushSettings: strip(await db.select().from(workoutPushSettings).where(eq(workoutPushSettings.userId, userId))),
     trainingAvailability: strip(await db.select().from(trainingAvailability).where(eq(trainingAvailability.userId, userId))),
+    trainingProfile: strip(await db.select().from(trainingProfiles).where(eq(trainingProfiles.userId, userId))),
     assistantCheckIns: strip(await db.select().from(assistantCheckIns).where(eq(assistantCheckIns.userId, userId))),
   };
 }

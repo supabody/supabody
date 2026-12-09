@@ -12,7 +12,7 @@ Follow the coach skill for how to read Supabody. For a running race or running g
 3. Ask what you do not know and cannot read. Which days they can train and for how long goes in `set_availability` (`get_overview` shows it when set); equipment, injuries and what they enjoy go in `save_note`.
 4. `list_plans` and `list_planned_workouts` for the coming weeks, so you build on what exists.
 
-For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` and `get_running_base` give an `estimatedRangeS` (fast and slow end) from their recent best efforts and weekly running; use it to set realistic paces and to check that a target time is within reach. Weekly targets for a running race also carry a running distance and the week's long run (`longRunM`), grown in safe steps; follow the running-plan skill for those.
+For a plan towards a goal, `generate_plan_targets` gives a generic outline (load and rough hours per week from what the user does now, a lighter week every fourth week and a taper) that you may shape or ignore. For running goals, `list_goals` and `get_running_base` give an `estimatedRangeS` (fast and slow end) from recent best efforts, weekly running and any current race time in the training profile; present it as a range. For a running race, read the running-plan skill, design the weeks yourself and save each week's running distance and long run (`distanceM`, `longRunM`) with `save_plan`.
 
 Propose first, in plain words: the shape of the coming weeks (from the targets) and next week day by day. Write it only after the user agrees.
 
@@ -24,7 +24,7 @@ Writing the plan:
 - Past days and days with completed work are protected and come back in `protectedDays`. Do not override that unless the user asks.
 - Workouts on rest days or longer than the user has that day come back in `availabilityWarnings`. Move them unless the user agreed.
 - Fill each week to about its target load, with the long session on the user's `longSessionDay`.
-- Increase load gradually and keep easy days easy. Before writing, pass the drafts to `check_planned_workouts`; it flags long runs that jump, hard days back to back, missing lighter weeks or taper, and fitness rising too fast. `plan_workouts` returns the same flags as `guardrails`. Fix strong ones or tell the user why they are fine. Check `get_projected_load` after writing a block and adjust if form drops further than the user's history shows they tolerate.
+- Increase load gradually and keep easy days easy. Before writing, pass the drafts to `check_planned_workouts` for their numbers (weekly distance, load, hard sessions, longest run against the 30 days before, fitness); it flags only a single run much longer than the recent longest and the taper before a half or full marathon, each with the research behind it. `plan_workouts` returns the same flags as `guardrails`. Weigh them with what you know about the user. Check `get_projected_load` after writing a block and adjust if form drops further than the user's history shows they tolerate.
 
 Adjusting:
 

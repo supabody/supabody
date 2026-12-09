@@ -1,9 +1,7 @@
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { skillEntry } from "@modelcontextprotocol/server/ext/skills";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { GUIDE_DISTANCES, GUIDE_TOPICS, sectionsFor } from "../src/mcp/guide.js";
-import { planTargets, runningTargetDefaults, runningTargets } from "../src/metrics/plan-targets.js";
-import { PACE_BANDS } from "../src/metrics/running-base.js";
+import { GUIDE_TOPICS } from "../src/mcp/guide.js";
 import { readSkillFiles } from "../src/plugins/skills.js";
 import { startTestApp } from "./harness.js";
 
@@ -22,50 +20,45 @@ async function assistant(email: string, consents: readonly string[] = ALL) {
 }
 
 describe("the running-plan guide over MCP", () => {
-  it("returns the workflow with its topics, and each topic's text", async () => {
+  it("returns the briefing and the evidence in one call, and each topic's text", async () => {
     const { call, client } = await assistant("guide@example.com");
     const tool = (await client.listTools()).tools.find((candidate) => candidate.name === "get_planning_guide");
     expect(tool?.annotations).toMatchObject({ readOnlyHint: true });
     expect(tool!.description!.length).toBeLessThan(1024);
 
+    const files = readSkillFiles();
     const start = await call<any>("get_planning_guide");
-    expect(start.topic).toBe("workflow");
-    expect(start.text).toContain("get_running_base");
+    expect(start.topic).toBe("briefing");
+    expect(start.text).toContain("You design the plan");
+    expect(start.text).toContain(files.get("running-plan/references/evidence.md"));
     expect(start.text).not.toMatch(/^---/);
+    expect(start.text.split(/\s+/).length).toBeLessThan(4000);
     expect(start.topics.map((topic: any) => topic.topic)).toEqual([...GUIDE_TOPICS]);
     for (const topic of start.topics) expect(topic.about.length).toBeGreaterThan(10);
 
-    const files = readSkillFiles();
     for (const topic of GUIDE_TOPICS) {
       const part = await call<any>("get_planning_guide", { topic });
       expect(part.text).toBe(files.get(`running-plan/references/${topic.replaceAll("_", "-")}.md`));
     }
   });
 
-  it("returns everything for one race distance in a single call", async () => {
-    const { call, client } = await assistant("guide-distance@example.com");
-    for (const distance of Object.keys(GUIDE_DISTANCES)) {
-      const guide = await call<any>("get_planning_guide", { distance });
-      expect(guide.topic).toBe(`distance:${distance}`);
-      // The workflow, the principles, the distance's own section, the sessions and its worked example.
-      for (const part of ["## Workflow", "# Principles", "**Plan length:**", "# Sessions", "# Worked example"]) expect(guide.text, `${distance}: ${part}`).toContain(part);
-      expect(guide.text.split(/\s+/).length).toBeLessThan(6000);
+  it("names only tools the server has", async () => {
+    const { client } = await assistant("guide-tools@example.com");
+    const tools = new Set((await client.listTools()).tools.map((tool) => tool.name));
+    for (const [file, text] of readSkillFiles()) {
+      if (!file.startsWith("running-plan/")) continue;
+      for (const [, name] of text.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)) {
+        if (/^(get|list|set|save|plan|check|log|update|delete|push|move|skip|generate)_/.test(name!)) expect(tools.has(name!), `${file} names ${name}`).toBe(true);
+      }
     }
-    // The marathon text has the marathon's distance section and example, not the 10 km's.
-    const marathon = (await call<any>("get_planning_guide", { distance: "marathon" })).text;
-    expect(marathon).toContain("16 weeks from 40 km a week");
-    expect(marathon).not.toContain("10 weeks from 25 km a week");
-    const both = await client.callTool({ name: "get_planning_guide", arguments: { distance: "5k", topic: "sources" } });
-    expect(both.isError).toBe(true);
   });
 
-  it("has an example week that plan_workouts accepts as it is", async () => {
+  it("has a workout example that plan_workouts accepts as it is", async () => {
     const { call } = await assistant("guide-example-week@example.com");
-    const examples = readSkillFiles().get("running-plan/references/examples.md")!;
-    const json = /```json\n([\s\S]+?)\n```/.exec(examples)![1]!;
-    const { workouts } = JSON.parse(json);
-    const check = await call<any>("check_planned_workouts", { workouts });
-    expect(check.weeks.find((week: any) => week.runs > 0)).toMatchObject({ runs: 4, runDistanceM: 60_500 });
+    const workouts = readSkillFiles().get("running-plan/references/workouts.md")!;
+    const json = /```json\n([\s\S]+?)\n```/.exec(workouts)![1]!;
+    const check = await call<any>("check_planned_workouts", { workouts: [JSON.parse(json)] });
+    expect(check.weeks[0]).toMatchObject({ runs: 1, runDistanceM: 13_000, hardSessions: 1 });
   });
 
   it("offers prompts that start a plan and adjust one", async () => {
@@ -88,8 +81,8 @@ describe("the running-plan guide over MCP", () => {
     const running = entries.find((entry) => entry.frontmatter.name === "running-plan")!;
     const manifest = await skills.read(running);
     expect(manifest.body).toContain("check_planned_workouts");
-    const principles = await skills.read(running, "references/principles.md");
-    expect(principles.text).toBe(readSkillFiles().get("running-plan/references/principles.md"));
+    const evidence = await skills.read(running, "references/evidence.md");
+    expect(evidence.text).toBe(readSkillFiles().get("running-plan/references/evidence.md"));
   });
 
   it("serves nothing while assistant access is off", async () => {
@@ -125,37 +118,6 @@ describe("the skill sources", () => {
     ];
     expect(cited.length).toBeGreaterThan(20);
     for (const key of cited) expect(listed.has(key), key).toBe(true);
-  });
-
-  it("give the same pace bands as get_running_base", () => {
-    const sessions = readSkillFiles().get("running-plan/references/sessions.md")!;
-    const rows = [...sessions.matchAll(/^\| [^|]+ \| (\d+)–(\d+) % \|/gm)].map((match) => [Number(match[1]), Number(match[2])]);
-    expect(rows).toEqual(PACE_BANDS.map((band) => [band.low, band.high]));
-  });
-
-  it("have worked examples whose weeks are what generate_plan_targets gives the same runner", () => {
-    const examples = readSkillFiles().get("running-plan/references/examples.md")!;
-    // The runner each example describes: weekly running, longest run of the last 30 days, race distance, weeks.
-    const runners = [
-      { label: "Marathon", fitness: 45, weeklyM: 40_000, longestM: 16_000, raceM: 42_195, weeks: 16 },
-      { label: "Half marathon", fitness: 35, weeklyM: 30_000, longestM: 12_000, raceM: 21_097.5, weeks: 12 },
-      { label: "10 km", fitness: 30, weeklyM: 25_000, longestM: 8_000, raceM: 10_000, weeks: 10 },
-    ];
-    for (const runner of runners) {
-      const [section] = sectionsFor(examples, runner.label);
-      expect(section, runner.label).toBeTruthy();
-      const table = [...section!.matchAll(/^\| (\d+) \| (\w+) \| ([\d.]+) \| ([\d.]+|race) \|/gm)].map((row) => ({
-        phase: row[2],
-        distanceM: Number(row[3]) * 1000,
-        longRunM: row[4] === "race" ? undefined : Number(row[4]) * 1000,
-      }));
-      const monday = "2027-01-04";
-      const race = new Date(Date.parse(monday) + (runner.weeks * 7 - 1) * 86_400_000).toISOString().slice(0, 10);
-      // Fitness (training load a day) about what such a runner has; distances scale from their weekly running.
-      const targets = planTargets({ from: monday, to: race, event: true, ctl: runner.fitness, atl: runner.fitness, weeklyHours: null, ...runningTargetDefaults(runner.raceM) });
-      const generated = runningTargets(targets, { recentWeeklyM: runner.weeklyM, longest30DaysM: runner.longestM, raceDistanceM: runner.raceM });
-      expect(table, runner.label).toEqual(generated.weeks.map((week) => ({ phase: week.phase, distanceM: week.distanceM, longRunM: week.longRunM })));
-    }
   });
 
   it("point only at reference files that exist", () => {

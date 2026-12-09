@@ -76,49 +76,59 @@ describe("running base", () => {
     expect(listed.estimatedRangeS).toEqual(goal.estimatedRangeS);
     expect(listed.estimatedTimeS).toBe(goal.estimatedRangeS.fast);
 
-    // No threshold pace is set: the 5 km best suggests one, with the pace for each session type.
-    expect(base.paces.source).toBe("suggested");
-    expect(base.paces.thresholdPaceMps).toBeGreaterThan(3.5);
-    expect(base.paces.note).toMatch(/set_athlete_settings/);
-    const easyBand = base.paces.bands.find((band: any) => band.session === "easy");
-    expect(easyBand).toMatchObject({ percentThreshold: { low: 72, high: 82 } });
-    expect(easyBand.perKm).toMatch(/^\d:\d\d–\d:\d\d \/km$/);
+    // No threshold pace is set: the 5 km best suggests one. Race equivalents come from the same efforts.
+    expect(base.threshold).toMatchObject({ paceMps: null, perKm: null });
+    expect(base.threshold.suggestion.paceMps).toBeGreaterThan(3.5);
+    expect(base.threshold.suggestion.perKm).toMatch(/^\d:\d\d \/km$/);
+    expect(base.raceEquivalents.map((race: any) => race.distanceM)).toEqual([5000, 10_000, 21_097.5, 42_195]);
+    const marathon = base.raceEquivalents.at(-1);
+    expect(marathon.timeS).toEqual(goal.estimatedRangeS);
+    expect(marathon.perKm).toMatch(/^\d:\d\d–\d:\d\d \/km$/);
+    expect(base.profile).toBeNull();
+    expect(base).not.toHaveProperty("paces");
 
-    // Weekly targets for a running race come with running distance and a long run in safe steps.
-    const targets = await call<any>("generate_plan_targets", {});
-    expect(targets.weeks[0].distanceM).toBeGreaterThan(20_000);
-    expect(targets.notes.join(" ")).toMatch(/km a week/);
-    const longRuns = targets.weeks.map((week: any) => week.longRunM ?? 0);
-    expect(longRuns[0]).toBeLessThanOrEqual(16_000 * 1.1);
-    for (let i = 1; i < longRuns.length; i++) expect(longRuns[i]).toBeLessThanOrEqual(Math.max(16_000, ...longRuns.slice(Math.max(0, i - 4), i)) * 1.1);
-    expect(targets.longRun).toMatchObject({ peakM: 32_000, suitedPeakM: 32_000 });
-    expect(targets.weeks.at(-1)).toMatchObject({ phase: "race" });
-    expect(targets.weeks.at(-1).longRunM).toBeUndefined();
-    expect(targets.weeks.filter((week: any) => week.phase === "taper")).toHaveLength(2);
-    // Weekly running grows to at most 1.5 times what the runner does now.
-    const peakDistance = Math.max(...targets.weeks.filter((week: any) => week.phase !== "race").map((week: any) => week.distanceM));
-    expect(peakDistance).toBeLessThanOrEqual(base.recent.weeklyDistanceM * 1.5 + 500);
+    // The generic outline decides nothing about running: no long runs or distances, and the caller sets its shape.
+    const targets = await call<any>("generate_plan_targets", { taperWeeks: 0 });
+    expect(targets.weeks.filter((week: any) => week.phase === "taper")).toEqual([]);
+    expect(targets.weeks.some((week: any) => "longRunM" in week || "distanceM" in week)).toBe(false);
+    expect(targets).not.toHaveProperty("longRun");
 
-    // The plan keeps the long-run targets, and get_plan shows them beside the longest run done.
-    const plan = await call<any>("save_plan", { name: "Marathon", startDate: targets.from, endDate: targets.to, weeklyTargets: targets.weeks.map(({ weekStart, phase, load, hours, distanceM, longRunM }: any) => ({ weekStart, phase, load, hours, distanceM, longRunM })) });
+    // Long runs the assistant chooses are kept with the plan and shown beside the longest run done.
+    const weeklyTargets = targets.weeks.map(({ weekStart, phase, load, hours }: any, i: number) => ({ weekStart, phase, load, hours, distanceM: 40_000 + i * 1000, longRunM: 16_000 + i * 500 }));
+    const plan = await call<any>("save_plan", { name: "Marathon", startDate: targets.from, endDate: targets.to, weeklyTargets });
     const shown = await call<any>("get_plan", { id: plan.plan.id });
-    expect(shown.weeks[0].target.longRunM).toBe(longRuns[0]);
+    expect(shown.weeks[0].target.longRunM).toBe(16_000);
     expect(shown.weeks[0]).toHaveProperty("longestRunM");
   });
 
-  it("says when a race is too soon to reach a suitable long run safely", async () => {
-    const { call } = await assistant("running-too-soon@example.com");
-    await seedRunner(call);
-    await call("set_goal", { name: "Spring Marathon", date: day(45), sport: "running", distanceM: 42_195, priority: "A" });
-    const targets = await call<any>("generate_plan_targets", {});
-    expect(targets.longRun.peakM).toBeLessThan(25_000);
-    expect(targets.notes.join(" ")).toMatch(/short of the 25–35 km/);
-    expect(targets.notes.join(" ")).toMatch(/13 minutes slower/);
+  it("keeps the training profile the user gives, and uses a reported race time for estimates", async () => {
+    const { call, client } = await assistant("running-profile@example.com");
+    const tool = (await client.listTools()).tools.find((candidate) => candidate.name === "set_training_profile");
+    expect(tool?.annotations).toMatchObject({ readOnlyHint: false });
+    await call("set_goal", { name: "City Half", date: day(90), sport: "running", distanceM: 21_097.5, priority: "A" });
+    // No runs recorded: nothing to estimate from yet.
+    expect((await call<any>("get_running_base")).raceEquivalents).toEqual([]);
+
+    const saved = await call<any>("set_training_profile", { experience: "intermediate", injuryHistory: "occasional_or_past", currentRace: { distanceM: 10_000, timeS: 3000 }, runsPerWeek: 4, extras: ["strength"] });
+    expect(saved.profile).toMatchObject({ experience: "intermediate", runsPerWeek: 4 });
+    const base = await call<any>("get_running_base");
+    expect(base.profile).toMatchObject({ experience: "intermediate", injuryHistory: "occasional_or_past", currentRace: { distanceM: 10_000, timeS: 3000 } });
+    const tenK = base.raceEquivalents.find((race: any) => race.distanceM === 10_000);
+    expect(tenK.timeS.fast).toBe(3000);
+    expect(base.goals[0].estimateNote).toMatch(/reported/);
+    expect((await call<any>("list_goals")).goals[0].estimatedRangeS).toEqual(base.goals[0].estimatedRangeS);
+
+    // Only the fields given change; null clears one; the change can be undone.
+    const next = await call<any>("set_training_profile", { runsPerWeek: 5, injuryHistory: null });
+    expect(next.profile).toMatchObject({ experience: "intermediate", runsPerWeek: 5 });
+    expect(next.profile).not.toHaveProperty("injuryHistory");
+    await call("undo_change", { changeId: next.changeId });
+    expect((await call<any>("get_running_base")).profile).toMatchObject({ runsPerWeek: 4, injuryHistory: "occasional_or_past" });
   });
 });
 
 describe("checking planned workouts", () => {
-  it("flags a draft before it is written and saves nothing", async () => {
+  it("gives a draft's numbers and research flags before it is written, and saves nothing", async () => {
     const { call } = await assistant("running-check@example.com");
     await seedRunner(call);
     const easy = (date: string, km: number) => ({ date, sport: "running", name: "Easy", distanceM: km * 1000, durationS: km * 330, load: km * 6 });
@@ -136,29 +146,31 @@ describe("checking planned workouts", () => {
 
     const check = await call<any>("check_planned_workouts", { workouts: draft });
     expect(check.from).toBe(nextMonday);
-    const codes = check.flags.map((flag: any) => flag.code);
-    expect(codes).toContain("long_run_jump");
-    expect(codes).toContain("hard_days_back_to_back");
+    // Only the long run is flagged: hard days in a row are the assistant's call, and shown in the numbers.
+    expect(check.flags.map((flag: any) => flag.code)).toEqual(["long_run_jump"]);
     // 24 km after a longest of 16 km: 50 % longer.
-    expect(check.flags.find((flag: any) => flag.code === "long_run_jump")).toMatchObject({ level: "warn", date: addDays(nextMonday, 6), source: "frandsen2025" });
-    expect(check.weeks[0]).toMatchObject({ weekStart: nextMonday, workouts: 4, runs: 4, hardSessions: 2 });
+    expect(check.flags[0]).toMatchObject({ level: "warn", date: addDays(nextMonday, 6), source: "frandsen2025" });
+    expect(check.flags[0].message).toMatch(/5,205 runners/);
+    expect(check.weeks[0]).toMatchObject({ weekStart: nextMonday, workouts: 4, runs: 4, hardSessions: 2, longestRunM: 24_000, longestBeforeM: 16_000 });
+    expect(check.weeks[0].runDistanceChange).toBeTypeOf("number");
+    expect(check.weeks[0].fitnessEnd).toBeTypeOf("number");
+    expect(check.summary).not.toMatch(/fix/i);
     expect((await call<any>("list_planned_workouts", { from: nextMonday, to: addDays(nextMonday, 6) })).workouts).toEqual([]);
 
-    // A sensible week has no strong concern.
+    // A long run within 10 % of the recent longest is not flagged.
     const better = [intervals(nextMonday), easy(addDays(nextMonday, 2), 8), easy(addDays(nextMonday, 4), 8), easy(addDays(nextMonday, 6), 17)];
     const fine = await call<any>("check_planned_workouts", { workouts: better });
-    expect(fine.flags.filter((flag: any) => flag.level !== "note")).toEqual([]);
+    expect(fine.flags).toEqual([]);
 
     // Writing the careless week returns the same concerns; checking by dates finds them too.
     const written = await call<any>("plan_workouts", { workouts: draft });
     expect(written.guardrails.map((flag: any) => flag.code)).toContain("long_run_jump");
     const saved = await call<any>("check_planned_workouts", { from: nextMonday, to: addDays(nextMonday, 6) });
-    expect(saved.flags.map((flag: any) => flag.code)).toEqual(expect.arrayContaining(["long_run_jump", "hard_days_back_to_back"]));
-    // Replacing the drafted days clears the long run; Tuesday's intervals were not replaced and still follow Monday's.
+    expect(saved.flags.map((flag: any) => flag.code)).toEqual(["long_run_jump"]);
+    // Replacing the drafted days clears the long run; Tuesday's intervals were not replaced and still count.
     const replaced = await call<any>("check_planned_workouts", { workouts: better, replaceDays: true });
-    const codes2 = replaced.flags.map((flag: any) => flag.code);
-    expect(codes2).toContain("hard_days_back_to_back");
-    expect(codes2).not.toContain("long_run_jump");
+    expect(replaced.flags).toEqual([]);
+    expect(replaced.weeks[0]).toMatchObject({ hardSessions: 2 });
   });
 
   it("works out run distance from planned time when none is given", async () => {

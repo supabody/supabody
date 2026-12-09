@@ -1,30 +1,44 @@
 ---
 name: running-plan
-description: Builds evidence-based running plans in Supabody for races from 5 km to the marathon, for recreational runners, from the user's own data. Use when the user wants a plan for a running race or running goal, asks how to train for a 5 km, 10 km, half or full marathon, or wants a running plan checked or adjusted. Works with the plan skill.
+description: Briefs you on current research for running plans from 5 km to the marathon and on the Supabody tools that give you the runner's data, the numbers of a draft and a place to write the plan. Use when the user wants a plan for a running race or goal, asks how to train for a 5 km, 10 km, half or full marathon, or wants a running plan reviewed or adjusted. Works with the plan skill.
 ---
 
 # Running plans
 
-Supabody holds the runner's data and the plan. You make the plan, with the user, using the guide in `references/` and the checks Supabody runs. Follow the coach and plan skills for how to read and write Supabody; this skill adds what goes into a good running plan.
+You design the plan. Use everything you know about training runners; this skill adds two things you may not have: research newer than most coaching advice, with how strong each finding is, and the Supabody tools that hold the runner's data and the plan. Nothing here is a template, and nothing in Supabody decides for you.
 
-## Workflow
+## What the research adds
 
-1. **Where they stand.** Call `get_running_base`: weekly distance and runs for 12 weeks, the longest run in the last 30 days, best efforts, critical speed, a finishing-time range for each running goal, and paces per kilometre for each session type from the threshold pace (or a suggested one to confirm and save). Add `get_overview`, `list_notes` (injuries, preferences) and `get_readiness`. If this skill's references are not loaded, `get_planning_guide` with the race distance returns them in one call.
-2. **The goal.** Race, date, distance and priority go in `set_goal`. Compare any target time with `estimatedRangeS` and say plainly if it looks out of reach; offer a range rather than a single time.
-3. **Their week.** Ask which days they can run, for how long, which day suits the long run, and whether they can do strength work twice a week. Save it with `set_availability`. Ask about injuries in the last year and anything a doctor has said.
-4. **Check it is safe to start.** See `references/special-cases.md`: new runners, people coming back, older runners, anyone with symptoms or a medical condition. Suggest seeing a doctor where it says so.
-5. **Shape the plan.** `generate_plan_targets` gives each week's phase, running distance and long run (`longRunM`), with the long run grown in safe steps, lighter weeks and a taper of the right length; its notes say if the race is too soon. Fill the weeks with sessions following `references/distances.md`, `references/principles.md` and the worked plan for the distance in `references/examples.md`.
-6. **Propose in plain words.** The phases, the weekly pattern, the key sessions and how the long run grows, and next week day by day. Say what is evidence and what is common practice where it matters (the principles file marks each).
-7. **Check before writing.** Call `check_planned_workouts` with the first weeks as drafts. Fix strong flags; explain or fix the others.
-8. **Write after the user agrees.** `save_plan` with the agreed `weeklyTargets` and a note on the plan's logic, then `plan_workouts` a week at a time with sessions from `references/sessions.md` as steps with targets relative to threshold. `plan_workouts` returns `guardrails` for the weeks written; act on them.
-9. **Keep it going.** Each week compare done with planned (`get_plan`, `get_plan_compliance`), check readiness, and adjust the coming weeks with `check_planned_workouts` before rewriting them. Write the next weeks a week or two ahead rather than all at once.
+The details, graded, are in `references/evidence.md`. The points most often missing from general advice:
 
-## Rules that matter most
+- **The single run is what matters for overuse injury, not the weekly total.** In 5,205 runners (Frandsen 2025), runs more than 10 % longer than the longest of the previous 30 days went with about 1.5 times the injury rate, and more than double the distance with 2.3 times; week-to-week changes in distance showed no link. The weekly "10 % rule" did not prevent injuries in a trial (Buist 2008).
+- **More volume was not linked to more injury.** Higher weekly distance and longer long runs went with faster half and full marathons and no more injuries (Fokkema 2020). Do not hold back a healthy runner out of caution alone.
+- **Polarised and pyramidal intensity work about equally** for recreational runners (Rosenblat 2025); recreational runners may do slightly better with pyramidal.
+- **Do not use the acute:chronic workload ratio** as a safety measure (Impellizzeri 2020, 2021).
+- **Riegel's formula is often 10 minutes or more too fast for the marathon** in recreational runners (Vickers 2016); `get_running_base` gives ranges that allow for it.
+- **Never use 220 − age** for maximum heart rate; 208 − 0.7 × age (Tanaka 2001) is closer, and still ±10 bpm.
+- **A taper of about two weeks** that cuts volume progressively by roughly 40–60 % while keeping intensity gave the largest gains (Bosquet 2007).
+- **Heavy strength training** a couple of times a week improves running economy (Llanos-Lagos 2024) and does not slow runners down.
+- **Do not plan by menstrual-cycle phase**; the evidence does not support it (McNulty 2020).
 
-- Grow the long run in small steps: keep any single run within about 10 % of the longest run of the previous 30 days.
-- Most running easy; one or two hard sessions a week, never on consecutive days.
-- A lighter week every fourth week, and a taper (race week for 5 and 10 km, 2 weeks for the half, 3 for the marathon, counting race week) that cuts volume progressively to about 40–60 % below the peak and keeps some intensity.
-- Strength training twice a week, kept away from the day before hard runs.
-- Race times as ranges, and ask how sessions felt. A plan bends to illness, pain and life; missed sessions are not made up.
+Where the research is weak (plan length, peak mileage, the rhythm of lighter weeks, session design), use your judgement and say that it is judgement.
 
-The guide is the same text as Supabody's `get_planning_guide` tool, for assistants without this skill. This is training guidance, not medical advice.
+## What Supabody gives you
+
+- `get_running_base`: weekly running for 12 weeks, the longest runs of the last 30 and 90 days, best efforts, critical speed, race equivalents and finishing-time ranges for goals, the threshold pace (or a suggested one), and the training profile the user gave.
+- `list_activities` and `get_activity` for individual runs; `get_training_load` and `get_readiness` for fitness, fatigue and recovery; `list_notes` for injuries and preferences.
+- `set_training_profile` for what the user tells you about themselves (experience, injury history, a current race time they believe in, runs per week, how much volume and intensity they want, what else they want help with); `set_availability` for their days, time per day and long-run day; `set_goal` for the race.
+- `check_planned_workouts`: the numbers of a draft before you write it (distance, time, load, hard sessions, easy share, each week's longest run against the 30 days before, fitness), with flags only where strong research speaks.
+- `save_plan` (weekly targets, with `distanceM` and `longRunM` if you set them), `plan_workouts` (workouts with structured steps; see `references/workouts.md`), and `get_plan` and `get_plan_compliance` to follow it.
+
+## What to learn from the user
+
+Before designing, know: the goal (race, date, distance, course, a target or "finish"); how they rate their running and how long they have run; their injury history; a race time that reflects their fitness now; how many days a week they want to run, which days, and which suits the long run; when they want to start; how much they want to build volume and how hard they want it; and what else they want help with (strength, mobility, nutrition, sleep). Much of it is in their data or their saved profile: ask only for what is missing, save the answers with `set_training_profile` and `set_availability`, and summarise what you understood before you build.
+
+Ask the screening questions in `references/special-cases.md` before a first plan, and refer to a doctor or physiotherapist where it says so. This is training guidance, not medical advice.
+
+## Around the plan
+
+Show the plan in plain words before writing it, write a week or two ahead rather than all at once, and adjust from how sessions went (`get_plan_compliance`, `get_readiness`, how the user says they feel). `references/race-week.md` covers pacing, fuelling and hydration; `references/sources.md` lists the studies.
+
+The same text is available from Supabody's `get_planning_guide` tool for assistants without this skill.
