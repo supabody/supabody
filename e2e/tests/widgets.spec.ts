@@ -155,7 +155,7 @@ test("details open on request, or from the start when the user prefers that", as
   await expect(widget.getByRole("row", { name: /Sodium/ })).toContainText("Under the limit");
 
   const meta = structuredClone(result._meta!) as Record<string, { expanded: boolean }>;
-  meta["supabody.com/widget"]!.expanded = true;
+  meta["supabody.app/widget"]!.expanded = true;
   widget = await openInHost(page, bundle("goal-progress"), { theme: "dark", result: { ...result, _meta: meta } });
   await expect(widget.getByRole("table", { name: "Every goal" })).toBeVisible();
   await checkShown(page, widget, "goal-progress-expanded", "dark", testInfo.project.name);
@@ -210,7 +210,7 @@ test("weight and digest read another window through the host, and only when the 
 
   // Pounds when the user reads weight in pounds.
   const pounds = fixture("weight-trend");
-  (pounds._meta!["supabody.com/widget"] as { weightUnit: string }).weightUnit = "lb";
+  (pounds._meta!["supabody.app/widget"] as { weightUnit: string }).weightUnit = "lb";
   widget = await openInHost(page, bundle("weight-trend"), { theme: "light", result: pounds });
   await expect(widget.getByText("172.6 lb").first()).toBeVisible();
   await checkShown(page, widget, "weight-trend-lb", "light", testInfo.project.name);

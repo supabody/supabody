@@ -5,9 +5,9 @@
   "description": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
   "author": {
     "name": "Supabody",
-    "url": "https://supabody.com"
+    "url": "https://supabody.app"
   },
-  "homepage": "https://supabody.com",
+  "homepage": "https://supabody.app",
   "license": "AGPL-3.0-only",
   "keywords": [
     "health",
@@ -17,6 +17,6 @@
     "garmin",
     "mcp"
   ],
-  "privacyPolicyUrl": "https://supabody.com/privacy",
+  "privacyPolicyUrl": "https://supabody.app/privacy",
   "icon": "./assets/icon.png"
 }

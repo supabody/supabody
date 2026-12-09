@@ -7,7 +7,7 @@
   "hint": "Nothing is planned in this range. plan_meal puts meals on the plan."
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "meal-plan",
    "expanded": false,

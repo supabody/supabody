@@ -12,7 +12,7 @@
   "next": "Tell the user to choose their file in the importer shown with this answer; nothing is saved until they confirm there. The importer reports the outcome when it is done. If the user sees no importer in this assistant, ask them to paste the text of the file and use preview_meal_import."
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "meal-import",
    "expanded": false,

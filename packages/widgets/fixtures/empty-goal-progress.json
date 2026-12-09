@@ -6,7 +6,7 @@
   "note": "No nutrition goals applied on this day. set_nutrition_goals records the ones the user chooses."
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "goal-progress",
    "expanded": false,

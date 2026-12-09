@@ -12,7 +12,7 @@ import { readSkillFiles } from "./skills.js";
  */
 export type PluginKind = "claude" | "chatgpt" | "gemini";
 export const PLUGIN_KINDS: readonly PluginKind[] = ["claude", "chatgpt", "gemini"];
-export const HOSTED_URL = "https://supabody.com";
+export const HOSTED_URL = "https://supabody.app";
 
 export interface PluginFile {
   path: string;

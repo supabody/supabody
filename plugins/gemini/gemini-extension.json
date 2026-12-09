@@ -4,7 +4,7 @@
   "description": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
   "mcpServers": {
     "supabody": {
-      "httpUrl": "https://supabody.com/mcp"
+      "httpUrl": "https://supabody.app/mcp"
     }
   },
   "contextFileName": "GEMINI.md"

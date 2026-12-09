@@ -37,7 +37,7 @@ export const WIDGETS: Record<WidgetKey, { title: string; description: string }> 
  * beyond the structured result. `_meta` reaches the widget and not the model.
  * A host may drop it, so everything in it is optional to the widget.
  */
-export const WIDGET_META_KEY = "supabody.com/widget";
+export const WIDGET_META_KEY = "supabody.app/widget";
 
 export interface WidgetResultMeta {
   v: 1;

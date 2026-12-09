@@ -1,6 +1,6 @@
 {
   "name": "supabody",
-  "owner": { "name": "Supabody", "url": "https://supabody.com" },
+  "owner": { "name": "Supabody", "url": "https://supabody.app" },
   "metadata": { "description": "Connect Claude to your Supabody training and health data." },
   "plugins": [
     {

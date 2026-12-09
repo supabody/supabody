@@ -36,7 +36,7 @@
   "preferredUnit": "kg"
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "weight-trend",
    "expanded": false,

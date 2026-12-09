@@ -12,7 +12,7 @@
   "next": "Nothing can be imported on this connection until that is changed. Tell the user what to change."
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "meal-import",
    "expanded": false,

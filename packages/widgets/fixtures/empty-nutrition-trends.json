@@ -105,7 +105,7 @@
   "note": "Nothing is logged in the 30 days up to this date. log_meal and log_water record meals and water."
  },
  "_meta": {
-  "supabody.com/widget": {
+  "supabody.app/widget": {
    "v": 1,
    "widget": "nutrition-trends",
    "expanded": false,

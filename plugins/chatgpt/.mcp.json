@@ -2,7 +2,7 @@
   "mcpServers": {
     "supabody": {
       "type": "http",
-      "url": "https://supabody.com/mcp"
+      "url": "https://supabody.app/mcp"
     }
   }
 }
