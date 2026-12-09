@@ -5,7 +5,7 @@ import { latestSignInLink } from "../server-log.js";
 export async function signIn(page: Page, email: string) {
   await page.goto("/");
   await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await page.getByRole("button", { name: "Continue with email" }).click();
   await expect(page.getByRole("status")).toContainText(email);
   await page.goto(await latestSignInLink(email));
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();

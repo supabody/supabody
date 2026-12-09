@@ -74,7 +74,7 @@ export function createAuth(deps: { db: Db; config: Config; mailer: Mailer; fetch
           await mailer.send({
             to: email,
             subject: "Your Supabody sign-in link",
-            text: `Open this link to sign in to Supabody. It is valid for 15 minutes.\n\n${url}\n\nIf you did not ask for it, you can ignore this email.`,
+            text: `Open this link to sign in to Supabody. If you are new, it creates your free account. It is valid for 15 minutes.\n\n${url}\n\nIf you did not ask for it, you can ignore this email.`,
           });
         },
       }),

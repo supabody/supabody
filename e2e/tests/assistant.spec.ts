@@ -31,9 +31,9 @@ test("an assistant connects: sign in, choose what it may do, return with a code"
   // Not signed in yet: the assistant's request leads to the sign-in page and survives the emailed link.
   await page.goto(`/api/auth/oauth2/authorize?${query}`);
   await expect(page).toHaveURL(/\/login\?/);
-  await expect(page.getByText("Sign in to connect your AI assistant.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connect your assistant to Supabody" })).toBeVisible();
   await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await page.getByRole("button", { name: "Continue with email" }).click();
   await expect(page.getByRole("status")).toContainText(email);
   await page.goto(await latestSignInLink(email));
 
@@ -79,7 +79,7 @@ test("denying sends the user back without a code", async ({ page }, testInfo) =>
   const query = new URLSearchParams({ response_type: "code", client_id: clientId, redirect_uri: REDIRECT, scope: "data:read", state: "s", code_challenge: createHash("sha256").update("v".repeat(43)).digest("base64url"), code_challenge_method: "S256", resource: `${E2E_URL}/mcp` });
   await page.goto(`/api/auth/oauth2/authorize?${query}`);
   await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await page.getByRole("button", { name: "Continue with email" }).click();
   await expect(page.getByRole("status")).toContainText(email);
   await page.goto(await latestSignInLink(email));
   await page.getByRole("button", { name: "Deny" }).click();
