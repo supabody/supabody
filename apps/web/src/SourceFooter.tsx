@@ -12,7 +12,7 @@ export function SourceFooter({ compact = false }: { compact?: boolean }) {
   const href = source.commit && source.url.startsWith("https://github.com/") ? `${source.url}/tree/${source.commit}` : source.url;
   if (compact)
     return (
-      <footer className="mt-4 text-center text-sm text-muted-foreground">
+      <footer className="mt-4 text-center text-sm text-white/85 drop-shadow [&_a]:text-white">
         Supabody is free forever and{" "}
         <a href={href} rel="noopener" title={source.commit ? `Source code (${source.commit.slice(0, 7)})` : "Source code"}>
           open source

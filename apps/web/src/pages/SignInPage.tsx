@@ -26,7 +26,7 @@ export function SignInPage() {
 
   return (
     <main className="w-full max-w-lg">
-      <Card>
+      <Card className="shadow-2xl">
         <CardHeader className="gap-3">
           <CardTitle className="text-2xl">
             <h1 className="m-0 text-2xl">{isAssistantSignIn ? "Connect your assistant to Supabody" : "Sign in to Supabody"}</h1>

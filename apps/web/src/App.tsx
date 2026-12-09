@@ -20,6 +20,7 @@ import { ProgressPage } from "./pages/ProgressPage.js";
 import { SettingsLayout } from "./pages/SettingsPage.js";
 import { SignInPage } from "./pages/SignInPage.js";
 import { SourceFooter } from "./SourceFooter.js";
+import { SignInBackdrop } from "./components/SignInBackdrop.js";
 import { clearSession } from "./session.js";
 
 /** After signing in as part of connecting an assistant: hand back to the sign-in request it started. */
@@ -40,10 +41,10 @@ function Shell() {
   if (account.isError) return <main className="page">Supabody is not reachable right now. Reload to try again.</main>;
   if (!account.data)
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center px-4 py-6">
+      <SignInBackdrop>
         <SignInPage />
         <SourceFooter compact />
-      </div>
+      </SignInBackdrop>
     );
   if (path === "/login") return <ResumeLogin />;
   if (path === "/oauth/consent") return <ConsentPage />;
