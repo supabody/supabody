@@ -12,8 +12,43 @@ import { type ToolContext, ToolError, defineTool } from "./context.js";
  * files in plugins/src/skills.
  */
 const GUIDE_SKILL = "running-plan";
-export const GUIDE_TOPICS = ["principles", "sessions", "distances", "special_cases", "race_week", "sources"] as const;
+export const GUIDE_TOPICS = ["principles", "sessions", "distances", "examples", "special_cases", "race_week", "sources"] as const;
 const topicFile = (topic: (typeof GUIDE_TOPICS)[number]) => `${GUIDE_SKILL}/references/${topic.replaceAll("_", "-")}.md`;
+
+/** Race distances, by the heading that starts their part of distances.md and examples.md. */
+export const GUIDE_DISTANCES = { "5k": "5 km", "10k": "10 km", half_marathon: "Half marathon", marathon: "Marathon" } as const;
+type GuideDistance = keyof typeof GUIDE_DISTANCES;
+
+/** The "## " sections of a file whose heading is the label, alone or followed by ":". */
+export function sectionsFor(markdown: string, label: string): string[] {
+  return markdown
+    .split(/^(?=## )/m)
+    .filter((part) => {
+      const heading = part.split("\n")[0]!.slice(3).trim();
+      return heading === label || heading.startsWith(`${label}:`);
+    })
+    .map((part) => part.trim());
+}
+
+/** Everything needed to plan for one race distance, in one text: what most assistants should read. */
+export function guideForDistance(files: SkillFileMap, distance: GuideDistance): string {
+  const label = GUIDE_DISTANCES[distance];
+  const read = (topic: (typeof GUIDE_TOPICS)[number]) => files.get(topicFile(topic)) ?? "";
+  const workflow = skillBody(files.get(`${GUIDE_SKILL}/SKILL.md`) ?? "");
+  const distanceSection = sectionsFor(read("distances"), label);
+  const examples = sectionsFor(read("examples"), label);
+  return [
+    `# Planning for a ${label.toLowerCase()} race`,
+    "Everything needed for this distance in one text: the workflow, the principles, the distance, the session library and a worked example. Other topics (special_cases, race_week, sources, examples for other distances) are available from get_planning_guide.",
+    workflow,
+    read("principles"),
+    `# ${label}\n\n${distanceSection.map((part) => part.replace(/^## .*\n/, "")).join("\n\n")}`,
+    read("sessions"),
+    examples.length ? `# Worked example\n\n${examples.join("\n\n")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n---\n\n");
+}
 
 const ACCESS_OFF = "AI assistant access is switched off in the user's Supabody privacy settings. Ask them to open Supabody, go to Privacy and data, and switch on \"AI assistant access\".";
 
@@ -30,13 +65,19 @@ export function registerPlanningGuide(server: McpServer, ctx: ToolContext, files
     name: "get_planning_guide",
     title: "Get the running-plan guide",
     description:
-      "Returns Supabody's guide to building running plans from 5 km to the marathon, distilled from research on recreational runners. Without a topic: the workflow with the Supabody tools and the list of topics. " +
-      "Topics: principles (rules and ranges with the strength of evidence behind each), sessions (the main session types as steps), distances (plan length, key sessions and taper per race distance), " +
+      "Returns Supabody's guide to building running plans from 5 km to the marathon, distilled from research on recreational runners. " +
+      "With distance (5k, 10k, half_marathon or marathon): everything needed for that race in one text, namely the workflow with the Supabody tools, the principles, the distance's plan length, key sessions and taper, the session library and a worked example plan. Without arguments: the workflow and the list of topics. " +
+      "Topics: principles (rules and ranges with the strength of evidence behind each), sessions (the main session types as steps), distances (plan length, key sessions and taper per race distance), examples (worked example plans), " +
       "special_cases (beginners, coming back, masters, women's health flags, little time, illness), race_week (the last days, pacing and fuelling) and sources (the studies behind it). The same text as the running-plan skill of the Supabody plugins.",
     access: "read",
-    input: { topic: z.enum(GUIDE_TOPICS).optional().describe("One part of the guide. Leave out for the workflow and the list of topics.") },
+    input: {
+      distance: z.enum(Object.keys(GUIDE_DISTANCES) as [GuideDistance, ...GuideDistance[]]).optional().describe("The race distance being planned for: returns all the planning guide for it in one text."),
+      topic: z.enum(GUIDE_TOPICS).optional().describe("One part of the guide. Leave out, with no distance, for the workflow and the list of topics."),
+    },
     output: { topic: z.string(), text: z.string() },
-    run: async ({ topic }) => {
+    run: async ({ topic, distance }) => {
+      if (distance && topic) throw new ToolError("Give distance or topic, not both.");
+      if (distance) return { topic: `distance:${distance}`, text: guideForDistance(files, distance) };
       if (topic) {
         const text = files.get(topicFile(topic));
         if (!text) throw new ToolError(`The guide has no topic "${topic}". Call get_planning_guide without a topic for the list.`);
@@ -47,6 +88,7 @@ export function registerPlanningGuide(server: McpServer, ctx: ToolContext, files
       return {
         topic: "workflow",
         text: skillBody(workflow),
+        hint: "Pass distance (5k, 10k, half_marathon or marathon) to get everything for one race in a single call.",
         topics: GUIDE_TOPICS.flatMap((name) => {
           const text = files.get(topicFile(name));
           return text ? [{ topic: name, about: summary(text) }] : [];

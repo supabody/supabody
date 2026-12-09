@@ -224,6 +224,11 @@ supplying the data, the checks and the know-how. The know-how comes from a revie
 3. The `running-plan` skill with references (principles, sessions, distances, special cases, race week, sources),
    served in the plugins, over the MCP Skills extension and by `get_planning_guide`; prompts `plan_race` and
    `adjust_plan`.
+4. Doing the arithmetic for the assistant: `generate_plan_targets` gives each week's long run in safe steps,
+   a taper that suits the distance and a cap on how far weekly running grows, and says when a race is too soon;
+   `get_running_base` gives paces per kilometre per session type, from the threshold pace or a suggested one;
+   `get_planning_guide` returns everything for one race distance in a single call, with worked example plans
+   that tests keep equal to what the generator gives.
 
 **Phase 3 — In-chat widgets**
 - MCP Apps bundles in `packages/widgets` (activity, plan calendar, daily nutrition, readiness/load), exposed via dedicated `show_*` tools, one implementation for Claude and ChatGPT with host feature detection.
@@ -361,7 +366,7 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   switches it on through the assistant; two-week window), FIT workout download, `check_in`. Plan data
   sits under the "activity" storage consent.
 - **Running plans:** `get_running_base`, `check_planned_workouts`, guardrails on `plan_workouts`,
-  race-time ranges, running distance in weekly targets, the `running-plan` skill and its references,
+  race-time ranges, running distance and long runs in weekly targets, paces per session type, the `running-plan` skill and its references,
   `get_planning_guide`, the MCP Skills extension and the `plan_race`/`adjust_plan` prompts. The rules
   come from [research/running-plans.md](research/running-plans.md).
 - **Assistant plugins** (not in the original plan): plugins for Claude, ChatGPT/Codex and Gemini CLI,

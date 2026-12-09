@@ -27,7 +27,11 @@ The connection alone gives the assistant the Supabody tools. The plugins add six
 Assistants without the plugin get the same know-how from the server. Supabody has no AI of its own:
 
 - `get_planning_guide` returns the running-plan skill and its references, so any assistant that calls
-  tools can follow it.
+  tools can follow it. With a race distance it returns everything for that race in one call: the
+  workflow, the principles, plan length and taper, the session library and a worked example plan.
+- `generate_plan_targets` works out each week's running distance and long run for a race, with the
+  long run grown in safe steps and a taper that suits the distance; `get_running_base` gives the
+  paces per kilometre for each kind of session. Assistants get the arithmetic right without doing it.
 - Hosts that load skills from an MCP server (the MCP Skills extension) find all six skills there.
 - Hosts that show MCP prompts offer **Plan for a race** (`plan_race`) and **Adjust my training plan**
   (`adjust_plan`); in Gemini CLI they are slash commands.

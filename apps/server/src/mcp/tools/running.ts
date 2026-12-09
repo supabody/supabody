@@ -2,10 +2,11 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { addDays } from "../../ingest/time.js";
 import { estimateRaceRange } from "../../metrics/race.js";
-import { criticalSpeed, runningBase } from "../../metrics/running-base.js";
+import { criticalSpeed, paceBands, paceText, runningBase } from "../../metrics/running-base.js";
+import { thresholdsOn } from "../../ingest/writer.js";
 import { type PlanCheck, checkPlanned } from "../../planning/check.js";
 import { listGoals } from "../../planning/store.js";
-import { getBestEfforts } from "../../read/training.js";
+import { getBestEfforts, getThresholdSuggestions } from "../../read/training.js";
 import { listRuns } from "../../read/running.js";
 import { type ToolContext, ToolError, defineTool } from "../context.js";
 import { plannedWorkoutInput } from "./planning.js";
@@ -38,7 +39,8 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
     title: "Get the user's running base",
     description:
       "Returns what a running plan starts from, in one call: running distance, time and number of runs per week for the last 12 weeks, the average of the last four full weeks, the longest run in the last 30 and 90 days, the user's typical running speed, " +
-      "best efforts of the last 90 days, a critical-speed estimate when there are hard efforts of 2–20 minutes, and a finishing-time range for each upcoming running goal with a distance. " +
+      "best efforts of the last 90 days, a critical-speed estimate when there are hard efforts of 2–20 minutes, a finishing-time range for each upcoming running goal with a distance, " +
+      "and paces: the threshold pace on record or one suggested from recent bests, with the pace per kilometre for each session type (easy, long run, marathon, half-marathon, threshold, 10 km and 5 km pace). " +
       "Ranges and estimates are rough guides from training data, not predictions.",
     access: "read",
     input: {},
@@ -51,6 +53,12 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
       typicalSpeedMps: z.number().nullable(),
       criticalSpeed: z.looseObject({ speedMps: z.number(), dPrimeM: z.number() }).nullable(),
       goals: z.array(z.looseObject({ id: z.string(), name: z.string(), estimatedRangeS: z.object({ fast: z.number(), slow: z.number() }).nullable() })),
+      paces: z.looseObject({
+        thresholdPaceMps: z.number().nullable(),
+        source: z.enum(["settings", "suggested", "none"]),
+        bands: z.array(z.looseObject({ session: z.string(), percentThreshold: z.object({ low: z.number(), high: z.number() }), perKm: z.string() })),
+        note: z.string(),
+      }),
     },
     run: async () => {
       const runs = await listRuns(db, userId, addDays(ctx.today, -7 * 12 - 6), ctx.today);
@@ -58,6 +66,21 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
       const bests = (await getBestEfforts(db, userId, { from: addDays(ctx.today, -89), to: ctx.today, sport: "running" }))[0]?.pace ?? [];
       const cs = criticalSpeed(bests);
       const goals = (await listGoals(db, userId, ctx.today)).filter((goal) => goal.sport === "running" && goal.distanceM);
+      const settings = await thresholdsOn(db, userId, ctx.today);
+      const suggestion = (await getThresholdSuggestions(db, userId, ctx.today)).find((candidate) => candidate.field === "thresholdPaceMps");
+      const current = settings.thresholdPaceMps ?? null;
+      const threshold = current ?? suggestion?.suggested ?? null;
+      const paces = {
+        thresholdPaceMps: threshold,
+        source: current ? ("settings" as const) : suggestion ? ("suggested" as const) : ("none" as const),
+        bands: threshold ? paceBands(threshold) : [],
+        note: current
+          ? `Threshold pace ${paceText(current)} /km from the user's settings.` +
+            (suggestion ? ` Recent bests suggest it is out of date: ${suggestion.reason} Offer to update it with set_athlete_settings (thresholdPaceMps ${suggestion.suggested}) before writing targets.` : "")
+          : suggestion
+            ? `No threshold pace is set. ${suggestion.reason} The bands use it; confirm it with the user and save it with set_athlete_settings (thresholdPaceMps ${suggestion.suggested}) so percent_threshold targets work.`
+            : "No threshold pace is set and there are no recent 5 or 10 km bests to suggest one. Ask for a recent race time, or plan with effort (RPE) targets until there is one.",
+      };
       return {
         today: ctx.today,
         ...base,
@@ -76,6 +99,7 @@ export function registerRunningTools(server: McpServer, ctx: ToolContext): void 
             ...(range ? { estimateNote: range.note } : { estimateNote: "No recent best efforts of 1 km or more to estimate from." }),
           };
         }),
+        paces,
         ...(runs.length === 0 ? { note: "No runs recorded in the last 12 weeks. Ask the user what running they do now before planning." } : {}),
       };
     },

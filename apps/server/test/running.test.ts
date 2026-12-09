@@ -76,10 +76,44 @@ describe("running base", () => {
     expect(listed.estimatedRangeS).toEqual(goal.estimatedRangeS);
     expect(listed.estimatedTimeS).toBe(goal.estimatedRangeS.fast);
 
-    // Weekly targets for a running goal come with running distance.
+    // No threshold pace is set: the 5 km best suggests one, with the pace for each session type.
+    expect(base.paces.source).toBe("suggested");
+    expect(base.paces.thresholdPaceMps).toBeGreaterThan(3.5);
+    expect(base.paces.note).toMatch(/set_athlete_settings/);
+    const easyBand = base.paces.bands.find((band: any) => band.session === "easy");
+    expect(easyBand).toMatchObject({ percentThreshold: { low: 72, high: 82 } });
+    expect(easyBand.perKm).toMatch(/^\d:\d\d–\d:\d\d \/km$/);
+
+    // Weekly targets for a running race come with running distance and a long run in safe steps.
     const targets = await call<any>("generate_plan_targets", {});
     expect(targets.weeks[0].distanceM).toBeGreaterThan(20_000);
     expect(targets.notes.join(" ")).toMatch(/km a week/);
+    const longRuns = targets.weeks.map((week: any) => week.longRunM ?? 0);
+    expect(longRuns[0]).toBeLessThanOrEqual(16_000 * 1.1);
+    for (let i = 1; i < longRuns.length; i++) expect(longRuns[i]).toBeLessThanOrEqual(Math.max(16_000, ...longRuns.slice(Math.max(0, i - 4), i)) * 1.1);
+    expect(targets.longRun).toMatchObject({ peakM: 32_000, suitedPeakM: 32_000 });
+    expect(targets.weeks.at(-1)).toMatchObject({ phase: "race" });
+    expect(targets.weeks.at(-1).longRunM).toBeUndefined();
+    expect(targets.weeks.filter((week: any) => week.phase === "taper")).toHaveLength(2);
+    // Weekly running grows to at most 1.5 times what the runner does now.
+    const peakDistance = Math.max(...targets.weeks.filter((week: any) => week.phase !== "race").map((week: any) => week.distanceM));
+    expect(peakDistance).toBeLessThanOrEqual(base.recent.weeklyDistanceM * 1.5 + 500);
+
+    // The plan keeps the long-run targets, and get_plan shows them beside the longest run done.
+    const plan = await call<any>("save_plan", { name: "Marathon", startDate: targets.from, endDate: targets.to, weeklyTargets: targets.weeks.map(({ weekStart, phase, load, hours, distanceM, longRunM }: any) => ({ weekStart, phase, load, hours, distanceM, longRunM })) });
+    const shown = await call<any>("get_plan", { id: plan.plan.id });
+    expect(shown.weeks[0].target.longRunM).toBe(longRuns[0]);
+    expect(shown.weeks[0]).toHaveProperty("longestRunM");
+  });
+
+  it("says when a race is too soon to reach a suitable long run safely", async () => {
+    const { call } = await assistant("running-too-soon@example.com");
+    await seedRunner(call);
+    await call("set_goal", { name: "Spring Marathon", date: day(45), sport: "running", distanceM: 42_195, priority: "A" });
+    const targets = await call<any>("generate_plan_targets", {});
+    expect(targets.longRun.peakM).toBeLessThan(25_000);
+    expect(targets.notes.join(" ")).toMatch(/short of the 25–35 km/);
+    expect(targets.notes.join(" ")).toMatch(/13 minutes slower/);
   });
 });
 

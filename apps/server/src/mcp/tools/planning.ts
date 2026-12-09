@@ -5,7 +5,7 @@ import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { z } from "zod";
 import { type auditLog, WEEKDAYS, dailyLoad, events, goals, plannedWorkoutPushes, plannedWorkouts, trainingAvailability, trainingPlans, workoutTemplates } from "../../db/schema/index.js";
 import { addDays } from "../../ingest/time.js";
-import { LOAD_PER_HOUR, mondayOf, planTargets } from "../../metrics/plan-targets.js";
+import { LOAD_PER_HOUR, type LongRunPlan, mondayOf, planTargets, runningTargetDefaults, runningTargets } from "../../metrics/plan-targets.js";
 import { estimateRaceRange } from "../../metrics/race.js";
 import { runningBase } from "../../metrics/running-base.js";
 import { listRuns } from "../../read/running.js";
@@ -29,6 +29,7 @@ const weeklyTarget = z.object({
   load: z.number().min(0).max(5000).describe("Training stress for the week."),
   hours: z.number().min(0).max(80),
   distanceM: z.number().min(0).max(1_000_000).optional().describe("Running distance for the week in metres, for running goals."),
+  longRunM: z.number().min(0).max(200_000).optional().describe("The week's long run in metres, for running goals."),
 });
 const BLOCKS_HELP =
   "Blocks in order; each has steps and an optional repeat count, e.g. warm-up block, a main set of {repeat: 4, steps: [8 min at 95–105 % of FTP, 3 min easy]}, cool-down block. " +
@@ -214,7 +215,7 @@ function checkPlannedInput(input: PlannedInput, index: number): void {
 }
 
 /** Weekly compliance with the plan's targets beside it, and the load actually trained in weeks that have begun. */
-async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weeklyCompliance>, targets: Array<{ weekStart: string; phase: string; load: number; hours: number; distanceM?: number | undefined }> | null) {
+async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weeklyCompliance>, targets: Array<{ weekStart: string; phase: string; load: number; hours: number; distanceM?: number | undefined; longRunM?: number | undefined }> | null) {
   if (!targets?.length) return weeks;
   const first = targets[0]!.weekStart;
   const last = addDays(targets.at(-1)!.weekStart, 6);
@@ -223,8 +224,13 @@ async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weekl
   const trained = new Map<string, number>();
   for (const row of rows) trained.set(mondayOf(row.date), (trained.get(mondayOf(row.date)) ?? 0) + row.stress);
   const ran = new Map<string, number>();
-  if (targets.some((target) => target.distanceM !== undefined)) {
-    for (const run of await listRuns(ctx.db, ctx.userId, first, last)) ran.set(mondayOf(run.date), (ran.get(mondayOf(run.date)) ?? 0) + (run.distanceM ?? 0));
+  const longest = new Map<string, number>();
+  if (targets.some((target) => target.distanceM !== undefined || target.longRunM !== undefined)) {
+    for (const run of await listRuns(ctx.db, ctx.userId, first, last)) {
+      const week = mondayOf(run.date);
+      ran.set(week, (ran.get(week) ?? 0) + (run.distanceM ?? 0));
+      longest.set(week, Math.max(longest.get(week) ?? 0, run.distanceM ?? 0));
+    }
   }
   const byWeek = new Map(weeks.map((week) => [week.weekStart, week]));
   const starts = [...new Set([...byWeek.keys(), ...targets.map((target) => target.weekStart)])].sort();
@@ -234,10 +240,13 @@ async function weeksWithTargets(ctx: ToolContext, weeks: ReturnType<typeof weekl
     // A week not yet begun has trained nothing; one that has begun without a load row is a rest so far.
     const begun = weekStart <= ctx.today;
     const distance = target?.distanceM !== undefined;
+    const long = target?.longRunM !== undefined;
     return {
       ...week,
-      ...(target ? { target: { phase: target.phase, load: target.load, hours: target.hours, ...(distance ? { distanceM: target.distanceM } : {}) } } : {}),
-      ...(begun ? { trainedLoad: Math.round(trained.get(weekStart) ?? 0), ...(distance ? { ranDistanceM: Math.round(ran.get(weekStart) ?? 0) } : {}) } : {}),
+      ...(target ? { target: { phase: target.phase, load: target.load, hours: target.hours, ...(distance ? { distanceM: target.distanceM } : {}), ...(long ? { longRunM: target.longRunM } : {}) } } : {}),
+      ...(begun
+        ? { trainedLoad: Math.round(trained.get(weekStart) ?? 0), ...(distance ? { ranDistanceM: Math.round(ran.get(weekStart) ?? 0) } : {}), ...(long ? { longestRunM: Math.round(longest.get(weekStart) ?? 0) } : {}) }
+        : {}),
     };
   });
 }
@@ -877,7 +886,8 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
     name: "generate_plan_targets",
     title: "Generate weekly plan targets",
     description:
-      "Works out how much to train each week up to a goal: load and rough hours per week (and running distance for a running goal), starting from what the user does now, growing a little in build weeks, with a lighter week every fourth week and a taper into an event. " +
+      "Works out how much to train each week up to a goal: load and rough hours per week, starting from what the user does now, growing a little in build weeks, with a lighter week every fourth week and a taper into an event. " +
+      "For a running race it also gives weekly running distance and each week's long run (longRunM), grown in steps of at most 10 % from the longest run of the last 30 days to a peak that suits the distance, with a taper of the right length; notes say when the race is too soon to reach that peak safely. " +
       "Keeps within the hours available (set_availability, or weeklyHours). Returns the weeks and the fitness and form expected on the last day; nothing is saved. " +
       "Show the user the outline in plain words, then save the weeks with save_plan (weeklyTargets) and fill each week with workouts adding up to about its load (plan_workouts).",
     access: "read",
@@ -909,12 +919,16 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
       const weeklyHours = input.weeklyHours ?? availableHours(availability);
       const start = await loadAtStartOf(db, userId, from);
       const event = Boolean(goal?.eventDate && goal.eventDate === to);
-      const result = planTargets({ from, to, event, ctl: start.ctl, atl: start.atl, weeklyHours });
-      // For a running goal, each week's load also as running distance, scaled from what the user runs now.
-      const running = goal?.sport === "running" ? runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6).recent.weeklyDistanceM : 0;
-      if (running > 0 && result.startingWeeklyLoad > 0) {
-        result.weeks = result.weeks.map((week) => ({ ...week, distanceM: Math.round((running * week.load) / result.startingWeeklyLoad / 500) * 500 }));
-        result.notes.push(`Running distances start from the ${Math.round(running / 1000)} km a week the user ran on average over the last four weeks and grow with the load.`);
+      // A running race gets its own taper length and a limit on how far weekly running grows (see runningTargetDefaults).
+      const race = goal?.sport === "running" && event && goal.distanceM ? goal.distanceM : null;
+      const result = planTargets({ from, to, event, ctl: start.ctl, atl: start.atl, weeklyHours, ...(race ? runningTargetDefaults(race) : {}) });
+      let longRuns: LongRunPlan | null = null;
+      if (goal?.sport === "running") {
+        const base = runningBase(await listRuns(db, userId, addDays(ctx.today, -41), ctx.today), ctx.today, 6);
+        const running = runningTargets(result, { recentWeeklyM: base.recent.weeklyDistanceM, longest30DaysM: base.longest30Days?.distanceM ?? null, raceDistanceM: race });
+        result.weeks = running.weeks;
+        result.notes.push(...running.notes);
+        longRuns = running.longRuns;
       }
       return {
         from,
@@ -924,6 +938,7 @@ export function registerPlanningTools(server: McpServer, ctx: ToolContext): void
         ...(weeklyHours === null ? { hoursNote: "The hours the user has are unknown; ask them and call set_availability, or the targets may not fit their week." } : {}),
         now: { fitness: Number(start.ctl.toFixed(1)), fatigue: Number(start.atl.toFixed(1)), form: Number((start.ctl - start.atl).toFixed(1)) },
         ...result,
+        ...(longRuns ? { longRun: { peakM: longRuns.peakM, suitedPeakM: longRuns.targetPeakM } } : {}),
         guide:
           `Load is training stress (an hour at threshold is 100); hours assume a mostly easy mix of about ${LOAD_PER_HOUR} an hour. Recovery weeks keep the same days with shorter sessions; ` +
           "taper weeks keep a little intensity with less volume. Move a recovery week if the user's life calls for it.",

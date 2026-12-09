@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../ingest/time.js";
-import { mondayOf, planTargets } from "./plan-targets.js";
+import { type WeekPhase, longRunTargets, mondayOf, planTargets, runningTargetDefaults, runningTargets } from "./plan-targets.js";
 import { estimateRaceTime } from "./race.js";
 
 describe("plan targets", () => {
@@ -58,5 +58,50 @@ describe("race estimate", () => {
     expect(estimateRaceTime(42_195, [effort(400, 80)])).toBeNull();
     expect(estimateRaceTime(42_195, [effort(1000, 240)])).toBeNull();
     expect(estimateRaceTime(42_195, [])).toBeNull();
+  });
+});
+
+describe("long runs towards a running race", () => {
+  const phases = (list: string) => list.split(" ").map((phase) => ({ phase: phase as WeekPhase }));
+
+  it("grows at most 10 % past the longest of the four weeks before, eases in recovery weeks and stops for race week", () => {
+    const weeks = phases("build build build recovery build build build recovery build build build recovery build taper taper race");
+    const plan = longRunTargets(weeks, { longest30DaysM: 16_000, raceDistanceM: 42_195 })!;
+    const history = [16_000, ...plan.longRunsM.map((long) => long ?? 0)];
+    plan.longRunsM.forEach((long, i) => {
+      if (long !== null) expect(long).toBeLessThanOrEqual(Math.max(...history.slice(Math.max(0, i - 3), i + 1)) * 1.1);
+    });
+    expect(plan.peakM).toBe(32_000);
+    expect(plan.longRunsM[3]).toBeLessThan(plan.longRunsM[2]!);
+    expect(plan.longRunsM.at(-1)).toBeNull();
+    // The taper cuts the long run, the last taper week more.
+    expect(plan.longRunsM[13]).toBeLessThan(32_000);
+    expect(plan.longRunsM[14]).toBeLessThan(plan.longRunsM[13]!);
+  });
+
+  it("does not take bigger steps when the race is near, and says what that means", () => {
+    const plan = longRunTargets(phases("build build build build taper taper race"), { longest30DaysM: 16_000, raceDistanceM: 42_195 })!;
+    expect(plan.peakM).toBeLessThan(25_000);
+    expect(plan.notes[0]).toMatch(/short of the 25–35 km.*13 minutes slower.*later race/);
+  });
+
+  it("keeps a runner who already runs long at what the race needs, and gives nothing without a recent run", () => {
+    const plan = longRunTargets(phases("build build race"), { longest30DaysM: 20_000, raceDistanceM: 10_000 })!;
+    expect(plan.longRunsM.slice(0, 2)).toEqual([15_000, 15_000]);
+    expect(plan.notes[0]).toMatch(/already beyond/);
+    expect(longRunTargets(phases("build race"), { longest30DaysM: null, raceDistanceM: 5000 })).toBeNull();
+    expect(longRunTargets(phases("build race"), { longest30DaysM: 10_000, raceDistanceM: 100_000 })).toBeNull();
+  });
+
+  it("tapers a 10 km in race week alone and limits how far weekly running grows", () => {
+    const race = addDays("2026-12-07", 10 * 7 - 1);
+    const targets = planTargets({ from: "2026-12-07", to: race, event: true, ctl: 30, atl: 30, weeklyHours: null, ...runningTargetDefaults(10_000) });
+    expect(targets.weeks.filter((week) => week.phase === "taper")).toHaveLength(0);
+    expect(targets.weeks.at(-1)!.phase).toBe("race");
+    expect(targets.peakWeeklyLoad).toBeLessThanOrEqual(targets.startingWeeklyLoad * 1.5 + 5);
+    const running = runningTargets(targets, { recentWeeklyM: 25_000, longest30DaysM: 8_000, raceDistanceM: 10_000 });
+    // Race week holds the race and a little easy running.
+    expect(running.weeks.at(-1)!.distanceM).toBeGreaterThan(10_000);
+    expect(running.weeks.at(-1)!.distanceM).toBeLessThan(running.weeks.at(-2)!.distanceM!);
   });
 });

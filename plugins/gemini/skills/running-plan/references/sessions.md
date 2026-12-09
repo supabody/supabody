@@ -2,7 +2,7 @@
 
 The main running sessions, written as Supabody steps so they can go straight into `plan_workouts` or `save_workout_template`. Targets are a percentage of the user's threshold speed (`metric: "pace", unit: "percent_threshold"`), so the plan stays right when thresholds change; give an effort description with each. The percentages are coaching practice (D), not research findings: adjust them to how the runner feels, and prefer effort in heat and on hills.
 
-Threshold speed is about the pace a runner can hold for an hour. If `get_athlete_settings` has no threshold pace, offer to set one from `get_best_efforts` or a recent race, or use heart-rate zones or RPE targets instead (`metric: "rpe"`, 1–10).
+Threshold speed is about the pace a runner can hold for an hour. `get_running_base` returns it (`paces`), or suggests one from recent 5 and 10 km bests, with each band below as minutes per kilometre for telling the user. If there is none, ask for a recent race time, or use heart-rate zones or RPE targets instead (`metric: "rpe"`, 1–10).
 
 | Session | Pace, % of threshold speed | Effort | Counts as hard |
 |---|---|---|---|

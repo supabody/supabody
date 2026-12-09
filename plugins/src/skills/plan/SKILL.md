@@ -12,7 +12,7 @@ Follow the coach skill for how to read Supabody. For a running race or running g
 3. Ask what you do not know and cannot read. Which days they can train and for how long goes in `set_availability` (`get_overview` shows it when set); equipment, injuries and what they enjoy go in `save_note`.
 4. `list_plans` and `list_planned_workouts` for the coming weeks, so you build on what exists.
 
-For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` and `get_running_base` give an `estimatedRangeS` (fast and slow end) from their recent best efforts and weekly running; use it to set realistic paces and to check that a target time is within reach. Weekly targets for a running goal also carry a running distance.
+For a plan towards a goal, call `generate_plan_targets`: it gives a load and rough hours for each week, starting from what the user does now, with a lighter week every fourth week and a taper into the event, within the hours they have. For running goals, `list_goals` and `get_running_base` give an `estimatedRangeS` (fast and slow end) from their recent best efforts and weekly running; use it to set realistic paces and to check that a target time is within reach. Weekly targets for a running race also carry a running distance and the week's long run (`longRunM`), grown in safe steps; follow the running-plan skill for those.
 
 Propose first, in plain words: the shape of the coming weeks (from the targets) and next week day by day. Write it only after the user agrees.
 

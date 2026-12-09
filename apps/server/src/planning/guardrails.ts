@@ -116,6 +116,8 @@ export interface RaceDay {
   name: string;
   priority: "A" | "B" | "C" | null;
   sport: string | null;
+  /** Race distance in metres, when known: 5 and 10 km races taper in race week only. */
+  distanceM?: number | null;
 }
 
 export interface GuardrailInput {
@@ -238,23 +240,28 @@ export function checkPlan(input: GuardrailInput): GuardrailResult {
     }
     sinceLighter++;
     peak = Math.max(peak, week.load);
-    if (sinceLighter === 5) flags.push({ code: "no_lighter_week", level: "note", weekStart: week.weekStart, source: "practice", message: `Five weeks in a row up to the week of ${week.weekStart} without a lighter week. A lighter week every 3–5 weeks is common practice.` });
+    if (sinceLighter === 5) flags.push({ code: "no_lighter_week", level: "note", weekStart: week.weekStart, source: "practice", message: `Five weeks in a row up to the week of ${week.weekStart} without a lighter week. A lighter week every fourth week is common practice.` });
   }
 
   // 5. Taper before an A race that the checked weeks lead up to.
   for (const race of input.races) {
     if (race.priority !== "A" || (race.sport && !isRun(race.sport))) continue;
-    const lastTwoFrom = addDays(race.date, -13);
-    const beforeFrom = addDays(race.date, -41);
+    // A 5 or 10 km tapers in race week alone (practice); longer races over about two weeks (Bosquet et al. 2007).
+    const short = race.distanceM !== null && race.distanceM !== undefined && race.distanceM <= 15_000;
+    const taperWeeks = short ? 1 : 2;
+    const taperFrom = addDays(race.date, -(7 * taperWeeks - 1));
+    const beforeFrom = addDays(taperFrom, -28);
     // Completed runs count too: the build weeks may be behind the user already.
     const sum = (from: string, to: string) => runs.filter((run) => run.date >= from && run.date < to).reduce((total, run) => total + run.distanceM, 0);
-    if (workouts[0]!.date > lastTwoFrom || workouts.at(-1)!.date < addDays(race.date, -1)) continue;
-    const taper = sum(lastTwoFrom, race.date) / 2;
-    const build = sum(beforeFrom, lastTwoFrom) / 4;
+    if (workouts[0]!.date > taperFrom || workouts.at(-1)!.date < addDays(race.date, -1)) continue;
+    const taper = sum(taperFrom, race.date) / taperWeeks;
+    const build = sum(beforeFrom, taperFrom) / 4;
     if (build === 0) continue;
     const cut = 1 - taper / build;
-    if (cut < 0.3) flags.push({ code: "taper_missing", level: "warn", date: race.date, source: "bosquet2007", message: `${race.name} on ${race.date}: running in the last two weeks is only ${Math.round(cut * 100)} % below the weeks before. A taper of about two weeks that cuts volume by roughly 40–60 % while keeping some intensity works best.` });
-    else if (cut > 0.75) flags.push({ code: "taper_too_deep", level: "note", date: race.date, source: "bosquet2007", message: `${race.name} on ${race.date}: running in the last two weeks is ${Math.round(cut * 100)} % below the weeks before, more than the 40–60 % that works best. Keep some shorter runs with race-pace parts.` });
+    const period = short ? "race week" : "the last two weeks";
+    const advice = short ? "For a 5 or 10 km, shorter runs in race week with a little race pace are usual." : "A taper of about two weeks that cuts volume by roughly 40–60 % while keeping some intensity works best.";
+    if (cut < (short ? 0.2 : 0.3)) flags.push({ code: "taper_missing", level: "warn", date: race.date, source: short ? "practice" : "bosquet2007", message: `${race.name} on ${race.date}: running in ${period} is only ${Math.round(cut * 100)} % below the weeks before. ${advice}` });
+    else if (cut > 0.75) flags.push({ code: "taper_too_deep", level: "note", date: race.date, source: short ? "practice" : "bosquet2007", message: `${race.name} on ${race.date}: running in ${period} is ${Math.round(cut * 100)} % below the weeks before, more than the 40–60 % that works best. Keep some shorter runs with race-pace parts.` });
   }
 
   // 6. How fast fitness would rise if the plan is followed.

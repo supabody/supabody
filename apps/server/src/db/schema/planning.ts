@@ -43,6 +43,8 @@ export interface PlanWeekTarget {
   hours: number;
   /** Running distance to aim for in metres, for running goals. */
   distanceM?: number | undefined;
+  /** The week's long run in metres, for running goals. */
+  longRunM?: number | undefined;
 }
 
 /** When the user can train: the days of a usual week, how long on each, and the day for the long session. */

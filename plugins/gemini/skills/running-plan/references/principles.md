@@ -12,7 +12,9 @@ The rules for building a running plan, each with the strength of the evidence be
 
 - Keep every planned run within about 10 % of the longest run in the previous 30 days. Runs 10–30 % longer went with 1.6 times the overuse injuries, runs more than twice as long with 2.3 times. Even 10 % is not proven safe: smaller steps are fine. (B; frandsen2025)
 - Raise the longest run at most once a week; do not stack several "new longest" runs in one week. (D; frandsen2025 authors' caution)
-- Weekly distance: there is no validated weekly percentage. The 10 % weekly rule did not prevent injury in a trial. As a guardrail, keep the rise under about 30 % over two weeks, especially for newer runners. (A against the 10 % rule; B, weak, for 30 %; buist2008, nielsen2014)
+- `generate_plan_targets` works out the long run for every week (`longRunM`) under these rules; start from it rather than doing the arithmetic.
+- Weekly distance: there is no validated weekly percentage. The 10 % weekly rule did not prevent injury in a trial, and in the largest cohort week-to-week changes in distance were not linked to injury; the single long run was. For newer runners, keeping the rise under about 30 % over two weeks is a sensible precaution from one exploratory study, not a proven limit. (A against the 10 % rule; B for the single run; weak B for 30 %; buist2008, frandsen2025, nielsen2014)
+- Do not be timid with volume for a healthy runner: more weekly running and longer long runs went with faster half and full marathons, with no link to injury. Build it gradually. (B; fokkema2020)
 - Do not use the acute:chronic workload ratio or its "sweet spot" to approve or block a plan. (C; impellizzeri2020, impellizzeri2021)
 - A runner with no run in the last 30 days has no baseline: start well below their former level (see `special-cases.md`).
 
@@ -28,18 +30,19 @@ The rules for building a running plan, each with the strength of the evidence be
 - One or two harder sessions a week for most runners; up to three for experienced runners who run five or more days. Count a long run with marathon-pace or fast-finish parts as a hard session. Never put hard sessions on consecutive days. (D; casado2022)
 - Pyramidal (threshold and tempo work plus some intervals) and polarised (mostly easy plus intervals) both work; neither is proven better for recreational runners, and recreational runners may respond slightly better to pyramidal. For the marathon, lean pyramidal: marathon-pace and threshold work is specific to the race. (A; rosenblat2025, oliveira2024, munoz2014, festa2020)
 - Pair every pace or heart-rate target with an effort description, and let effort win in heat, on hills or on bad days. (C/D; foster2001, haddad2017)
+- Targets need a threshold pace. `get_running_base` returns the one on record, or suggests one from recent bests, with the pace per kilometre for each session type; confirm a suggestion with the user and save it (`set_athlete_settings`) before writing targets.
 
 ## Structure
 
 - Phases: base (mostly easy), build (threshold and race-specific work), peak, taper. Conventional, not tested. (D/C; casado2022)
-- A lighter week every 3–4 weeks with about 20–30 % less volume, moved to fit the user's life. (D)
+- A lighter week every fourth week (every third for runners who need more recovery) with about 25–35 % less volume, moved to fit the user's life. `check_planned_workouts` notes five weeks without one. (D)
 - Block periodisation is not shown to be better for recreational runners. (A, low quality; molmen2019)
 - Plan length: work it out backwards from the current and target long run under the 10 % rule, plus lighter weeks and the taper. From a 16 km longest run to 32 km takes at least eight increases, so about 12–14 weeks at minimum. If the race is sooner, say so and offer a shorter target long run, a less ambitious goal or a later race. (Derived from B and A rules)
 
 ## Taper
 
-- Marathon: 2–3 weeks, cutting volume progressively until the final week is about 40–60 % below the peak. Keep the number of runs and some race-pace or faster running; do not let weekly distance rise again once the taper has started. A strict 3-week taper went with finishing about 5.5 minutes (2.6 %) faster. (A/B; bosquet2007, wang2023, smyth2021)
-- Half marathon 1–2 weeks; 10 km and 5 km about 1 week. (D, extrapolated)
+- Marathon: 3 weeks counting race week, cutting volume progressively until the final week is about 40–60 % below the peak. Keep the number of runs and some race-pace or faster running; do not let weekly distance rise again once the taper has started. A strict 3-week taper went with finishing about 5.5 minutes (2.6 %) faster. (A/B; bosquet2007, wang2023, smyth2021)
+- Half marathon 2 weeks counting race week; 10 km and 5 km race week only. (D, extrapolated)
 - No long complete rest before a race. (A)
 
 ## Strength

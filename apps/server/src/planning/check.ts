@@ -103,7 +103,7 @@ export async function checkPlanned(db: Db, userId: string, today: string, option
     workouts: inRange,
     history,
     availability: await readAvailability(db, userId),
-    races: races.map((goal) => ({ date: goal.date!, name: goal.name, priority: goal.priority, sport: goal.sport })),
+    races: races.map((goal) => ({ date: goal.date!, name: goal.name, priority: goal.priority, sport: goal.sport, distanceM: goal.distanceM })),
     start: { date: today, ...fitness },
     doneStress: otherStress,
   });
