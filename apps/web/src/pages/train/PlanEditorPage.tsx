@@ -1,4 +1,4 @@
-import { DEFAULT_REST_S, type PrescribedExercise, type PrescribedSet, type StrengthPrescription, strengthPrescriptionSchema } from "@supabody/shared";
+import { loadLabel, DEFAULT_REST_S, type PrescribedExercise, type PrescribedSet, type StrengthPrescription, strengthPrescriptionSchema } from "@supabody/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Link2, Plus, Repeat, Star, Trash2, X } from "lucide-react";
@@ -13,6 +13,7 @@ import { dateLabel } from "../../format.js";
 import { planApi } from "../../plan-api.js";
 import { type ExerciseHit, type Favourite, strengthApi } from "../../strength-api.js";
 import { LoadError, Loading } from "../parts.js";
+import { CurrentProgramCard } from "./ProgramPages.js";
 import { ExerciseList, problem, useRefreshPlan } from "./StrengthDay.js";
 import { ExercisePicker, SupersetBadge, type Weight, fieldsOf, muscleGroupName, supersetLabels, useWeight } from "./strength-parts.js";
 
@@ -52,7 +53,13 @@ function SetEditor({ exercise, set, index, weight, onChange, onRemove }: { exerc
       <span className="w-6 shrink-0 pb-2 text-center font-mono text-sm text-muted-foreground">{set.setType === "warm_up" ? "W" : index + 1}</span>
       {fields.includes("reps") && <NumberField label="reps" value={set.reps} onChange={(reps) => onChange(without(set, "reps", reps))} />}
       {fields.includes("weight") && (
-        <NumberField label={weight.unit} decimals value={set.weightKg === undefined ? undefined : weight.fromKg(set.weightKg)} onChange={(value) => onChange(without(set, "weightKg", value === undefined ? undefined : weight.toKg(value)))} />
+        <NumberField
+          label={set.load ? `${weight.unit} · ${loadLabel(set.load)}` : weight.unit}
+          decimals
+          value={set.weightKg === undefined ? undefined : weight.fromKg(set.weightKg)}
+          // A weight typed by hand replaces the percent of max it came from.
+          onChange={(value) => onChange(without(without(set, "load", undefined), "weightKg", value === undefined ? undefined : weight.toKg(value)))}
+        />
       )}
       {fields.includes("duration") && <NumberField label="sec" value={set.durationS} onChange={(durationS) => onChange(without(set, "durationS", durationS))} />}
       {fields.includes("distance") && <NumberField label="m" value={set.distanceM} onChange={(distanceM) => onChange(without(set, "distanceM", distanceM))} />}
@@ -336,6 +343,7 @@ export function NewStrengthDayPage() {
 export function TrainHomePage() {
   const navigate = useNavigate();
   const active = useQuery({ queryKey: ["strength-session"], queryFn: strengthApi.active });
+  const programs = useQuery({ queryKey: ["programs"], queryFn: strengthApi.programs });
   const favourites = useQuery({ queryKey: ["favourites"], queryFn: strengthApi.favourites });
   const start = useMutation({
     mutationFn: (from: { templateId?: string; name?: string }) => strengthApi.start(from),
@@ -364,6 +372,24 @@ export function TrainHomePage() {
         </p>
       )}
       {start.isError && <p role="alert">{problem(start.error)}</p>}
+      {programs.data?.current ? (
+        <CurrentProgramCard current={programs.data.current} />
+      ) : (
+        <section className="card" aria-label="Programs">
+          <h2>Follow a program</h2>
+          <p className="hint">Ready-made plans for three or four days a week, with weights from your maxes.</p>
+          <Button asChild variant="outline">
+            <Link to="/train/programs">See programs</Link>
+          </Button>
+        </section>
+      )}
+      <nav aria-label="More" className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link to="/train/programs">Programs</Link>
+        <Link to="/train/maxes">Maxes</Link>
+        <Link to="/progress" hash="muscles">
+          Muscles worked
+        </Link>
+      </nav>
       <section className="card" aria-label="Saved workouts">
         <h2>Saved workouts</h2>
         {favourites.data?.favourites.length ? (

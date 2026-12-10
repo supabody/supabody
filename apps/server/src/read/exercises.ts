@@ -32,7 +32,7 @@ export async function recentExercises(db: Db, userId: string, today: string): Pr
   return out;
 }
 
-function exactLibraryMatch(name: string): LibraryExercise | undefined {
+export function exactLibraryMatch(name: string): LibraryExercise | undefined {
   const [top] = searchLibrary(name, 1);
   return top && top.score === 1 ? top.exercise : undefined;
 }

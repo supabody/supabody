@@ -27,6 +27,14 @@ export const prescribedSetSchema = z
       })
       .optional()
       .describe("Effort target for the set."),
+    load: z
+      .object({
+        percent: z.number().min(20).max(120).describe("Percent of the max, e.g. 75."),
+        basis: z.enum(["oneRepMax", "trainingMax"]).describe("trainingMax: a share of the one-rep max (90% unless the user set another)."),
+        exerciseId: z.string().min(1).max(120).optional().describe("Whose max to use, when not this exercise's own (e.g. a pause squat from the back squat max)."),
+      })
+      .optional()
+      .describe("Weight as a percent of the user's max for the exercise (update_max). Supabody works out weightKg, rounded to the user's weight step, and updates it when the max changes. Without a max on record the set keeps weightKg as given (or none)."),
   })
   .refine((set) => set.reps !== undefined || set.amrap || set.durationS !== undefined || set.distanceM !== undefined, "Each set needs reps, amrap, durationS or distanceM")
   .refine((set) => set.repsMax === undefined || (set.reps !== undefined && set.repsMax >= set.reps), "repsMax needs reps and must not be below it")
@@ -41,7 +49,7 @@ export const prescribedExerciseSchema = z.object({
     .optional()
     .describe("Library id from search_exercises. For an exercise not in the library, leave out (or use its name in snake_case); the name is kept as the user's own exercise."),
   name: z.string().min(1).max(120).describe("Plain exercise name shown to the user. Cues go in note."),
-  note: z.string().min(1).max(300).optional().describe("A short coaching cue, e.g. \"Chest up, 3 s down\"."),
+  note: z.string().min(1).max(300).optional().describe("A short form cue, e.g. \"Chest up, 3 s down\"."),
   supersetGroup: z
     .string()
     .regex(/^[A-Za-z]{1,3}$/, "Use a letter, e.g. A")

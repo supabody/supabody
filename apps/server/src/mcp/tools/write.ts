@@ -1,3 +1,5 @@
+import { revertMax } from "../../strength/maxes.js";
+import { revertProgram } from "../../strength/programs.js";
 import { randomUUID } from "node:crypto";
 import { type ConsentCategory, type MetricCode, SPORTS, SUB_SPORTS, WELLBEING_SCALES, metricByCode, metricById } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -554,6 +556,10 @@ async function revert(ctx: ToolContext, change: typeof auditLog.$inferSelect): P
     }
     case "strength":
       return revertStrength(ctx, change);
+    case "lifter_max":
+      return revertMax(ctx, change);
+    case "program_enrollment":
+      return revertProgram(ctx, change);
     case "source_priority":
       return writeRanks(ctx, before as Record<string, number>);
     default:

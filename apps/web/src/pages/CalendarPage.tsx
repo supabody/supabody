@@ -5,6 +5,7 @@ import { dateLabel, distance, hoursMinutes, sportName } from "../format.js";
 import { addDays, useUnits } from "../hooks.js";
 import { planApi } from "../plan-api.js";
 import { LoadError, Loading } from "./parts.js";
+import { useDayDrag } from "./train/day-drag.js";
 import { complianceText, goalText, mondayOf, totalsText } from "./plan-parts.js";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -31,6 +32,8 @@ export function PlanCalendar() {
   const from = view === "month" ? mondayOf(monthStart(anchor)) : mondayOf(anchor);
   const to = view === "month" ? addDays(mondayOf(addDays(shiftMonth(anchor, 1), -1)), 6) : addDays(from, 6);
   const calendar = useQuery({ queryKey: ["plan", "calendar", from, to], queryFn: () => planApi.calendar(from, to), placeholderData: keepPreviousData });
+  const serverToday = calendar.data?.today ?? deviceToday();
+  const drag = useDayDrag((date) => date >= serverToday);
 
   if (calendar.isPending) return <Loading />;
   if (calendar.isError) return <LoadError what="your calendar" />;
@@ -83,7 +86,12 @@ export function PlanCalendar() {
           const blank = dayGoals.length + dayPlanned.length + dayExtra.length === 0;
           const outside = view === "month" && date.slice(0, 7) !== anchor.slice(0, 7);
           return (
-            <section key={date} className={`cal-day${date === today ? " today" : ""}${blank ? " blank" : ""}${outside ? " outside" : ""}`} aria-label={dateLabel(date)}>
+            <section
+              key={date}
+              className={`cal-day${date === today ? " today" : ""}${blank ? " blank" : ""}${outside ? " outside" : ""}${drag.over === date && drag.dragging?.date !== date ? " drop-over" : ""}`}
+              aria-label={dateLabel(date)}
+              {...(date >= today ? drag.target(date) : {})}
+            >
               <div className="cal-date">
                 <span className="weekday">{WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]} </span>
                 {dateLabel(date, "short")}
@@ -96,7 +104,13 @@ export function PlanCalendar() {
                 </Link>
               ))}
               {dayPlanned.map((workout) => (
-                <Link key={workout.id} to="/plan/workouts/$id" params={{ id: workout.id }} className={`cal-item ${workout.status}`}>
+                <Link
+                  key={workout.id}
+                  to="/plan/workouts/$id"
+                  params={{ id: workout.id }}
+                  className={`cal-item ${workout.status}${drag.dragging?.id === workout.id ? " dragging" : ""}`}
+                  {...(workout.subSport === "strength_training" && workout.status === "planned" && date >= today ? { ...drag.handle({ id: workout.id, version: workout.version, date, name: workout.name }), title: "Drag to another day to move it" } : {})}
+                >
                   <strong>{workout.name}</strong>
                   <span className="hint">
                     {workout.timeOfDay ? `${workout.timeOfDay} · ` : ""}
@@ -116,6 +130,13 @@ export function PlanCalendar() {
           );
         })}
       </div>
+      {drag.status && (
+        <p className="hint" role={drag.error ? "alert" : "status"}>
+          {drag.status}
+        </p>
+      )}
+      {drag.ghost}
+      <p className="hint small">Strength workouts still to come can be dragged to another day.</p>
       <ul className="cal-key" aria-label="Key">
         <li>
           <span className="cal-item planned" /> Planned

@@ -335,6 +335,7 @@ describe("strength training", () => {
     // The web app's summary: per exercise, the first, latest and best estimated one-rep max.
     const web = await json(await api("/api/data/training/strength?from=2026-11-01&to=2026-11-30"));
     expect(web.exercises[0]).toEqual({
+      key: "Back squat",
       name: "Back squat",
       sessions: 2,
       lastDate: "2026-11-17",

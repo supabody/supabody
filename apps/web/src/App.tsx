@@ -17,6 +17,7 @@ import { PlanPage } from "./pages/PlanPage.js";
 import { PlannedWorkoutPage } from "./pages/PlannedWorkoutPage.js";
 import { CreditsPage } from "./pages/CreditsPage.js";
 import { NewStrengthDayPage, PlanEditorPage, TrainHomePage } from "./pages/train/PlanEditorPage.js";
+import { MaxesPage, ProgramPage, ProgramsPage } from "./pages/train/ProgramPages.js";
 import { TrainPage } from "./pages/train/TrainPage.js";
 import { PrivacyPage } from "./pages/PrivacyPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
@@ -108,6 +109,9 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/plan/workouts/$id/edit", component: PlanEditorPage }),
   createRoute({ getParentRoute, path: "/plan/new", component: NewStrengthDayPage, validateSearch: (search: Record<string, unknown>) => ({ date: typeof search.date === "string" ? search.date : undefined }) }),
   createRoute({ getParentRoute, path: "/train", component: TrainHomePage }),
+  createRoute({ getParentRoute, path: "/train/programs", component: ProgramsPage }),
+  createRoute({ getParentRoute, path: "/train/programs/$id", component: ProgramPage }),
+  createRoute({ getParentRoute, path: "/train/maxes", component: MaxesPage }),
   createRoute({ getParentRoute, path: "/train/$sessionId", component: TrainPage }),
   createRoute({ getParentRoute, path: "/credits", component: CreditsPage }),
   createRoute({ getParentRoute, path: "/progress", component: ProgressPage }),

@@ -120,6 +120,13 @@
       "when": 1796813676456,
       "tag": "0016_square_loa",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796890599981,
+      "tag": "0017_yummy_scarlet_witch",
+      "breakpoints": true
     }
   ]
 }

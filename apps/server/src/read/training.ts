@@ -12,7 +12,7 @@ import { DEFAULT_TREND_OPTIONS, type TrendOptions, trendOn, trendSeries } from "
 import { getDailyMetrics, getSleep } from "./health.js";
 
 /** Workouts that count: the user's own, not deleted, and not a lower-ranked copy of another. */
-const countedWorkouts = (userId: string, from: string, to: string, sport?: string) =>
+export const countedWorkouts = (userId: string, from: string, to: string, sport?: string) =>
   and(
     eq(events.userId, userId),
     eq(events.category, "workout"),

@@ -52,6 +52,8 @@ export function trainingRoutes(db: Db) {
         const progress = await getStrengthProgress(db, userId, { exercise: exercise.canonicalExerciseId ?? exercise.name, from, to });
         const estimated = progress.sessions.filter((session) => session.estimatedOneRepMaxKg !== null);
         exercises.push({
+          // What /api/strength/exercises/:id/progress takes to chart it.
+          key: exercise.canonicalExerciseId ?? exercise.name,
           name: exercise.name,
           sessions: exercise.sessions,
           lastDate: exercise.lastDate,

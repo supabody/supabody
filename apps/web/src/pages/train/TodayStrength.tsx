@@ -8,6 +8,7 @@ import { addDays } from "../../hooks.js";
 import { type PlannedWorkout, planApi } from "../../plan-api.js";
 import { strengthApi } from "../../strength-api.js";
 import { SOURCE, problem, useRefreshPlan } from "./StrengthDay.js";
+import { useDayDrag } from "./day-drag.js";
 import { setsLine, supersetLabels, useWeight } from "./strength-parts.js";
 
 export const isStrength = (workout: Pick<PlannedWorkout, "subSport">) => workout.subSport === "strength_training";
@@ -76,7 +77,7 @@ export function StrengthTodayCard({ workout }: { workout: PlannedWorkout }) {
       )}
       {detail?.description && (
         <details>
-          <summary className="cursor-pointer text-sm">Coach’s note</summary>
+          <summary className="cursor-pointer text-sm">Form cue</summary>
           <p className="small m-0 mt-1">{detail.description}</p>
         </details>
       )}
@@ -122,6 +123,7 @@ export function WeekStrip({ today }: { today: string }) {
   const monday = mondayOf(today);
   const sunday = addDays(monday, 6);
   const calendar = useQuery({ queryKey: ["calendar", monday, sunday], queryFn: () => planApi.calendar(monday, sunday) }).data;
+  const drag = useDayDrag((date) => date >= today);
   if (!calendar) return null;
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const count = (status: PlannedWorkout["status"]) => calendar.planned.filter((workout) => workout.status === status).length;
@@ -142,11 +144,18 @@ export function WeekStrip({ today }: { today: string }) {
               {first && isStrength(first) ? <Dumbbell aria-hidden className="size-3" /> : <span className="h-3" />}
             </>
           );
-          const cls = cn("m-0 flex flex-col items-center gap-0.5 rounded-md border px-0.5 py-1 text-center text-sm no-underline text-foreground", tone);
+          const movable = first && isStrength(first) && first.status === "planned" && date >= today;
+          const cls = cn(
+            "m-0 flex flex-col items-center gap-0.5 rounded-md border px-0.5 py-1 text-center text-sm no-underline text-foreground",
+            tone,
+            movable && "cursor-grab",
+            drag.dragging?.id === first?.id && "opacity-40",
+            drag.over === date && drag.dragging?.date !== date && "ring-2 ring-[var(--accent)]",
+          );
           return (
-            <div key={date}>
+            <div key={date} {...(date >= today ? drag.target(date) : {})}>
               {first ? (
-                <Link to="/plan/workouts/$id" params={{ id: first.id }} className={cls} aria-label={label}>
+                <Link to="/plan/workouts/$id" params={{ id: first.id }} className={cls} aria-label={movable ? `${label}. Drag to another day to move it` : label} {...(movable ? drag.handle({ id: first.id, version: first.version, date, name: first.name }) : {})}>
                   {content}
                 </Link>
               ) : date >= today ? (
@@ -163,6 +172,42 @@ export function WeekStrip({ today }: { today: string }) {
         })}
       </div>
       {summary && <p className="hint small m-0 mt-1">This week: {summary}</p>}
+      {drag.status && (
+        <p className="hint small m-0 mt-1" role={drag.error ? "alert" : "status"}>
+          {drag.status}
+        </p>
+      )}
+      {drag.ghost}
     </div>
+  );
+}
+
+/**
+ * Today's line about strength programs: the one the user follows, or the ready-made ones to
+ * choose from. Links only, not a list: list items here would count as items of "Today's plan".
+ */
+export function ProgramsLine() {
+  const data = useQuery({ queryKey: ["programs"], queryFn: strengthApi.programs }).data;
+  if (!data) return null;
+  if (data.current)
+    return (
+      <p className="hint small m-0" aria-label="Your program">
+        Program: <Link to="/train/programs">{data.current.name}</Link>, week {data.current.week} of {data.current.weeks}
+        {data.current.next ? <> · next {data.current.next.name}</> : null}.
+      </p>
+    );
+  return (
+    <p className="hint small m-0" aria-label="Strength programs">
+      Follow a strength program:{" "}
+      {data.programs.map((program, index) => (
+        <span key={program.id}>
+          {index > 0 && " · "}
+          <Link to="/train/programs/$id" params={{ id: program.id }}>
+            {program.name}
+          </Link>
+        </span>
+      ))}
+      .
+    </p>
   );
 }

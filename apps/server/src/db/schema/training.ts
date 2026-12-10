@@ -1,6 +1,6 @@
 import type { SessionState } from "@supabody/shared";
 import { sql } from "drizzle-orm";
-import { doublePrecision, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { events } from "./data.js";
 import { plannedWorkouts } from "./planning.js";
@@ -107,4 +107,27 @@ export const strengthSessions = pgTable(
     // One workout in progress at a time.
     uniqueIndex("strength_sessions_active_uq").on(t.userId).where(sql`${t.status} = 'in_progress'`),
   ],
+);
+
+/**
+ * The one-repetition maximum the user works from for an exercise, from a date on, and the share
+ * of it used as the training max. Planned sets with a load take their weight from the max in force
+ * on their day. Like athlete_settings, the latest row on or before a date applies.
+ */
+export const lifterMaxes = pgTable(
+  "lifter_maxes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userRef(),
+    /** Library id, or the user's own snake_case id. */
+    exerciseId: text("exercise_id").notNull(),
+    effectiveFrom: date("effective_from", { mode: "string" }).notNull(),
+    oneRepMaxKg: doublePrecision("one_rep_max_kg").notNull(),
+    trainingMaxPct: doublePrecision("training_max_pct").notNull().default(90),
+    /** Who set it: the assistant, the web app, or a test the user did. */
+    source: text("source", { enum: ["assistant", "web"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("lifter_maxes_user_exercise_date_uq").on(t.userId, t.exerciseId, t.effectiveFrom)],
 );

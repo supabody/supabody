@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { StepTarget, StrengthPrescription, WorkoutStep } from "@supabody/shared";
 import { boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
@@ -182,6 +183,31 @@ export const workoutTemplateSteps = pgTable(
   (t) => [uniqueIndex("workout_template_steps_order_uq").on(t.blockId, t.index)],
 );
 
+/**
+ * A ready-made strength program the user follows (packages/shared/src/programs.ts). Its sessions
+ * are written as planned workouts (source "program") a few weeks ahead; the hourly job keeps
+ * the window moving and never puts a session on a day that already has a strength workout.
+ */
+export const programEnrollments = pgTable(
+  "program_enrollments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userRef(),
+    programId: text("program_id").notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    /** ISO weekdays, 1 = Monday … 7 = Sunday, one per session of a week. */
+    weekdays: smallint("weekdays").array().notNull(),
+    status: text("status", { enum: ["active", "stopped", "finished"] }).notNull().default("active"),
+    stoppedAt: tz("stopped_at"),
+    createdAt: tz("created_at").notNull().defaultNow(),
+    updatedAt: tz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("program_enrollments_user_idx").on(t.userId, t.status),
+    uniqueIndex("program_enrollments_active_uq").on(t.userId).where(sql`${t.status} = 'active'`),
+  ],
+);
+
 /** A workout scheduled on a local date: a template, or just a description. */
 export const plannedWorkouts = pgTable(
   "planned_workouts",
@@ -214,10 +240,17 @@ export const plannedWorkouts = pgTable(
     userModified: boolean("user_modified").notNull().default(false),
     /** Goes up with every change to what the workout is, when and its status; edits name the version they read. */
     version: integer("version").notNull().default(1),
+    /** The program and session (0-based) this day was written from. */
+    programEnrollmentId: uuid("program_enrollment_id").references(() => programEnrollments.id, { onDelete: "set null" }),
+    programSession: smallint("program_session"),
     createdAt: tz("created_at").notNull().defaultNow(),
     updatedAt: tz("updated_at").notNull().defaultNow(),
   },
-  (t) => [index("planned_workouts_user_date_idx").on(t.userId, t.scheduledDate), index("planned_workouts_event_idx").on(t.completedEventId)],
+  (t) => [
+    index("planned_workouts_user_date_idx").on(t.userId, t.scheduledDate),
+    index("planned_workouts_event_idx").on(t.completedEventId),
+    uniqueIndex("planned_workouts_program_session_uq").on(t.programEnrollmentId, t.programSession),
+  ],
 );
 
 /**

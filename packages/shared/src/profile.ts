@@ -36,6 +36,8 @@ export const profileSchema = z.object({
   weightUnit: weightUnitSchema.nullable(),
   /** Unit for tape measurements of the body; null follows unitSystem. */
   lengthUnit: lengthUnitSchema.nullable(),
+  /** Smallest weight change for planned strength sets, in kg (2.5, or 5 lb = 2.268); null = that default for the weight unit. */
+  weightStepKg: z.number().min(0.1).max(25).nullable(),
   /** Off by default: alcohol is stored either way, and shown only when this is on. */
   alcoholTracking: z.boolean(),
   /** Which standard drink to show beside grams: US standard drinks (14 g) or UK units (10 ml of pure alcohol). */
@@ -62,8 +64,14 @@ export const defaultProfile: Profile = {
   unitSystem: "metric",
   weightUnit: null,
   lengthUnit: null,
+  weightStepKg: null,
   alcoholTracking: false,
   alcoholUnit: "us",
   widgetsEnabled: true,
   widgetsExpanded: false,
 };
+
+/** The unit the user weighs in: their own choice, else by unit system. */
+export function weightUnitOf(profile: Pick<Profile, "weightUnit" | "unitSystem">): "kg" | "lb" {
+  return profile.weightUnit ?? (profile.unitSystem === "imperial" ? "lb" : "kg");
+}

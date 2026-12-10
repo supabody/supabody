@@ -284,8 +284,22 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   unchanged. Older reps-step plans are read back as a prescription. Planned workouts carry
   `source`, `user_modified` and `version`: assistants pass `expectedVersion`, and days the user
   changed in the app are protected unless `overrideUserModified`. New tools: `skip_planned_workout`,
-  `move_planned_workout`. Percent-of-max loads wait for lifter maxes (step 4); a user's own
-  exercises live in the prescriptions and logged workouts, with no table of their own yet.
+  `move_planned_workout`. A user's own exercises live in the prescriptions and logged workouts,
+  with no table of their own yet.
+- **Gym mode** (step 3, 2026-12-09): `/train` and the planned-workout pages run, edit, skip and
+  move strength days in the web app; drag a planned strength day to another day on the Plan
+  calendar or the Today week strip (pointer events: a mouse drags at once, a finger after a short
+  hold). MCP `get_active_session` shows the workout in progress.
+- **Maxes, progress, muscles, programs** (step 4, 2026-12-10): `lifter_maxes` (one-rep max and
+  training-max percent per exercise, from a date) with `update_max`. Planned sets may give `load`
+  as a percent of a max: the weight is computed when the day is written, when a session starts, and
+  again for days still to come whenever a max or the weight step (`profiles.weight_step_kg`)
+  changes. `get_strength_summary` counts work sets per muscle (1 for primary, 0.5 for secondary),
+  and the Progress page draws them on our own front/back figure. Programs are code, not JSON
+  (`packages/shared/src/programs.ts`, our own write-ups of public schemes): `program_enrollments`
+  plus `planned_workouts.program_enrollment_id`/`program_session`, scheduled six weeks ahead by
+  the hourly job. A session never replaces a day that already has a strength workout. Reminders
+  are not built (web push needs a service worker).
 - **Hosting:** supabody.app runs this code; its deployment configuration lives in a separate
   private repository. Self-hosters use plain Compose with the one-command `docker/setup.sh`; see
   [self-hosting.md](self-hosting.md).

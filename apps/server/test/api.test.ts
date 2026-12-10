@@ -77,6 +77,7 @@ describe("signed-in user", () => {
       unitSystem: "imperial",
       weightUnit: null,
       lengthUnit: null,
+      weightStepKg: null,
       alcoholTracking: false,
       alcoholUnit: "us",
       widgetsEnabled: true,

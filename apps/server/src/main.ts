@@ -1,3 +1,4 @@
+import { scheduleActivePrograms } from "./strength/programs.js";
 import { serve } from "@hono/node-server";
 import { removeStaleExportFolders } from "./api/export-guard.js";
 import { createChunkedUploads } from "./ingest/chunked-upload.js";
@@ -43,6 +44,7 @@ const jobs = await startJobs({
   housekeeping: { rawPayloadRetentionDays: config.rawPayloadRetentionDays },
   hourly: [
     ["settling past planned workouts", () => markMissedPlanned(db)],
+    ["scheduling strength programs", () => scheduleActivePrograms(db, planning)],
     ["queueing planned-workout pushes", () => planning.syncAllPushes()],
   ],
 });

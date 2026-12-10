@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@tanstack/react-router";
 import { type StrengthExercise, type StrengthSet, api } from "../api.js";
 import { type Units, dateLabel, duration, weightUnit, weightValue } from "../format.js";
 import { useWeightUnits } from "../hooks.js";
+import { ExerciseProgressChart } from "./train/progress-parts.js";
 
 const SET_TYPE: Record<StrengthSet["setType"], string> = { warm_up: "Warm-up", normal: "", drop: "Drop set", failure: "To failure" };
 
@@ -77,6 +80,7 @@ export function StrengthSection({ exercises }: { exercises: StrengthExercise[] }
  */
 export function StrengthProgressSection() {
   const units = useWeightUnits();
+  const [open, setOpen] = useState<{ key: string; name: string } | null>(null);
   const data = useQuery({ queryKey: ["strength-progress"], queryFn: api.strength }).data;
   if (!data || data.exercises.length === 0) return null;
   const kg = (value: number) => `${weightValue(value, units).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${weightUnit(units)}`;
@@ -99,7 +103,9 @@ export function StrengthProgressSection() {
             {data.exercises.map((exercise) => (
               <tr key={exercise.name}>
                 <td>
-                  {exercise.name}
+                  <button type="button" className="link text-left" onClick={() => setOpen(exercise)}>
+                    {exercise.name}
+                  </button>
                   <div className="hint small">last {dateLabel(exercise.lastDate, "short")}</div>
                 </td>
                 <td className="num">{exercise.sessions}</td>
@@ -119,6 +125,15 @@ export function StrengthProgressSection() {
           </tbody>
         </table>
       </div>
+      <Sheet open={Boolean(open)} onOpenChange={(value) => !value && setOpen(null)}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{open?.name}</SheetTitle>
+            <SheetDescription>Each workout's estimated one-rep max and heaviest set over the last year.</SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pb-6">{open && <ExerciseProgressChart exercise={open.key} />}</div>
+        </SheetContent>
+      </Sheet>
     </section>
   );
 }

@@ -19,6 +19,7 @@ export async function readProfile(db: Db, userId: string): Promise<Profile> {
     unitSystem: row.unitSystem,
     weightUnit: row.weightUnit,
     lengthUnit: row.lengthUnit,
+    weightStepKg: row.weightStepKg,
     alcoholTracking: row.alcoholTracking,
     alcoholUnit: row.alcoholUnit,
     widgetsEnabled: row.widgetsEnabled,

@@ -1,3 +1,4 @@
+import { listMaxes, stepOf } from "../../strength/maxes.js";
 import { CLINICAL_METRIC_CODES, METRIC_TYPES, SPORTS, metricByCode } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
@@ -267,10 +268,16 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
       "Returns the user's thresholds in force today (FTP, threshold and maximum heart rate, resting heart rate, threshold pace), the heart-rate and power zones derived from them, " +
       "and the history of earlier values. A null threshold means it is unknown; training stress cannot be computed without FTP or threshold heart rate. " +
       "suggestions lists thresholds that the user's own workouts of the last 90 days show to be out of date (only increases), each with the reason and the workout behind it. " +
-      "Explain a suggestion in plain words and apply it with set_athlete_settings only after the user agrees.",
+      "Explain a suggestion in plain words and apply it with set_athlete_settings only after the user agrees. " +
+      "strengthMaxes lists the user's lifter maxes (one-rep max, training max, history, and the best estimate from their own sets in the last 180 days); set them with update_max. weightStepKg is the step planned weights are rounded to.",
     access: "read",
     input: {},
-    run: async () => ({ ...(await getAthleteSettings(db, userId, ctx.today)), suggestions: await getThresholdSuggestions(db, userId, ctx.today) }),
+    run: async () => ({
+      ...(await getAthleteSettings(db, userId, ctx.today)),
+      suggestions: await getThresholdSuggestions(db, userId, ctx.today),
+      strengthMaxes: await listMaxes(db, userId, ctx.today),
+      weightStepKg: Math.round(stepOf(ctx) * 1000) / 1000,
+    }),
   });
 
   defineTool(server, ctx, z, {

@@ -1,4 +1,4 @@
-import { boolean, date, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 
 /** Static user data: the only data editable from the web and mobile apps. */
@@ -17,6 +17,8 @@ export const profiles = pgTable("profiles", {
   /** Units for body weight and tape measurements; null follows unitSystem. */
   weightUnit: text("weight_unit", { enum: ["kg", "lb"] }),
   lengthUnit: text("length_unit", { enum: ["cm", "in"] }),
+  /** Smallest weight change for planned strength sets, in kg; null = 2.5 kg, or 5 lb for those who weigh in pounds. */
+  weightStepKg: doublePrecision("weight_step_kg"),
   /** Alcohol is stored either way; this only decides whether it is shown. */
   alcoholTracking: boolean("alcohol_tracking").notNull().default(false),
   alcoholUnit: text("alcohol_unit", { enum: ["us", "uk"] }).notNull().default("us"),

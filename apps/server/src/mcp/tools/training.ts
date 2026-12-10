@@ -87,15 +87,24 @@ export function registerTrainingReadTools(server: McpServer, ctx: ToolContext): 
     description:
       "Shows how one strength exercise has developed. Per workout: the best set, the estimated one-repetition maximum (Epley formula: weight × (1 + reps / 30), from sets of 1 to 12 repetitions with an external load), " +
       "the volume (weight × repetitions over work sets), total and maximum repetitions, and the longest timed set. Warm-up sets are left out. Weights are in kilograms. " +
-      "Call it without an exercise to list the exercises the user has logged, with the name or id to pass. Defaults to the last 180 days.",
+      "Call it without an exercise to list the exercises the user has logged, with the name or id to pass. Pass exercises (up to 10) to compare several in one call. Defaults to the last 180 days.",
     access: "read",
     input: {
       exercise: z.string().min(1).max(120).optional().describe("Exercise name (any letter case) or canonical exercise id, as listed by this tool when called without one."),
+      exercises: z.array(z.string().min(1).max(120)).min(1).max(10).optional().describe("Several exercise names or ids at once, e.g. the main lifts."),
       from: fromDate,
       to: toDate,
     },
     run: async (input) => {
       const range = dateRange(ctx, input.from, input.to, 180, 3660);
+      if (input.exercises) {
+        const results = [];
+        for (const exercise of input.exercises) {
+          const progress = await getStrengthProgress(db, userId, { exercise, ...range });
+          results.push(progress.exercise ? { asked: exercise, ...progress } : { asked: exercise, found: false });
+        }
+        return { ...range, exercises: results };
+      }
       if (!input.exercise) return { ...range, exercises: await listStrengthExercises(db, userId, range.from, range.to) };
       const progress = await getStrengthProgress(db, userId, { exercise: input.exercise, ...range });
       if (!progress.exercise) throw new ToolError(`No "${input.exercise}" sets between ${range.from} and ${range.to}. Call get_strength_progress without an exercise to list the exercises on record, or widen the dates.`);

@@ -1,3 +1,4 @@
+import { withLoads } from "../../strength/maxes.js";
 import { randomUUID } from "node:crypto";
 import { GOAL_PRIORITIES, PLAN_STATUSES, SPORTS, SUB_SPORTS, WORKOUT_ENVIRONMENTS, strengthPrescriptionSchema, workoutStructureSchema } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -56,7 +57,7 @@ const sportLabel = (sport: string, subSport: string) => {
 const brief = (view: PlannedView) => ({ id: view.id, date: view.date, name: view.name, sport: view.sport, status: view.status, planned: view.planned });
 
 /** After planned workouts changed: re-decide matches for those days and bring the providers' calendars in step. */
-async function settle(ctx: ToolContext, dates: string[], eventIds: string[] = []): Promise<void> {
+export async function settle(ctx: ToolContext, dates: string[], eventIds: string[] = []): Promise<void> {
   if (dates.length) await rematchPlanned(ctx.db, ctx.userId, { dates, eventIds });
   await ctx.planning?.requestPush(ctx.userId);
 }
@@ -107,7 +108,7 @@ async function privateTemplates(ctx: ToolContext, rows: PlannedRow[]): Promise<T
 }
 
 /** Deletes planned workouts with their one-off templates and queues their removal from providers. Returns what undo needs. */
-async function removePlanned(ctx: ToolContext, rows: PlannedRow[]) {
+export async function removePlanned(ctx: ToolContext, rows: PlannedRow[]) {
   const templates = await privateTemplates(ctx, rows);
   const ids = rows.map((row) => row.id);
   if (ids.length) {
@@ -119,7 +120,7 @@ async function removePlanned(ctx: ToolContext, rows: PlannedRow[]) {
 }
 
 /** Puts deleted planned workouts back exactly as they were. */
-async function restorePlanned(ctx: ToolContext, before: { workouts?: unknown[]; templates?: TemplateSnapshot[] }): Promise<string[]> {
+export async function restorePlanned(ctx: ToolContext, before: { workouts?: unknown[]; templates?: TemplateSnapshot[] }): Promise<string[]> {
   for (const snapshot of before.templates ?? []) await restoreTemplate(ctx.db, ctx.userId, snapshot);
   const rows = reviveRows<PlannedRow>(before.workouts ?? []);
   if (rows.length === 0) return [];
@@ -164,7 +165,13 @@ export const plannedWorkoutInput = z.object({
 export type PlannedInput = z.infer<typeof plannedWorkoutInput>;
 
 /** Inserts one planned workout (and its one-off template, when steps are given inline). */
-export async function insertPlanned(ctx: ToolContext, input: PlannedInput, planId: string | null, by: "assistant" | "web" = "assistant"): Promise<{ id: string; templateId: string | null }> {
+export async function insertPlanned(
+  ctx: ToolContext,
+  input: PlannedInput,
+  planId: string | null,
+  by: "assistant" | "web" | "program" = "assistant",
+  program?: { enrollmentId: string; session: number },
+): Promise<{ id: string; templateId: string | null }> {
   let templateId: string | null = null;
   let privateTemplateId: string | null = null;
   let sport = input.sport;
@@ -184,13 +191,14 @@ export async function insertPlanned(ctx: ToolContext, input: PlannedInput, planI
   const finalSport = sport!;
   const finalSub = subSport ?? "generic";
   const finalName = name ?? sportLabel(finalSport, finalSub);
+  const strength = input.strength ? await withLoads(ctx, input.date, resolvePrescription(input.strength)) : null;
   return ctx.db.transaction(async (tx) => {
     if (input.blocks || input.strength) {
       const [template] = await tx
         .insert(workoutTemplates)
         .values({ userId: ctx.userId, name: finalName, sport: finalSport, subSport: finalSub, environment: input.environment ?? null, inLibrary: false })
         .returning({ id: workoutTemplates.id });
-      if (input.strength) await writeStrength(tx, template!.id, resolvePrescription(input.strength));
+      if (strength) await writeStrength(tx, template!.id, strength);
       else await writeBlocks(tx, template!.id, input.blocks!);
       templateId = template!.id;
       privateTemplateId = template!.id;
@@ -212,6 +220,7 @@ export async function insertPlanned(ctx: ToolContext, input: PlannedInput, planI
         plannedLoad: input.load ?? null,
         source: by,
         userModified: by === "web",
+        ...(program ? { programEnrollmentId: program.enrollmentId, programSession: program.session } : {}),
       })
       .returning({ id: plannedWorkouts.id });
     return { id: row!.id, templateId: privateTemplateId };
@@ -301,7 +310,7 @@ export async function updatePlannedWorkout(ctx: ToolContext, input: UpdatePlanne
   let templateId = input.templateId ?? before.templateId;
   let createdTemplateId: string | null = null;
   if (input.blocks || input.strength) {
-    const strength = input.strength ? resolvePrescription(input.strength) : null;
+    const strength = input.strength ? await withLoads(ctx, input.date ?? before.scheduledDate, resolvePrescription(input.strength)) : null;
     const write = async (id: string) => {
       if (strength) await writeStrength(db, id, strength);
       else {

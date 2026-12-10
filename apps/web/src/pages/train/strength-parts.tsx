@@ -1,4 +1,4 @@
-import { KG_PER_LB, type PrescribedExercise, type PrescribedSet, type TrackingType } from "@supabody/shared";
+import { KG_PER_LB, loadLabel, type PrescribedExercise, type PrescribedSet, type TrackingType } from "@supabody/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Info, Search } from "lucide-react";
 import { useState } from "react";
@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { dateLabel } from "../../format.js";
 import { useWeightUnits } from "../../hooks.js";
 import { type ExerciseCredit, type ExerciseHit, strengthApi } from "../../strength-api.js";
+import { ExerciseProgressChart } from "./progress-parts.js";
 
 /** Weights as the user reads and types them: kilograms or pounds, stored as kilograms. */
 export function useWeight() {
@@ -35,6 +36,7 @@ export function setText(set: PrescribedSet, weight: Weight): string {
     set.durationS !== undefined ? seconds(set.durationS) : null,
     set.distanceM !== undefined ? metres(set.distanceM) : null,
     set.target ? `${set.target.scale.toUpperCase()} ${set.target.value}${set.target.max ? `–${set.target.max}` : ""}` : null,
+    set.load ? loadLabel(set.load) : null,
   ].filter(Boolean);
   return `${set.setType === "warm_up" ? "Warm-up: " : ""}${parts.join(" · ")}`;
 }
@@ -49,7 +51,7 @@ export function setsLine(exercise: PrescribedExercise, weight: Weight): string {
   let line: string;
   if (same && first) {
     const reps = first.amrap ? "AMRAP" : first.reps !== undefined ? (first.repsMax ? `${first.reps}–${first.repsMax}` : String(first.reps)) : null;
-    const rest = [reps === null ? null : `${work.length} × ${reps}`, weight.show(first.weightKg), first.durationS !== undefined ? `${work.length} × ${seconds(first.durationS)}` : null, first.distanceM !== undefined ? `${work.length} × ${metres(first.distanceM)}` : null]
+    const rest = [reps === null ? null : `${work.length} × ${reps}`, weight.show(first.weightKg), first.load ? loadLabel(first.load) : null, first.durationS !== undefined ? `${work.length} × ${seconds(first.durationS)}` : null, first.distanceM !== undefined ? `${work.length} × ${metres(first.distanceM)}` : null]
       .filter(Boolean)
       .join(" · ");
     line = rest || `${work.length} sets`;
@@ -172,9 +174,12 @@ export function ExerciseInfo({ exerciseId, name }: { exerciseId: string | null |
             ) : null}
             {data?.credit && <CreditLine credit={data.credit} what="Description" />}
             {data?.yourHistory && (
-              <p className="hint m-0">
-                You did it in {data.yourHistory.sessions} {data.yourHistory.sessions === 1 ? "workout" : "workouts"} this year, last on {dateLabel(data.yourHistory.lastDate)}.
-              </p>
+              <>
+                <p className="hint m-0">
+                  You did it in {data.yourHistory.sessions} {data.yourHistory.sessions === 1 ? "workout" : "workouts"} this year, last on {dateLabel(data.yourHistory.lastDate)}.
+                </p>
+                <ExerciseProgressChart exercise={data.exerciseId} />
+              </>
             )}
           </div>
         </SheetContent>

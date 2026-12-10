@@ -1,9 +1,16 @@
-import { SESSION_RATINGS, sessionStateSchema, strengthPrescriptionSchema } from "@supabody/shared";
+import { findProgram, SESSION_RATINGS, sessionStateSchema, strengthPrescriptionSchema } from "@supabody/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
-import { plannedWorkouts, strengthSessions } from "../db/schema/index.js";
+import { plannedWorkouts, profiles, strengthSessions } from "../db/schema/index.js";
+import { findLibraryExercise } from "../exercises/library.js";
+import { addDays } from "../ingest/time.js";
+import { weekStart } from "../metrics/weight-trend.js";
+import { getStrengthSummary } from "../read/strength-summary.js";
+import { getStrengthProgress } from "../read/training.js";
+import { estimatedOneRepMax, listMaxes, refreshPlannedLoads, removeMax, resolveExerciseId, setMax, stepOf } from "../strength/maxes.js";
+import { enrollmentView, listPrograms, missingMaxes, programView, startProgram, stopProgram } from "../strength/programs.js";
 import { ToolError } from "../mcp/context.js";
 import { createPlannedByWeb, updatePlannedWorkout } from "../mcp/tools/planning.js";
 import type { Planning } from "../planning/push.js";
@@ -151,6 +158,68 @@ export function strengthRoutes(db: Db, planning?: Planning) {
     const body = await parseBody(c, z.object({ keys: z.array(z.string().min(1).max(120)).max(60) }));
     if (!body.ok) return body.response;
     return c.json({ last: await lastTimes(db, c.get("user").id, body.data.keys) });
+  });
+
+  // ------------------------------------------------------------ maxes
+  app.get("/maxes", async (c) => {
+    const ctx = await ctxOf(c.get("user").id);
+    return c.json({ maxes: await listMaxes(db, ctx.userId, ctx.today), weightStepKg: stepOf(ctx), customWeightStep: ctx.profile.weightStepKg !== null });
+  });
+  app.get("/maxes/estimate/:exerciseId", async (c) => {
+    const ctx = await ctxOf(c.get("user").id);
+    const { exerciseId } = resolveExerciseId(decodeURIComponent(c.req.param("exerciseId")).slice(0, 120));
+    return c.json({ exerciseId, estimate: await estimatedOneRepMax(db, ctx.userId, exerciseId, ctx.today) });
+  });
+  app.put("/maxes", async (c) => {
+    const body = await parseBody(c, z.object({ exerciseId: z.string().min(1).max(120), oneRepMaxKg: z.number().min(1).max(600), trainingMaxPct: z.number().min(50).max(100).optional() }));
+    if (!body.ok) return body.response;
+    return c.json(await setMax(await ctxOf(c.get("user").id), body.data, "web: set max"));
+  });
+  app.delete("/maxes/:exerciseId", async (c) => c.json(await removeMax(await ctxOf(c.get("user").id), decodeURIComponent(c.req.param("exerciseId")).slice(0, 120), undefined, "web: remove max")));
+  app.put("/weight-step", async (c) => {
+    const body = await parseBody(c, z.object({ weightStepKg: z.number().min(0.1).max(25).nullable() }));
+    if (!body.ok) return body.response;
+    const userId = c.get("user").id;
+    await db.insert(profiles).values({ userId, weightStepKg: body.data.weightStepKg }).onConflictDoUpdate({ target: profiles.userId, set: { weightStepKg: body.data.weightStepKg, updatedAt: new Date() } });
+    const ctx = await ctxOf(userId);
+    const updated = await refreshPlannedLoads(ctx);
+    return c.json({ weightStepKg: stepOf(ctx), updatedPlannedWorkouts: updated.length });
+  });
+
+  // ------------------------------------------------------------ programs
+  app.get("/programs", async (c) => {
+    const ctx = await ctxOf(c.get("user").id);
+    return c.json({ programs: listPrograms(), current: await enrollmentView(db, ctx.userId, ctx.today) });
+  });
+  app.get("/programs/:id", async (c) => {
+    const program = findProgram(c.req.param("id"));
+    if (!program) return c.json({ error: "not_found" }, 404);
+    const ctx = await ctxOf(c.get("user").id);
+    return c.json({ today: ctx.today, program: programView(program, true), missingMaxes: await missingMaxes(ctx, program), current: await enrollmentView(db, ctx.userId, ctx.today) });
+  });
+  app.post("/programs/:id/start", async (c) => {
+    const body = await parseBody(c, z.object({ startDate: date.optional(), weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional() }));
+    if (!body.ok) return body.response;
+    return c.json(await startProgram(await ctxOf(c.get("user").id), { programId: c.req.param("id"), ...body.data }, "web: start program"), 201);
+  });
+  app.post("/program/stop", async (c) => c.json(await stopProgram(await ctxOf(c.get("user").id), "web: stop program")));
+
+  // ------------------------------------------------------------ progress
+  app.get("/summary", async (c) => {
+    const ctx = await ctxOf(c.get("user").id);
+    const weeks = Math.min(12, Math.max(1, Number(c.req.query("weeks")) || 1));
+    return c.json(await getStrengthSummary(db, ctx.userId, addDays(weekStart(ctx.today), -7 * (weeks - 1)), ctx.today));
+  });
+  app.get("/exercises/:id/progress", async (c) => {
+    const ctx = await ctxOf(c.get("user").id);
+    const id = decodeURIComponent(c.req.param("id")).slice(0, 120);
+    const days = Math.min(3650, Math.max(30, Number(c.req.query("days")) || 365));
+    const range = { from: addDays(ctx.today, -(days - 1)), to: ctx.today };
+    let progress = await getStrengthProgress(db, ctx.userId, { exercise: id, ...range });
+    // Sets logged before the library existed carry only a name.
+    const library = findLibraryExercise(id);
+    if (!progress.exercise && library) progress = await getStrengthProgress(db, ctx.userId, { exercise: library.name, ...range });
+    return c.json({ ...range, ...progress });
   });
 
   return app;

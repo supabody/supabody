@@ -65,3 +65,15 @@
 .warnings { font-size: 0.9rem; }
 .meter { display: block; height: 0.5rem; background: var(--grid); border-radius: 4px; overflow: hidden; min-width: 4rem; }
 .meter span { display: block; height: 100%; background: var(--good); }
+
+/* Moving a strength workout by dragging it to another day. */
+.cal-day.drop-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+.cal-item[data-draggable] {
+  cursor: grab;
+}
+.cal-item.dragging {
+  opacity: 0.4;
+}

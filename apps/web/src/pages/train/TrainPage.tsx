@@ -389,14 +389,14 @@ function Workout({ server }: { server: StrengthSessionView }) {
   const inFlight = useRef<Promise<void> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const push = useCallback(async (): Promise<void> => {
+  const push = useCallback(async (keepalive = false): Promise<void> => {
     if (inFlight.current) return inFlight.current;
     const next = pending.current;
     if (!next) return;
     const run = (async () => {
       setSync("saving");
       try {
-        const { session } = await strengthApi.save(server.id, versionRef.current, next);
+        const { session } = await strengthApi.save(server.id, versionRef.current, next, { keepalive });
         versionRef.current = session.version;
         setVersion(session.version);
         if (pending.current === next) pending.current = null;
@@ -434,9 +434,21 @@ function Workout({ server }: { server: StrengthSessionView }) {
   useEffect(() => {
     if (pending.current) void push();
     const online = () => void push();
+    // A phone locked or a tab closed right after a set: send it now, not after the usual short wait,
+    // so the server (and the assistant) is not left behind until the app is opened again.
+    const hidden = (event: Event) => {
+      if ((event.type !== "pagehide" && document.visibilityState !== "hidden") || !pending.current) return;
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      void push(true);
+    };
     window.addEventListener("online", online);
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", hidden);
     return () => {
       window.removeEventListener("online", online);
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", hidden);
       if (timer.current) clearTimeout(timer.current);
     };
   }, [push]);

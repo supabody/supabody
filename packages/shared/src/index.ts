@@ -15,3 +15,5 @@ export * from "./exercises.js";
 export * from "./strength-plan.js";
 export * from "./strength-session.js";
 export * from "./attribution.js";
+export * from "./strength-maxes.js";
+export * from "./programs.js";

@@ -172,6 +172,8 @@ export interface StrengthExerciseProgress {
   sessions: number;
   lastDate: string;
   firstEstimate: { kg: number; date: string } | null;
+  /** Exercise id, or the name when it has none: what the progress chart asks for. */
+  key: string;
   latestEstimate: { kg: number; date: string } | null;
   best: { kg: number; date: string; activityId: string } | null;
 }

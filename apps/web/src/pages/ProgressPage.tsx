@@ -9,6 +9,7 @@ import { BodySections } from "./BodyPage.js";
 import { RecoverySection } from "./HealthPage.js";
 import { StrengthProgressSection } from "./StrengthSection.js";
 import { TrainingSections } from "./TrainingPage.js";
+import { MuscleSection } from "./train/progress-parts.js";
 import { GetStarted } from "./parts.js";
 
 const LOAD_SERIES = [
@@ -89,6 +90,7 @@ export function ProgressPage() {
         <FitnessSection />
         <TrainingSections />
         <StrengthProgressSection />
+        <MuscleSection />
         <RecoverySection />
         <BodySections />
       </div>

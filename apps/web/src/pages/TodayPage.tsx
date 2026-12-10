@@ -7,10 +7,11 @@ import { dateLabel, distance, hoursMinutes } from "../format.js";
 import { addDays, useUnits } from "../hooks.js";
 import { LABELS } from "../labels.js";
 import { type PlannedWorkout, planApi } from "../plan-api.js";
+import { strengthApi } from "../strength-api.js";
 import { FirstSteps } from "./FirstSteps.js";
 import { ActivityTable, GetStarted, LoadError, Loading } from "./parts.js";
 import { StatusBadge, totalsText } from "./plan-parts.js";
-import { ActiveWorkoutCard, StrengthTodayCard, WeekStrip, isStrength } from "./train/TodayStrength.js";
+import { ActiveWorkoutCard, ProgramsLine, StrengthTodayCard, WeekStrip, isStrength } from "./train/TodayStrength.js";
 
 const READINESS: Record<Readiness["status"], { title: string; tone: string }> = {
   ready: { title: "Ready to train", tone: "border-l-[var(--good)]" },
@@ -89,6 +90,7 @@ function TodaysPlan({ today }: { today: string }) {
         </p>
       )}
       <WeekStrip today={today} />
+      <ProgramsLine />
       <p className="hint small mb-0">
         <Link to="/train">Strength workouts</Link>: start one without a plan, or from a saved workout.
       </p>
@@ -159,31 +161,50 @@ export function TodayPage() {
   const units = useUnits();
   const readiness = useQuery({ queryKey: ["readiness"], queryFn: api.readiness });
   const recent = useQuery({ queryKey: ["activities", "recent"], queryFn: () => api.activities({ limit: 5, offset: 0 }) });
+  const today = readiness.data?.today;
+  // Someone who only follows planned strength workouts has no activities yet, but has a day to show.
+  const upcoming = useQuery({ queryKey: ["calendar", today, today && addDays(today, 13)], queryFn: () => planApi.calendar(today!, addDays(today!, 13)), enabled: Boolean(today) });
+  const active = useQuery({ queryKey: ["strength-session"], queryFn: strengthApi.active });
 
-  if (readiness.isPending || recent.isPending) return <Loading />;
+  if (readiness.isPending || recent.isPending || (today && upcoming.isPending) || active.isPending) return <Loading />;
   if (readiness.isError || recent.isError) return <LoadError what="today" />;
-  const { today } = readiness.data;
-  if (recent.data.total === 0) return <FirstSteps title="Welcome to Supabody" fallback={<GetStarted title="Welcome to Supabody" />} />;
+  const hasActivities = recent.data.total > 0;
+  const hasPlan = (upcoming.data?.planned.length ?? 0) > 0 || Boolean(active.data?.session);
+  if (!hasActivities && !hasPlan)
+    return (
+      <>
+        <FirstSteps title="Welcome to Supabody" fallback={<GetStarted title="Welcome to Supabody" />} />
+        <section className="card" aria-label="Strength training">
+          <h2>Lifting weights?</h2>
+          <p className="m-0">
+            You need no device for it: <Link to="/train">start a workout</Link>, let your assistant plan one, or follow a ready-made program.
+          </p>
+          <ProgramsLine />
+        </section>
+      </>
+    );
 
   return (
     <>
       <h1>Today</h1>
-      <p className="hint -mt-2">{dateLabel(today)}</p>
+      <p className="hint -mt-2">{dateLabel(readiness.data.today)}</p>
       <GarminAttribution derived />
-      <FirstSteps title="Finish setting up" hasData />
+      <FirstSteps title="Finish setting up" hasData={hasActivities} />
       <ActiveWorkoutCard />
       <HowYouAre readiness={readiness.data.readiness} />
-      <TodaysPlan today={today} />
-      <ThisWeek today={today} ramp={readiness.data.ramp.status} />
+      <TodaysPlan today={readiness.data.today} />
+      <ThisWeek today={readiness.data.today} ramp={readiness.data.ramp.status} />
       <FitnessNumbers />
-      <section className="card" aria-label="Recent activities">
-        <h2>Recent activities</h2>
-        <GarminAttribution sources={recent.data.activities.map((activity) => activity.source)} />
-        <ActivityTable activities={recent.data.activities} units={units} />
-        <p>
-          <Link to="/activities">{recent.data.total === 1 ? "See it in the activity list" : `All ${recent.data.total} activities`}</Link>
-        </p>
-      </section>
+      {hasActivities && (
+        <section className="card" aria-label="Recent activities">
+          <h2>Recent activities</h2>
+          <GarminAttribution sources={recent.data.activities.map((activity) => activity.source)} />
+          <ActivityTable activities={recent.data.activities} units={units} />
+          <p>
+            <Link to="/activities">{recent.data.total === 1 ? "See it in the activity list" : `All ${recent.data.total} activities`}</Link>
+          </p>
+        </section>
+      )}
     </>
   );
 }

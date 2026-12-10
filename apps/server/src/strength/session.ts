@@ -15,6 +15,7 @@ import { updatePlannedWorkout } from "../mcp/tools/planning.js";
 import type { Planning } from "../planning/push.js";
 import { getPlanned, strengthOf } from "../planning/store.js";
 import { readBlocks } from "../planning/store.js";
+import { withLoads } from "./maxes.js";
 
 /**
  * Strength workouts done in the web app, from start to finish. Writes go through the same
@@ -87,13 +88,13 @@ export async function startSession(ctx: ToolContext, from: { plannedWorkoutId?: 
     const planned = await getPlanned(db, userId, from.plannedWorkoutId);
     if (!planned) throw new SessionError(404, "not_found", "That planned workout is not there any more.");
     name = from.name ?? planned.name;
-    if (planned.strength) state = sessionFromPrescription(planned.strength);
+    if (planned.strength) state = sessionFromPrescription(await withLoads(ctx, ctx.today, planned.strength));
   } else if (from.templateId) {
     const [template] = await db.select().from(workoutTemplates).where(and(eq(workoutTemplates.id, from.templateId), eq(workoutTemplates.userId, userId)));
     if (!template) throw new SessionError(404, "not_found", "That saved workout is not there any more.");
     name = from.name ?? template.name;
     const strength = strengthOf(template.subSport, template, (await readBlocks(db, [template.id])).get(template.id) ?? null);
-    if (strength) state = sessionFromPrescription(strength);
+    if (strength) state = sessionFromPrescription(await withLoads(ctx, ctx.today, strength));
   }
   const [row] = await db
     .insert(strengthSessions)

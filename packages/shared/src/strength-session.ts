@@ -28,7 +28,7 @@ export const sessionExerciseSchema = z.object({
   key,
   exerciseId: z.string().min(1).max(120).nullable(),
   name: z.string().min(1).max(120),
-  /** The coach's cue from the plan. */
+  /** The form cue from the plan. */
   note: z.string().max(300).nullable(),
   /** The user's own note, written at the gym. */
   userNote: z.string().max(500).nullable(),

@@ -5,7 +5,7 @@ training-plan data in one place and makes it available to your own AI assistant 
 Gemini and others) through an MCP server, so the assistant can act as your coach.
 
 **Status: first-version draft, not yet deployed.** File import, Garmin and Intervals.icu
-connections, training metrics, strength, nutrition, training plans, the MCP server (95 tools), the
+connections, training metrics, strength, nutrition, training plans, the MCP server (102 tools), the
 read-only web app and assistant plugins are built; see the status section of [the plan](docs/plan.md)
 for what is not yet verified against live services.
 

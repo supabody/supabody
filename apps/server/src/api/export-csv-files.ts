@@ -58,6 +58,8 @@ export const TABLES: Record<string, TableSpec> = {
   strength_exercises: { note: "Exercises of strength workouts, in order. Sets are in strength_sets.csv.", children: { sets: { file: "strength_sets", parent: "exercise_id" } } },
   strength_sets: { note: "One line per set: repetitions, weight and the like." },
   strength_sessions: { note: "Strength workouts done in the Supabody app: the exercises and sets as planned and as logged (as JSON text), and the activity each became." },
+  lifter_maxes: { note: "Your one-rep maxes per exercise, with the date each applies from and the training max as a percent of it." },
+  program_enrollments: { note: "Strength programs you started: which program, from when, on which weekdays (1 = Monday), and whether it is still running." },
   workout_best_efforts: { note: "Best power and pace over fixed durations, computed per workout (as JSON text)." },
   goals: { note: "Target events and other training goals." },
   training_plans: { note: "Training plans with their dates." },
