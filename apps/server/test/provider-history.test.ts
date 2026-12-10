@@ -65,7 +65,7 @@ describe("sync run history", () => {
   let userId: string;
 
   it("records each sync with its trigger, outcome and the number of records written", async () => {
-    // No consent for body data: the weight must be left out, and the history says so.
+    // No consent for body data: weights are not even asked for.
     ({ api, userId } = await t.createUser("runs@example.com", ["activity", "health_metrics", "sleep"]));
     routes = personalRoutes();
     expect((await api("/api/connections/garmin/personal", { method: "POST", body: JSON.stringify({ apiKey: "secret-key-1" }) })).status).toBe(200);
@@ -77,7 +77,8 @@ describe("sync run history", () => {
     expect(runs.every((run) => run.trigger === "manual" && run.outcome === "success" && run.errorKind === null)).toBe(true);
     const first = runs.at(-1)!;
     expect(first.records).toEqual({ workouts: 0, sleeps: 0, samples: 0, dailyValues: 2, scores: 0, cycles: 0 });
-    expect(first.message).toBe("1 record was not stored because that kind of data is switched off in Settings → Privacy and data.");
+    expect(first.message).toBeNull();
+    expect(calls.filter((call) => call.key.includes("/weight-service/"))).toEqual([]);
     expect(first.finishedAt.getTime()).toBeGreaterThanOrEqual(first.startedAt.getTime());
 
     const shown = (await connectionOf(api)).recentRuns;

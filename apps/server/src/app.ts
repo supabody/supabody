@@ -108,7 +108,7 @@ export function createApp(deps: { db: Db; auth: Auth; config: Config; jobs: Jobs
   }
   app.use("/api/assistants", authed).use("/api/assistants/*", authed).route("/api/assistants", assistantRoutes(db));
   app.route("/api/account/export-csv", exportCsvRoutes(db));
-  app.route("/api/account", accountRoutes(db));
+  app.route("/api/account", accountRoutes(db, providers));
   app.route("/api/profile", profileRoutes(db));
   app.route("/api/consents", consentRoutes(db));
   app.route("/api/imports", importRoutes(db, jobs));

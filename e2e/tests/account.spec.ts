@@ -38,6 +38,18 @@ test("sign in, edit profile, manage consent, export and delete", async ({ page }
   expect(exported.profile.displayName).toBe("Ada Lovelace");
   expect(exported.consentHistory).toHaveLength(1);
 
+  // Switching a category off deletes its data, so it asks first; keeping it changes nothing.
+  await page.getByRole("checkbox", { name: /^Sleep/ }).click();
+  const confirm = page.getByRole("dialog", { name: "Switch off sleep?" });
+  await expect(confirm).toContainText("deletes every night of sleep");
+  await confirm.getByRole("button", { name: "Keep it on" }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: /^Sleep/ })).toBeChecked();
+  await page.getByRole("checkbox", { name: /^Sleep/ }).click();
+  await page.getByRole("dialog", { name: "Switch off sleep?" }).getByRole("button", { name: "Switch off and delete" }).click();
+  await expect(page.getByRole("checkbox", { name: /^Sleep/ })).not.toBeChecked();
+  await noSidewaysScroll(page);
+
   const deleteButton = page.getByRole("button", { name: "Delete account" });
   await expect(deleteButton).toBeDisabled();
   await page.getByLabel(`Type ${email} to confirm`).fill(email);

@@ -372,12 +372,12 @@ describe("Garmin sign-in (partner mode) with pushed data", () => {
     expect(nights).toMatchObject([{ date: day(-1), asleepS: 24_200, score: 79, inBedS: 7 * 3600 + 600 }]);
     expect(await activitiesOf(api)).toMatchObject([{ name: "Forest loop", sport: "running", subSport: "trail", distanceM: 9100, avgHrBpm: 151 }]);
 
-    // Garmin resends on timeouts: the same payload is not processed twice, and unknown kinds are kept but not mapped.
+    // Garmin resends on timeouts: the same payload is not processed twice. Kinds Supabody does not use are not kept at all.
     const before = (await t.db.select().from(rawPayloads).where(eq(rawPayloads.userId, userId))).length;
     await push(body);
     const after = await t.db.select().from(rawPayloads).where(eq(rawPayloads.userId, userId));
     expect(after.length).toBe(before);
-    expect(after.find((payload) => payload.kind === "epochs")!.status).toBe("processed");
+    expect(after.find((payload) => payload.kind === "epochs")).toBeUndefined();
   });
 
   it("downloads pushed activity files from Garmin only, and adds the recorded detail to the same workout", async () => {

@@ -321,8 +321,13 @@ is deployed. Where the build differs from the plan above, and what is not verifi
   needs research.
 - **Cycle tracking** (Garmin, both modes) is stored as `menstrual_cycle` events behind the
   `reproductive_health` consent: start date and lengths only; no forecasts, symptoms or pregnancy
-  data. Pushed cycle data is dropped unstored without that consent; other push kinds are still kept
-  raw (until retention removes them) before the consent check.
+  data. Pushed cycle data is dropped unstored without that consent.
+- **Consent controls storage and erasure:** every raw kind an adapter stores is declared with its
+  consent categories (`rawKinds`); pushes of kinds the user does not allow, or that Supabody does not
+  map, are dropped unstored, and polls only ask for allowed kinds. Withdrawing a category deletes
+  everything held in it, raw payloads and audit copies included (`ingest/erase.ts`); withdrawing
+  assistant access revokes every assistant's tokens; deleting the account first tells each provider
+  to end Supabody's access (Garmin deregistration).
 - **Computed training metrics:** power and pace curves per workout (`workout_curves`, computed at
   ingest, backfilled at worker start, versioned), zone distribution per week or month, and metric
   baselines (7-day average against a 28- or 60-day baseline, computed at read time). Best efforts

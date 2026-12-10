@@ -200,7 +200,7 @@ function Provider({ provider }: { provider: ProviderInfo }) {
           </div>
           {sync.isSuccess && <p role="status">Update started. New data appears within a few minutes.</p>}
           {(sync.isError || disconnect.isError) && <p role="alert">That did not work. Try again.</p>}
-          {confirming && <p className="hint small">Disconnecting stops new data arriving. Data already here stays until you delete it.</p>}
+          {confirming && <p className="hint small">Disconnecting stops new data arriving and ends Supabody's access at {provider.name}. Data already here stays; to delete it, switch its kinds off under Privacy and data, or delete your account.</p>}
           <RecentRuns runs={link.recentRuns ?? []} />
         </>
       ) : provider.methods.length === 0 ? (

@@ -1,4 +1,4 @@
-import type { ConsentCategory, MetricType } from "@supabody/shared";
+import type { ConsentCategory } from "@supabody/shared";
 import { metricByCode } from "@supabody/shared";
 import { and, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { readConsents } from "../api/consents.js";
@@ -23,20 +23,8 @@ import type {
 import { STREAM_CHANNELS, type StreamChannel, type Streams, decodeChannel, encodeChannel, tidyStreams } from "./streams.js";
 import { addDays, localDateInZone, parseUserTime, resolveLocalDate, zoneOffsetSeconds, localDateAtOffset } from "./time.js";
 import { rematchPlanned } from "../planning/match.js";
+import { METRIC_CONSENT } from "./metric-consent.js";
 
-/** Which consent a stored record needs. Records without consent are not stored. */
-const METRIC_CONSENT: Record<MetricType["category"], ConsentCategory> = {
-  heart: "health_metrics",
-  blood_respiratory: "health_metrics",
-  fitness: "health_metrics",
-  activity: "health_metrics",
-  stress: "health_metrics",
-  environment: "health_metrics",
-  sleep: "sleep",
-  body: "body",
-  clinical: "clinical_readings",
-  wellbeing: "health_metrics",
-};
 
 /** Default ranking when several providers report the same thing (lower wins). Users can override. */
 export const DEFAULT_PROVIDER_RANK: Record<string, number> = {

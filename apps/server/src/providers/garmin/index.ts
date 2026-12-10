@@ -74,8 +74,9 @@ async function optional<T>(load: () => Promise<T | null>): Promise<T | null> {
 async function pullPersonal(session: SyncSession, window: { from: string; to: string }): Promise<void> {
   const json = <T>(path: string) => optional(async () => readJson<T>(await personalGet(session, path)));
 
+  // Each kind is asked for only when the user lets Supabody store it, so nothing else is kept even as received.
   // Activities: the list gives ids; the original FIT file holds the detail.
-  for (let start = 0; ; start += 100) {
+  for (let start = 0; session.allows("activity"); start += 100) {
     const page = (await json<Json[]>(`/activitylist-service/activities/search/activities?startDate=${window.from}&endDate=${window.to}&start=${start}&limit=100`)) ?? [];
     await session.storeRaw("activities", page);
     const known = await session.knownWorkouts(page.map((activity) => String(activity.activityId)));
@@ -94,19 +95,19 @@ async function pullPersonal(session: SyncSession, window: { from: string; to: st
   }
 
   const range = `${window.from}/${window.to}`;
-  const dailies = await json<{ data?: Json[] }>(`/usersummary-service/v2/dailysummaries?startDate=${window.from}&endDate=${window.to}`);
+  const dailies = session.allows("health_metrics") ? await json<{ data?: Json[] }>(`/usersummary-service/v2/dailysummaries?startDate=${window.from}&endDate=${window.to}`) : null;
   if (dailies?.data?.length && (await session.storeRaw("dailies", dailies.data))) await session.ingest(mapPersonalDailies(dailies.data));
 
-  const sleeps = await json<Json[]>(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${window.from}&endDate=${window.to}`);
+  const sleeps = session.allows("sleep") ? await json<Json[]>(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${window.from}&endDate=${window.to}`) : null;
   if (sleeps?.length && (await session.storeRaw("sleeps", sleeps))) await session.ingest({ sleeps: mapPersonalSleeps(sleeps) });
 
-  const hrv = await json<{ hrvSummaries?: Json[] }>(`/hrv-service/hrv/daily/${range}`);
+  const hrv = session.allows("health_metrics") ? await json<{ hrvSummaries?: Json[] }>(`/hrv-service/hrv/daily/${range}`) : null;
   if (hrv?.hrvSummaries?.length && (await session.storeRaw("hrv", hrv.hrvSummaries))) await session.ingest({ dailyValues: mapPersonalHrv(hrv.hrvSummaries) });
 
-  const weights = await json<Json[]>(`/weight-service/weight/all/${range}`);
+  const weights = session.allows("body") ? await json<Json[]>(`/weight-service/weight/all/${range}`) : null;
   if (weights?.length && (await session.storeRaw("weights", weights))) await session.ingest({ samples: mapPersonalWeights(weights) });
 
-  const vo2 = await json<Json[]>(`/metrics-service/metrics/maxmet/daily/${range}`);
+  const vo2 = session.allows("health_metrics") ? await json<Json[]>(`/metrics-service/metrics/maxmet/daily/${range}`) : null;
   if (vo2?.length && (await session.storeRaw("vo2max", vo2))) await session.ingest({ dailyValues: mapPersonalVo2Max(vo2) });
 
   // Cycle tracking is asked for only when the user lets Supabody store it. The endpoint answers
@@ -192,7 +193,8 @@ function garminUrl(callbackUrl: unknown): string | null {
 export const garminAdapter: ProviderAdapter = {
   id: "garmin",
   name: "Garmin",
-  description: "Activities, sleep, heart rate, HRV, stress, Body Battery and weight from Garmin Connect. Cycle tracking too, if you switch that on in Settings → Privacy and data.",
+  description:
+    "Activities with their routes and files, sleep, steps, heart rate, HRV, stress, Body Battery, weight, body composition and VO2 max from Garmin Connect, from the day you connect. Cycle tracking too, if you switch that on in Settings → Privacy and data. Each kind is kept only if you allow it there.",
 
   methods(config) {
     return [
@@ -307,8 +309,29 @@ export const garminAdapter: ProviderAdapter = {
     if (batch) await session.ingest(batch);
   },
 
-  // Cycle tracking pushes are dropped on arrival unless the user allows that category.
-  pushConsent: { mct: "reproductive_health" },
+  // Pushes (partner) and pulls (personal keys) by kind. Garmin can push more summary types than
+  // Supabody maps (epochs, stress details, ...): those are not listed, so they are dropped unstored.
+  rawKinds: {
+    activities: ["activity"],
+    manuallyUpdatedActivities: ["activity"],
+    activityFiles: ["activity"],
+    fit: ["activity"],
+    gpx: ["activity"],
+    tcx: ["activity"],
+    dailies: ["health_metrics"],
+    hrv: ["health_metrics"],
+    userMetrics: ["health_metrics"],
+    vo2max: ["health_metrics"],
+    pulseox: ["health_metrics"],
+    allDayRespiration: ["health_metrics"],
+    sleeps: ["sleep"],
+    bodyComps: ["body"],
+    weights: ["body"],
+    mct: ["reproductive_health"],
+    menstrualCycles: ["reproductive_health"],
+    deregistrations: [],
+    userPermissionsChange: [],
+  },
 
   backfill: {
     async plan(session, config, previous, lastDataAt) {

@@ -129,3 +129,21 @@ export async function isGrantActive(db: Db, grant: { userId: string; clientId: s
   if (!consent.createdAt || grant.issuedAt === undefined) return true;
   return grant.issuedAt >= Math.floor(consent.createdAt.getTime() / 1000);
 }
+
+/**
+ * Withdraws every assistant's access for one user at once, as disconnecting each of them
+ * would: used when the user switches off "AI assistant access", so that no token keeps
+ * working and no assistant comes back without being approved again. Returns how many
+ * assistants lost access.
+ */
+export async function disconnectAllAssistants(db: Db, userId: string): Promise<number> {
+  const holders = await Promise.all([
+    db.selectDistinct({ clientId: oauthConsents.clientId }).from(oauthConsents).where(eq(oauthConsents.userId, userId)),
+    db.selectDistinct({ clientId: oauthAccessTokens.clientId }).from(oauthAccessTokens).where(eq(oauthAccessTokens.userId, userId)),
+    db.selectDistinct({ clientId: oauthRefreshTokens.clientId }).from(oauthRefreshTokens).where(eq(oauthRefreshTokens.userId, userId)),
+  ]);
+  const clientIds = [...new Set(holders.flat().map((row) => row.clientId))];
+  let removed = 0;
+  for (const clientId of clientIds) if (await disconnectAssistant(db, userId, clientId)) removed++;
+  return removed;
+}

@@ -124,8 +124,10 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     workouts to a provider is per user and off by default.
 21. **Provider runs and sensitive pushes.** Every sync, handled push and history request records a
     row in `sync_runs` through `service.ts`; its message must never contain keys, tokens or user
-    data. Push kinds holding a sensitive category are listed in the adapter's `pushConsent` and are
-    dropped unstored without that consent.
+    data. Every raw kind an adapter stores is listed in its `rawKinds` with the consent categories it
+    can hold: a push of an unlisted kind, or of a kind none of whose categories the user allows, is
+    dropped unstored, and polls ask only for kinds the user allows. Withdrawing a consent category
+    deletes what is held in it (`ingest/erase.ts`): a new table of health data needs a line there.
 22. **Body measurements and energy.** Weight and tape measurements are samples, entered through
     `log_measurement` and corrected through `update_measurement`; they are recorded as given, with
     no targets for tape sites. Energy burned in exercise never changes the energy target: what

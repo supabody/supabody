@@ -534,7 +534,8 @@ describe("nutrition analytics tools", () => {
   it("refuses tools and the resource alike once assistant access is switched off", async () => {
     const closed = await assistant("insights-closed@example.com");
     await closed.api("/api/consents", { method: "POST", body: JSON.stringify({ category: "assistant_access", granted: false }) });
-    for (const name of ["get_nutrition_trends", "get_meal_patterns", "get_nutrition_digest"]) await expect(closed.call(name)).rejects.toThrow(/AI assistant access is switched off/);
-    await expect(closed.client.readResource({ uri: WEEKLY_SUMMARY_URI })).rejects.toThrow(/AI assistant access is switched off/);
+    // Switching it off withdraws the assistant's tokens, so it is turned away before any tool runs.
+    for (const name of ["get_nutrition_trends", "get_meal_patterns", "get_nutrition_digest"]) await expect(closed.call(name)).rejects.toThrow(/invalid_token|unauthorized|401/i);
+    await expect(closed.client.readResource({ uri: WEEKLY_SUMMARY_URI })).rejects.toThrow(/invalid_token|unauthorized|401/i);
   });
 });

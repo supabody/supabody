@@ -53,7 +53,9 @@ Garmin pushes only new data. Older data has to be asked for, and Supabody does t
 
 Garmin announces both. These notices can arrive late, after the user has connected again, so Supabody never acts on the notice alone: it asks Garmin what the user shares now. If Garmin says the access is gone, the connection is marked **Access withdrawn** and nothing more is requested. If permissions changed, the new list is recorded and shown in the connection's recent updates.
 
-Register the **deregistration** and **user permissions change** notices to the same push address.
+Pushes for a connection marked **Access withdrawn** are dropped unstored. When the user disconnects Garmin in Supabody, or deletes their account, Supabody deregisters the user at Garmin first.
+
+Register the **deregistration** and **user permissions change** notices to the same push address. Summary types Supabody does not map (epochs, stress details and others) and types whose consent category the user has switched off are dropped unstored, so registering them does no harm.
 
 Not built yet: sending planned workouts to devices.
 

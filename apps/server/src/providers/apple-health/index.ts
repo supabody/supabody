@@ -28,6 +28,8 @@ export const appleHealthAdapter: ProviderAdapter = {
   connectPersonal: () => Promise.resolve({ credentials: {}, externalUserId: null }),
 
   polls: () => false,
+  // The Shortcut's day totals leave out what the user does not allow before they are stored (see api/apple-health.ts).
+  rawKinds: { [HEALTH_DAYS_KIND]: ["health_metrics", "body"], [NUTRITION_SENT_KIND]: ["nutrition"] },
   sync: () => Promise.resolve({ more: false }),
 
   async handlePush(session, _config, push) {

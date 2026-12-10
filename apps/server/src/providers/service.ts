@@ -11,15 +11,12 @@ import { parseActivityFile } from "../ingest/files/index.js";
 import { localDateInZone } from "../ingest/time.js";
 import { createIngestContext, writeBatch } from "../ingest/writer.js";
 import type { Jobs } from "../jobs/index.js";
-import { appleHealthAdapter } from "./apple-health/index.js";
-import { garminAdapter } from "./garmin/index.js";
 import { type Http, ProviderError } from "./http.js";
-import { intervalsAdapter } from "./intervals/index.js";
 import type { BackfillState, CredentialMode, ProviderAdapter, ProviderId, PushableWorkout, SyncSession } from "./types.js";
+import { ADAPTERS, isProviderId, rawKindCategories } from "./registry.js";
 import { unpackActivityFile } from "./unpack.js";
 
-export const ADAPTERS: Record<ProviderId, ProviderAdapter> = { garmin: garminAdapter, intervals_icu: intervalsAdapter, apple_health: appleHealthAdapter };
-export const isProviderId = (value: string): value is ProviderId => Object.hasOwn(ADAPTERS, value);
+export { ADAPTERS, isProviderId, rawKindCategories } from "./registry.js";
 
 type Connection = typeof connections.$inferSelect;
 type Trigger = (typeof syncRuns.$inferInsert)["trigger"];
@@ -213,6 +210,18 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
       .where(eq(connections.id, connection.id));
   }
 
+  /** Tells the provider to end Supabody's access (best effort: a provider that does not answer cannot keep the connection alive), then removes it with its tokens. */
+  async function endConnection(connection: Connection): Promise<void> {
+    if (isProviderId(connection.provider)) {
+      try {
+        await ADAPTERS[connection.provider].disconnect?.({ credentials: secrets.decryptJson(connection.credentials), http, mode: connection.credentialMode }, config);
+      } catch (error) {
+        console.warn(`[providers] ${connection.provider} did not confirm the disconnect`, error instanceof Error ? error.message : error);
+      }
+    }
+    await db.delete(connections).where(eq(connections.id, connection.id));
+  }
+
   return {
     /** Every provider with how it can be connected here and the user's connection, if any. */
     async list(userId: string) {
@@ -304,18 +313,17 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
       }
     },
 
-    /** Removes the connection and tells the provider. Data already synced stays; the user deletes it through their assistant or by deleting the account. */
+    /** Removes the connection and tells the provider. Data already synced stays; the user deletes it through their assistant, by withdrawing its consent or by deleting the account. */
     async disconnect(userId: string, provider: ProviderId): Promise<boolean> {
       const [connection] = await db.select().from(connections).where(and(eq(connections.userId, userId), eq(connections.provider, provider)));
-      if (!connection) return false;
-      const adapter = ADAPTERS[provider];
-      try {
-        await adapter.disconnect?.({ credentials: secrets.decryptJson(connection.credentials), http, mode: connection.credentialMode }, config);
-      } catch (error) {
-        console.warn(`[providers] ${provider} did not confirm the disconnect`, error instanceof Error ? error.message : error);
-      }
-      await db.delete(connections).where(eq(connections.id, connection.id));
+      if (!connection || !isProviderId(connection.provider)) return false;
+      await endConnection(connection);
       return true;
+    },
+
+    /** Disconnects every provider of a user, telling each to end Supabody's access: the first step of deleting an account. */
+    async disconnectAll(userId: string): Promise<void> {
+      for (const connection of await db.select().from(connections).where(eq(connections.userId, userId))) await endConnection(connection);
     },
 
     async requestSync(userId: string, provider: ProviderId): Promise<boolean> {
@@ -364,21 +372,24 @@ export function createProviders(deps: { db: Db; config: Config; jobs: () => Jobs
 
     /**
      * Accepts a push from a provider: splits it per user, stores each part and queues it.
-     * Returns at once, because providers time out quickly. Items for unknown users are dropped.
+     * Returns at once, because providers time out quickly. Items for unknown users are dropped,
+     * and so is health data the user does not allow, of a kind the adapter does not list, or for
+     * a connection whose access was withdrawn: none of it is stored, not even as received.
      */
     async receivePush(provider: ProviderId, parts: Array<{ externalUserId: string; kind: string; items: unknown[] }>): Promise<number> {
       const ids = [...new Set(parts.map((part) => part.externalUserId))];
       if (ids.length === 0) return 0;
-      const known = await db.select({ id: connections.id, userId: connections.userId, externalUserId: connections.externalUserId }).from(connections).where(and(eq(connections.provider, provider), inArray(connections.externalUserId, ids)));
+      const known = await db.select({ id: connections.id, userId: connections.userId, externalUserId: connections.externalUserId, status: connections.status }).from(connections).where(and(eq(connections.provider, provider), inArray(connections.externalUserId, ids)));
       let queued = 0;
       const allowed = new Map<string, ReadonlySet<ConsentCategory>>();
       for (const part of parts) {
-        const needed = ADAPTERS[provider].pushConsent?.[part.kind];
+        const categories = rawKindCategories(provider, part.kind);
+        if (!categories) continue;
         for (const connection of known.filter((row) => row.externalUserId === part.externalUserId)) {
-          if (needed) {
-            // Sensitive kinds are not kept at all, not even as received, unless the user allows the category.
+          if (categories.length) {
+            if (connection.status === "revoked") continue;
             if (!allowed.has(connection.userId)) allowed.set(connection.userId, new Set((await readConsents(db, connection.userId)).filter((consent) => consent.granted).map((consent) => consent.category)));
-            if (!allowed.get(connection.userId)!.has(needed)) continue;
+            if (!categories.some((category) => allowed.get(connection.userId)!.has(category))) continue;
           }
           const [stored] = await db
             .insert(rawPayloads)

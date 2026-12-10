@@ -106,8 +106,14 @@ export interface ProviderAdapter {
   sync(session: SyncSession, config: Config): Promise<SyncOutcome>;
   /** Handles one stored push payload addressed to this connection. */
   handlePush?(session: SyncSession, config: Config, push: { kind: string; items: unknown[] }): Promise<void | string>;
-  /** Push kinds that hold a sensitive category: they are dropped on arrival, unstored, unless the user allows that category. */
-  pushConsent?: Record<string, ConsentCategory>;
+  /**
+   * Every kind of raw payload this adapter stores (`storeRaw`, pushes, activity files), with the
+   * consent categories its content can hold; an empty list means no health data (sign-up and
+   * permission notices). A push is kept only if its kind is listed here and the user allows at
+   * least one of its categories; anything else is dropped on arrival, unstored. Withdrawing a
+   * category deletes the stored payloads of every kind that can hold it.
+   */
+  rawKinds: Readonly<Record<string, readonly ConsentCategory[]>>;
   /**
    * History requests whose results arrive later by push. `plan` decides the ranges after a
    * connect (the whole depth) or reconnect (only the gap since data last arrived); `step`

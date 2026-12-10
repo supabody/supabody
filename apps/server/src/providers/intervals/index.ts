@@ -27,8 +27,9 @@ async function pull(session: SyncSession, window: { from: string; to: string }):
   const athlete = `/api/v1/athlete/${encodeURIComponent(session.externalUserId ?? "0")}`;
   const stats = session.state as { withheld?: number };
 
-  const activities = (await readJson<Json[]>(await get(session.http, credentials, `${athlete}/activities?oldest=${window.from}&newest=${window.to}T23:59:59`))) ?? [];
-  await session.storeRaw("activities", activities);
+  // Each kind is asked for only when the user lets Supabody store some of it.
+  const activities = session.allows("activity") ? ((await readJson<Json[]>(await get(session.http, credentials, `${athlete}/activities?oldest=${window.from}&newest=${window.to}T23:59:59`))) ?? []) : [];
+  if (activities.length) await session.storeRaw("activities", activities);
   const known = await session.knownWorkouts(activities.map((activity) => String(activity.id)));
   let withheld = 0;
   for (const activity of activities) {
@@ -57,9 +58,13 @@ async function pull(session: SyncSession, window: { from: string; to: string }):
   }
   stats.withheld = (stats.withheld ?? 0) + withheld;
 
+  // A wellness day mixes categories, so it is kept as received if any of them is allowed; the writer keeps only the allowed values.
+  if (!WELLNESS_CATEGORIES.some((category) => session.allows(category))) return;
   const wellness = (await readJson<Json[]>(await get(session.http, credentials, `${athlete}/wellness?oldest=${window.from}&newest=${window.to}`))) ?? [];
   if (await session.storeRaw("wellness", wellness)) await session.ingest(mapWellness(wellness));
 }
+
+const WELLNESS_CATEGORIES = ["health_metrics", "sleep", "body"] as const;
 
 export const intervalsAdapter: ProviderAdapter = {
   id: "intervals_icu",
@@ -119,6 +124,7 @@ export const intervalsAdapter: ProviderAdapter = {
 
   // Webhooks exist only for OAuth apps and only announce changes, so both modes pull; a webhook just triggers a pull sooner.
   polls: () => true,
+  rawKinds: { activities: ["activity"], fit: ["activity"], gpx: ["activity"], tcx: ["activity"], wellness: [...WELLNESS_CATEGORIES] },
 
   async sync(session) {
     const { windows, more } = planWindows(session, { historyDays: 5 * 365, chunkDays: 28, recentDays: 7 });
