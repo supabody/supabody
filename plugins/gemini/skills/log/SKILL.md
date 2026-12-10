@@ -5,7 +5,7 @@ description: Records something the user tells you in Supabody, such as a body me
 
 # Logging to Supabody
 
-Follow the coach skill. Pick the tool by what the user said:
+Follow the insights skill. Pick the tool by what the user said:
 
 | The user tells you | Tool |
 |---|---|

@@ -5,7 +5,7 @@ description: A short daily readiness check from the user's Supabody data, compar
 
 # Daily check-in
 
-Follow the coach skill for how to read Supabody. Then:
+Follow the insights skill for how to read Supabody. Then:
 
 1. `check_in`. It returns today's `readiness` (ready, normal, take_it_easy or not_enough_data, with reasons), what is new since this assistant last checked in (workouts, sleep and recovery values, planned against done), today's and tomorrow's planned workouts, and how fresh each data source is. When the user only wants a look without marking it as seen, pass `peek: true`.
 2. `list_notes`, and `get_metric_trends` for resting heart rate, HRV and sleep only if you need more than the readiness reasons give.

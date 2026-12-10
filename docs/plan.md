@@ -2,7 +2,7 @@
 
 ## Context
 
-Supabody (supabody.app) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant is the coach and the only editor of health data. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
+Supabody (supabody.app) is an AI-native health data foundation: it collects a user's activity, health, nutrition and training-plan data in one place and exposes it to the user's own AI assistant (Claude, ChatGPT, Gemini, others) through an MCP server, in-chat widgets, a read-only web dashboard and mobile apps. The assistant reads and explains the data, suggests training and nutrition options based on it, and is the only editor of health data. Supabody is fully automated software that provides training and wellness information: no human coaching, no professional services, no medical advice. The closest model is athletedata.health; ideas are also taken from Tredict, Intervals.icu, Runna, OpenAthlete and the Nutrition MCP.
 
 
 ## Decisions made
@@ -17,8 +17,9 @@ Supabody (supabody.app) is an AI-native health data foundation: it collects a us
 | First release focus | Data foundation: unified model, Garmin, FIT/GPX/TCX file import, Intervals.icu. |
 | Device data | Official APIs + file import. No aggregator, no unofficial connectors. |
 | Oura, Strava, Whoop | Build them in a later phase, each behind its own switch, after checking each provider's terms for use with AI assistants. |
-| No built-in AI | Supabody never runs a language model. The user's own assistant (Claude, ChatGPT, Gemini, others) does the thinking: it builds training plans, gives advice and makes changes through MCP tools. Supabody provides the data, the calculations, the checks and the know-how (skills, a guide tool, prompts). |
-| Proactive advice | Assistant-side only: a check-in tool plus docs for scheduled tasks in Claude/ChatGPT. |
+| Bring your own assistant | The user's own assistant (Claude, ChatGPT, Gemini, others) does the thinking: it builds training plans from the user's data, explains trends and makes changes through MCP tools. Supabody provides the data, the calculations, the checks and the know-how (skills, a guide tool, prompts). Using Supabody with your own assistant is free. |
+| Paid plans (2026-12-10) | Users without their own AI subscription can pay for an AI assistant included in the hosted service, with a monthly allowance of assistant credits. The paid product is the hosted service and its included assistant; the AGPL source stays free to self-host. Self-hosted servers run without it. |
+| Proactive check-ins | Assistant-side only: a check-in tool plus docs for scheduled tasks in Claude/ChatGPT. |
 | Compliance | EU hosting, GDPR first. |
 | Sign-in | Email magic link + Google + Apple. |
 | Stack | TypeScript monolith + Postgres. |
@@ -35,7 +36,7 @@ One Docker image, one Postgres. `docker compose up` is the whole self-host story
 - **Web:** React + Vite SPA, TanStack Query/Router, a chart library chosen in phase 1.
 - **Mobile (phase 4):** Expo app in the same monorepo.
 - **Validation and types:** Zod schemas in a shared package, used by server, SPA, widgets and mobile. No codegen.
-- **Hosted deployment:** single EU VM (or two: app + Postgres) with nightly encrypted off-site backups. Hosted-only features (Stripe, paid coach quota) are config flags in the same AGPL codebase.
+- **Hosted deployment:** single EU VM (or two: app + Postgres) with nightly encrypted off-site backups. Hosted-only features (billing, assistant credits) are config flags in the same AGPL codebase.
 
 ### Repository layout (pnpm workspaces)
 
@@ -124,7 +125,7 @@ Based on a study of Terra's OpenAPI spec (`tryterra/openapi`, Apache-2.0) and th
 - Each push returns **coercion warnings** when a device cannot represent a step, surfaced to the assistant.
 - `goals` (events such as a marathon date), `training_plans` grouping planned workouts.
 
-**Coach memory and audit**
+**Assistant memory and audit**
 - `notes` the assistant can write and read across chats.
 - Every MCP write is versioned and logged (tool, OAuth client, time) so changes can be listed and undone.
 
@@ -188,7 +189,7 @@ Each phase ends in something usable.
 - Web app: onboarding, connections, file upload, read-only dashboard (activity list and detail, load chart, sleep/HRV/body trends), "connect your assistant" guides for Claude, ChatGPT, Gemini, Le Chat.
 - Launch hosted beta; submit to the Claude connector directory.
 
-**Phase 2 — Nutrition and training plans**
+**Phase 2 — Nutrition tracking and training plans**
 - Meal, water, weight and goal tools; food search and barcode lookup via Open Food Facts and USDA FoodData Central.
 - Goals/events, plans, structured workouts; rolling two-week push to Garmin (Training API) and Intervals.icu (which forwards to Wahoo and others); completed-vs-planned matching.
 - `check_in` tool and scheduled-task guides.

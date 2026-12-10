@@ -77,7 +77,7 @@ describe("the running-plan guide over MCP", () => {
     expect(skills.supported).toBe(true);
     const { skills: entries } = await skills.list();
     const names = entries.map((entry) => entry.frontmatter.name).sort();
-    expect(names).toEqual(["check-in", "coach", "log", "plan", "running-plan", "weekly-review"]);
+    expect(names).toEqual(["check-in", "insights", "log", "plan", "running-plan", "weekly-review"]);
     const running = entries.find((entry) => entry.frontmatter.name === "running-plan")!;
     const manifest = await skills.read(running);
     expect(manifest.body).toContain("check_planned_workouts");

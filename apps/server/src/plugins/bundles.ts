@@ -55,7 +55,7 @@ export function buildPlugin(kind: PluginKind, options: { baseUrl: string; source
   const listing = JSON.parse(read("plugin.json")) as Listing;
   const baseUrl = options.baseUrl.replace(/\/$/, "");
   const mcpUrl = `${baseUrl}/mcp`;
-  const coach = read("coach.md").trim();
+  const guide = read("guide.md").trim();
   const hosted = baseUrl === HOSTED_URL;
   // On a self-hosted server the plugin says which server it talks to, so two installs can be told apart.
   const description = hosted ? listing.description : `${listing.description} Connects to ${baseUrl}.`;
@@ -138,7 +138,7 @@ export function buildPlugin(kind: PluginKind, options: { baseUrl: string; source
         contextFileName: "GEMINI.md",
       }),
     },
-    { path: "GEMINI.md", content: `${coach}\n\n## Signing in\n\nIf the Supabody tools report that sign-in is needed, tell the user to run \`/mcp auth ${listing.name}\` and sign in to Supabody in the browser window that opens.\n` },
+    { path: "GEMINI.md", content: `${guide}\n\n## Signing in\n\nIf the Supabody tools report that sign-in is needed, tell the user to run \`/mcp auth ${listing.name}\` and sign in to Supabody in the browser window that opens.\n` },
     ...readdirSync(path.join(source, "gemini-commands"))
       .sort()
       .map((file) => ({ path: `commands/${listing.name}/${file}`, content: read("gemini-commands", file) })),

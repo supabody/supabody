@@ -12,7 +12,6 @@
     "health",
     "fitness",
     "training",
-    "coaching",
     "garmin",
     "mcp"
   ],
@@ -20,7 +19,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Supabody",
-    "shortDescription": "AI coaching on your own data",
+    "shortDescription": "AI insights on your own data",
     "longDescription": "Connects your assistant to your Supabody training and health data: workouts, sleep, HRV, weight, nutrition and your training plan, with data from Garmin, Intervals.icu and uploaded files. Includes skills for training plans, weekly reviews, daily check-ins and logging.",
     "developerName": "Supabody",
     "category": "Health & Fitness",

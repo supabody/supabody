@@ -51,7 +51,7 @@ export function AssistantPage() {
     <>
       <h1>Connect your AI assistant</h1>
       <p>
-        Supabody has no coach of its own. Your assistant reads your data here, answers questions about it, and makes the changes you ask for. Every change it makes is recorded and can be undone.
+        Your assistant reads your data here, answers questions about it, and makes the changes you ask for. Every change it makes is recorded and can be undone.
       </p>
       <ConnectedAssistants />
       <section className="card">
@@ -76,12 +76,12 @@ export function AssistantPage() {
             <li>{signInStep("Claude")}</li>
           </ol>
           <p className="hint small">
-            For the coaching skills as well (weekly review, daily check-in, logging), <a href="/plugins/supabody-claude.zip">download the Supabody plugin</a> and upload it in Claude under Customize, Plugins, Add, Upload plugin. On team plans an owner
+            For the Supabody skills as well (weekly review, daily check-in, logging), <a href="/plugins/supabody-claude.zip">download the Supabody plugin</a> and upload it in Claude under Customize, Plugins, Add, Upload plugin. On team plans an owner
             may need to add the connector first.
           </p>
         </Way>
         <Way title="Claude Code">
-          <p className="hint">Run this in a terminal. It installs the connection and the coaching skills.</p>
+          <p className="hint">Run this in a terminal. It installs the connection and the Supabody skills.</p>
           <Copyable value={`claude plugin install supabody --marketplace ${origin}/plugins/marketplace.json`} />
           <p className="hint small">Then type /mcp in Claude Code, pick supabody and sign in. Connection only, without the skills:</p>
           <Copyable value={`claude mcp add --transport http supabody ${address}`} />
@@ -117,7 +117,7 @@ export function AssistantPage() {
           <p className="hint">Run this in a terminal, then type /mcp auth supabody inside Gemini CLI to sign in.</p>
           <Copyable value={`gemini mcp add --transport http supabody ${address}`} />
           <p className="hint small">
-            For the coaching skills and the /supabody commands as well, <a href="/plugins/supabody-gemini.zip">download the Supabody extension</a>, unzip it and run <code>gemini extensions install</code> followed by the folder.
+            For the Supabody skills and the /supabody commands as well, <a href="/plugins/supabody-gemini.zip">download the Supabody extension</a>, unzip it and run <code>gemini extensions install</code> followed by the folder.
           </p>
         </Way>
         <Way title="Gemini app">

@@ -2,7 +2,8 @@
 
 An AI-native data foundation for your health. Supabody collects your activity, health, nutrition and
 training-plan data in one place and makes it available to your own AI assistant (Claude, ChatGPT,
-Gemini and others) through an MCP server, so the assistant can act as your coach.
+Gemini and others) through an MCP server, so the assistant can answer questions about your training,
+sleep and nutrition from your own data.
 
 **Status: first-version draft, not yet deployed.** File import, Garmin and Intervals.icu
 connections, training metrics, strength, nutrition, training plans, the MCP server (102 tools), the
@@ -18,7 +19,7 @@ does the same, with your own provider keys.
 ## Connect your assistant
 
 Sign in to Supabody and open **Assistant**: it shows a one-click link or a one-line command for
-Claude, ChatGPT and Gemini. For Claude Code, with the coaching skills:
+Claude, ChatGPT and Gemini. For Claude Code, with the Supabody skills:
 
 ```
 /plugin install supabody --marketplace https://supabody.app/plugins/marketplace.json

@@ -90,7 +90,7 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     assistant-access consent and the token's scopes. Read and write tools stay separate; every write
     is recorded with `audit` and must be reversible by `undo_change`. Tool results are compact;
     error messages tell the assistant what to do next.
-16. **Assistant plugins** are generated. Edit `plugins/src` (skills, shared coaching guide, listing)
+16. **Assistant plugins** are generated. Edit `plugins/src` (skills, shared guide `guide.md`, listing)
     or the generator `apps/server/src/plugins/bundles.ts`, then run `pnpm plugins:build`; never edit
     `plugins/claude`, `plugins/chatgpt` or `plugins/gemini` by hand. Skills describe how to use the
     MCP tools; when a tool changes, check the skills still match. The server serves the same skill
@@ -99,7 +99,10 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     (quote a description that contains ": "). Running-plan advice follows
     `docs/research/running-plans.md`: change the review first, then the skill and the guardrails in
     `planning/guardrails.ts`. The assistant designs plans: server checks report numbers and flag only
-    what strong research supports, and never decide for it. Supabody never runs a language model itself.
+    what strong research supports, and never decide for it. The MCP tools and server checks never
+    call a language model. The paid hosted assistant (docs/plan.md, "Paid plans") is a separate
+    module behind a config flag, off by default and on self-hosted servers; nothing else may depend
+    on it.
 17. **Auth tables.** Code that reads or deletes better-auth's OAuth tables (grants, tokens) lives in
     `auth/assistants.ts`. `protectMcp` must keep checking that the user's grant still exists.
 18. **Undo.** A new undoable entity type needs a case in `revert()` (`mcp/tools/write.ts`) or in the

@@ -66,7 +66,7 @@ describe("plugins served by a Supabody server", () => {
     expect(manifest.privacyPolicyUrl).toBeUndefined();
     expect(JSON.parse(files.get(".mcp.json")!.toString())).toEqual({ mcpServers: { supabody: { type: "http", url: "https://health.example.org/mcp" } } });
     expect(files.get("assets/icon.png")!.subarray(1, 4).toString()).toBe("PNG");
-    expect([...files.keys()].filter((name) => name.endsWith("SKILL.md")).sort()).toEqual(["skills/check-in/SKILL.md", "skills/coach/SKILL.md", "skills/log/SKILL.md", "skills/plan/SKILL.md", "skills/running-plan/SKILL.md", "skills/weekly-review/SKILL.md"]);
+    expect([...files.keys()].filter((name) => name.endsWith("SKILL.md")).sort()).toEqual(["skills/check-in/SKILL.md", "skills/insights/SKILL.md", "skills/log/SKILL.md", "skills/plan/SKILL.md", "skills/running-plan/SKILL.md", "skills/weekly-review/SKILL.md"]);
     // A skill's references travel with it.
     expect(files.has("skills/running-plan/references/evidence.md")).toBe(true);
   });

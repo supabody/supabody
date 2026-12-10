@@ -5,7 +5,7 @@ import { pluginSourceDir } from "./bundles.js";
 /**
  * The skills in plugins/src/skills, read once: every file of every skill
  * (SKILL.md and its references), keyed by path under skills/, with the shared
- * coaching guide filled in. The plugins, the MCP Skills extension and the
+ * shared guide (guide.md) filled in. The plugins, the MCP Skills extension and the
  * get_planning_guide tool all serve these same files.
  */
 export type SkillFileMap = ReadonlyMap<string, string>;
@@ -26,10 +26,10 @@ const cache = new Map<string, SkillFileMap>();
 export function readSkillFiles(sourceDir = pluginSourceDir()): SkillFileMap {
   const cached = cache.get(sourceDir);
   if (cached) return cached;
-  const coach = readFileSync(path.join(sourceDir, "coach.md"), "utf8").trim();
+  const guide = readFileSync(path.join(sourceDir, "guide.md"), "utf8").trim();
   const files = new Map<string, string>();
   for (const file of walk(path.join(sourceDir, "skills"))) {
-    files.set(file, readFileSync(path.join(sourceDir, "skills", file), "utf8").replace("{{coach}}", coach));
+    files.set(file, readFileSync(path.join(sourceDir, "skills", file), "utf8").replace("{{guide}}", guide));
   }
   cache.set(sourceDir, files);
   return files;

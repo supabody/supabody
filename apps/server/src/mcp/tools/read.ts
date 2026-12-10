@@ -285,7 +285,7 @@ export function registerReadTools(server: McpServer, ctx: ToolContext): void {
     title: "List notes",
     description:
       "Lists notes you (the assistant) saved about this user in earlier conversations: goals, injuries, preferences, plans agreed, things to follow up. " +
-      "Check these at the start of a coaching conversation. Newest first.",
+      "Check these at the start of a conversation about training. Newest first.",
     access: "read",
     input: {
       search: z.string().min(1).max(100).optional().describe("Only notes whose title or text contains this."),

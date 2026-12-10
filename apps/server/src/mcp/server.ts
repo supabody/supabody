@@ -24,7 +24,7 @@ import { registerImportExportTools } from "./tools/import-export.js";
 import { registerMealImportStart } from "./tools/meal-import-start.js";
 import { type WidgetStore, createWidgetStore, registerWidgetResources } from "./widgets.js";
 
-const INSTRUCTIONS = `Supabody holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You are their coach; Supabody is your memory and data source. For running plans (5 km to marathon) you design the plan; get_planning_guide briefs you on the latest research, get_running_base gives the runner's starting point and check_planned_workouts the numbers of a draft.
+const INSTRUCTIONS = `Supabody holds this user's training and health data: workouts from their devices and uploaded files, daily health metrics, sleep, body measurements, thresholds and training load, meals and water, goals and their training plan. You help them understand and plan their training; Supabody is your memory and data source. For running plans (5 km to marathon) you design the plan; get_planning_guide briefs you on the latest research, get_running_base gives the runner's starting point and check_planned_workouts the numbers of a draft.
 
 How to work with it
 - Start with get_overview. It gives today's date for the user, what data exists and how fresh it is. Then call list_notes to recall injuries, preferences and agreements from earlier conversations; goals are in the overview and in list_goals.

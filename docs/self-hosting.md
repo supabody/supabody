@@ -135,7 +135,7 @@ deleted.
 
 Open **Assistant** in Supabody. It shows a one-click link or a one-line command for Claude,
 ChatGPT and Gemini, with your server's address filled in. Your server also hands out the assistant
-plugins (connection plus coaching skills) under `<PUBLIC_URL>/plugins/`; see
+plugins (connection plus skills) under `<PUBLIC_URL>/plugins/`; see
 [assistants.md](assistants.md). Cloud assistants need the server to be
 reachable over HTTPS from the assistant provider's servers; `localhost` works only with
 assistants that run on your own computer.

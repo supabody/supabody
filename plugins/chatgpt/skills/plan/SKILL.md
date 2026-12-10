@@ -5,7 +5,7 @@ description: Builds or adjusts the user's training plan in Supabody (goals, week
 
 # Planning training
 
-Follow the coach skill for how to read Supabody. For a running race or running goal, also follow the running-plan skill: it says what goes into a good running plan. Then:
+Follow the insights skill for how to read Supabody. For a running race or running goal, also follow the running-plan skill: it says what goes into a good running plan. Then:
 
 1. `get_overview`, `list_notes` and `list_goals`. If the user names an event or target that is not there, add it with `set_goal` (date, sport, distance, priority).
 2. Know where they stand before planning: `get_training_load` for the last 42 days, `list_activities` for the last 4 weeks, `get_athlete_settings` (structured targets need thresholds; if they are missing, offer to set them, using `get_best_efforts` as evidence), and `get_metric_trends`.
