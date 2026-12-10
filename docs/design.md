@@ -8,9 +8,9 @@ onto shadcn/ui). For how screens are built, see rule 30 in `AGENTS.md`.
 
 | File | Use |
 | --- | --- |
-| [`brand/supabody-logo.svg`](brand/supabody-logo.svg) | Icon and name, on light backgrounds |
-| [`brand/supabody-logo-on-dark.svg`](brand/supabody-logo-on-dark.svg) | Icon and name, on dark backgrounds |
-| [`brand/supabody-icon.svg`](brand/supabody-icon.svg) | The icon alone: app and plugin icons, favicons, avatars |
+| [`brand/supabody-logo.svg`](../apps/web/src/assets/brand/supabody-logo.svg) | Icon and name, on light backgrounds |
+| [`brand/supabody-logo-on-dark.svg`](../apps/web/src/assets/brand/supabody-logo-on-dark.svg) | Icon and name, on dark backgrounds |
+| [`brand/supabody-icon.svg`](../apps/web/src/assets/brand/supabody-icon.svg) | The icon alone: app and plugin icons, favicons, avatars |
 
 The icon is a lowercase s built from three rounded bars joined by half circles, one bar each for
 training, sleep and food. The bars mean data in layers; the mark avoids the heartbeats, pulse lines,

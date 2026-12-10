@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { api } from "../api.js";
 import { isAssistantSignIn, signInCallback } from "../oauth.js";
+import { Logo } from "../components/Logo.js";
 
 export function SignInPage() {
   const config = useQuery({ queryKey: ["config"], queryFn: api.config });
@@ -28,6 +29,7 @@ export function SignInPage() {
     <main className="w-full max-w-lg">
       <Card className="shadow-2xl">
         <CardHeader className="gap-3">
+          <Logo className="mb-3 h-9" />
           <CardTitle className="text-2xl">
             <h1 className="m-0 text-2xl">{isAssistantSignIn ? "Connect your assistant to Supabody" : "Sign in to Supabody"}</h1>
           </CardTitle>

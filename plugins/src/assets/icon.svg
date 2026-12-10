@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#0f172a"/>
-  <path d="M96 272h84l36-112 60 208 44-136 24 40h72" fill="none" stroke="#34d399" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Supabody"><title>Supabody</title><rect width="512" height="512" rx="116" fill="#b8e954"/><path d="M356 160H214a48 48 0 0 0 0 96h84a48 48 0 0 1 0 96H156" fill="none" stroke="#0a0a0a" stroke-width="64" stroke-linecap="round"/></svg>
