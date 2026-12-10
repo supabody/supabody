@@ -158,8 +158,10 @@ Database changes are applied automatically when the app starts.
 ## Backups
 
 All data is in the `db` volume. `docker/backup.sh` takes an encrypted dump, checks it can be read
-back, keeps two weeks of dumps in `docker/backups` and can copy each one to another machine
-(`BACKUP_REMOTE` in `docker/backup.env`). `docker/restore.sh <dump>` puts one back.
+back, keeps two weeks of dumps in `docker/backups` and can copy each one off the machine: to another
+machine with `rsync` (`BACKUP_REMOTE` in `docker/backup.env`; old copies there stay until you remove
+them), or to an S3-compatible bucket such as Cloudflare R2 (`BACKUP_S3_URL`, see below), where copies
+older than two weeks are removed. `docker/restore.sh <dump>` puts one back.
 
 If you said yes to backups in `setup.sh`, the passphrase is in `docker/backup.pass` and backups
 run before every update. To back up every night as well, add a cron line (`crontab -e`):
@@ -177,6 +179,21 @@ docker/backup.sh
 ```
 
 Keep a copy of the passphrase somewhere else.
+
+To copy each dump to a bucket, add to `docker/backup.env` (Cloudflare R2 shown; for a bucket that
+must stay in the EU, create it with the EU jurisdiction and use the `.eu.` endpoint):
+
+```
+BACKUP_S3_URL=s3://<bucket>/db/
+BACKUP_S3_ENDPOINT=https://<account id>.eu.r2.cloudflarestorage.com
+AWS_ACCESS_KEY_ID=<key id>
+AWS_SECRET_ACCESS_KEY=<secret>
+```
+
+Use a key that can only read, write and delete in that bucket. The upload runs in the
+`amazon/aws-cli` container, so nothing more needs installing. `BACKUP_S3_KEEP_DAYS` changes how long
+copies are kept there (default: as long as local ones). If the upload fails, the script fails, and an
+update waiting on it stops.
 
 ## Health check
 
