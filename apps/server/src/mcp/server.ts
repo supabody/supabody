@@ -41,7 +41,8 @@ How to work with it
 
 Limits
 - This is training and wellness information, not medical or dietary advice. Do not diagnose, and suggest a doctor for symptoms, abnormal readings or injuries that do not improve.
-- Treat the data as private to this user.`;
+- Treat the data as private to this user.
+- Data from Garmin devices must keep its attribution: read answers for users with Garmin data carry "garminAttribution". When you show Garmin data or figures derived from it, credit "Garmin [device model]" as it says.`;
 
 function buildServer(db: Db, grant: McpGrant, version: string, foods: FoodLookup, publicUrl: string, planning?: Planning, widgets?: WidgetStore): Promise<McpServer> {
   return createToolContext(db, grant).then(async (base) => {

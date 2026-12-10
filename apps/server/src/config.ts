@@ -61,6 +61,18 @@ const envSchema = z.object({
    * running a modified copy must point it at their own published source.
    */
   SOURCE_URL: z.preprocess(emptyToUndefined, z.url().default(DEFAULT_SOURCE_URL)),
+  /**
+   * The operator's privacy policy and terms of service. The sign-in page links to them and says
+   * that signing in accepts the terms; without them it shows only the minimum age.
+   */
+  PRIVACY_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  TERMS_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  /**
+   * Optional Sentry project for server error reports. Reports are stripped of request data, user
+   * identity, breadcrumbs and anything that looks like an email address before they are sent.
+   */
+  SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
+  SENTRY_ENVIRONMENT: optional,
   /** The commit the image was built from; set by the image build. */
   GIT_COMMIT: z.preprocess(emptyToUndefined, z.string().regex(/^[0-9a-f]{7,40}$/, "GIT_COMMIT must be a git commit id").optional()),
 });
@@ -94,6 +106,10 @@ export interface Config {
   usdaApiKey: string | undefined;
   /** Where users find the source of this server, and the commit it runs. */
   source: { url: string; commit: string | undefined };
+  /** The operator's legal pages, shown at sign-in. */
+  legal: { privacyUrl: string | undefined; termsUrl: string | undefined };
+  /** Error reporting; undefined sends nothing anywhere. */
+  sentry: { dsn: string; environment: string | undefined } | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -136,5 +152,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     rawPayloadRetentionDays: e.RAW_PAYLOAD_RETENTION_DAYS === 0 ? null : e.RAW_PAYLOAD_RETENTION_DAYS,
     usdaApiKey: e.USDA_API_KEY,
     source: { url: e.SOURCE_URL, commit: e.GIT_COMMIT },
+    legal: { privacyUrl: e.PRIVACY_URL, termsUrl: e.TERMS_URL },
+    sentry: e.SENTRY_DSN ? { dsn: e.SENTRY_DSN, environment: e.SENTRY_ENVIRONMENT } : undefined,
   };
 }

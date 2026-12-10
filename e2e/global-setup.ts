@@ -38,6 +38,8 @@ export default async function globalSetup() {
       WEB_DIST: webDist,
       WIDGETS_DIST: widgetsDist,
       SMTP_URL: "",
+      PRIVACY_URL: "https://legal.example/privacy",
+      TERMS_URL: "https://legal.example/terms",
     },
   });
   server.stdout.pipe(log);

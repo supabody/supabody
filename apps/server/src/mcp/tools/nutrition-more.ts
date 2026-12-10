@@ -1,6 +1,7 @@
 import { ALCOHOL_UNIT_GRAMS, ALCOHOL_UNIT_NAMES, HEADLINE_KEYS, type NutrientValues } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { garminDataIn } from "../../read/attribution.js";
 import { setAlcoholSetting } from "../../ingest/nutrition.js";
 import { addDays } from "../../ingest/time.js";
 import { OFF_ATTRIBUTION, USDA_ATTRIBUTION } from "../../nutrition/foods.js";
@@ -116,8 +117,12 @@ export function registerMoreNutritionTools(server: McpServer, ctx: ToolContext, 
       if (date > ctx.today) throw new ToolError(`${date} is in the future; today is ${ctx.today} for the user.`);
       const progress = await getGoalProgress(db, userId, date, { alcohol: kit.alcohol });
       const weight = progress.weight;
+      const garminData =
+        (progress.activeEnergy ? await garminDataIn(db, userId, ["active_energy"], date, date) : false) ||
+        (weight?.measuredOn ? await garminDataIn(db, userId, ["weight"], weight.measuredOn, weight.measuredOn) : false);
       return {
         date,
+        ...(garminData ? { garminData } : {}),
         meals: progress.meals,
         ...(progress.goals ? { goalsFrom: progress.goals.effectiveFrom, progress: kit.presentLines(progress.lines) } : { progress: null, note: "No nutrition goals applied on this day. set_nutrition_goals records the ones the user chooses." }),
         ...(progress.activeEnergy ? { activeEnergy: progress.activeEnergy, ...(progress.netEnergyKcal === null ? {} : { netEnergyKcal: progress.netEnergyKcal }) } : {}),

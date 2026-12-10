@@ -76,5 +76,5 @@ export function dateTime(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "never";
 }
 
-const SOURCES: Record<string, string> = { garmin: "Garmin", intervals_icu: "Intervals.icu", apple_health: "Apple Health", file: "Uploaded file", manual: "Manual entry", assistant: "AI assistant" };
-export const sourceName = (source: string) => SOURCES[source] ?? source;
+
+export { providerName as sourceName, sourceLabel } from "@supabody/shared";

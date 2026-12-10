@@ -1,3 +1,4 @@
+import { sourceLabel } from "@supabody/shared";
 import { metricById } from "@supabody/shared";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
@@ -27,9 +28,20 @@ export function exportStream(db: Db, userId: string): ReadableStream<Uint8Array>
     const base = await exportUserData(db, userId);
     yield `{${Object.entries(base).map(([key, value]) => `${JSON.stringify(key)}:${JSON.stringify(value)}`).join(",")}`;
 
-    const section = (name: string, rows: unknown) => `,${JSON.stringify(name)}:${JSON.stringify(rows)}`;
     const sources = await db.select().from(dataSources).where(eq(dataSources.userId, userId));
-    yield section("dataSources", sources.map(({ userId: _owner, ...source }) => source));
+    // Every record names its source beside the id, so a file or a line taken out of the export still
+    // says where the data came from ("Garmin Forerunner 965"), as Garmin's brand guidelines ask.
+    const labels = new Map(sources.map((source) => [source.id, sourceLabel(source.provider, source.deviceModel)]));
+    const attributed = (row: unknown): unknown => {
+      if (!row || typeof row !== "object" || Array.isArray(row) || !("dataSourceId" in row)) return row;
+      const entries = Object.entries(row);
+      const at = entries.findIndex(([key]) => key === "dataSourceId");
+      const id = (row as { dataSourceId: unknown }).dataSourceId;
+      entries.splice(at + 1, 0, ["dataSource", typeof id === "string" ? (labels.get(id) ?? null) : null]);
+      return Object.fromEntries(entries);
+    };
+    const section = (name: string, rows: unknown) => `,${JSON.stringify(name)}:${JSON.stringify(Array.isArray(rows) ? rows.map(attributed) : rows)}`;
+    yield section("dataSources", sources.map(({ userId: _owner, ...source }) => ({ ...source, label: sourceLabel(source.provider, source.deviceModel) })));
     const links = await db.select().from(connections).where(eq(connections.userId, userId));
     // Keys and tokens are secrets, not personal data to hand out, so they stay out of the export.
     yield section("connections", links.map(({ userId: _owner, credentials: _credentials, ...link }) => link));
@@ -73,7 +85,7 @@ export function exportStream(db: Db, userId: string): ReadableStream<Uint8Array>
       const laps = await db.select().from(workoutLaps).where(eq(workoutLaps.eventId, event.id)).orderBy(asc(workoutLaps.index));
       const channels = await db.select().from(workoutStreams).where(eq(workoutStreams.eventId, event.id));
       const streams = Object.fromEntries(channels.map((channel) => [channel.channel, Array.from(decodeChannel(channel.data), (value) => (Number.isNaN(value) ? null : value))]));
-      yield `${index ? "," : ""}${JSON.stringify({ ...eventFields, ...detailFields, laps: laps.map(({ eventId: _lapEvent, ...lap }) => lap), streams })}`;
+      yield `${index ? "," : ""}${JSON.stringify({ ...(attributed(eventFields) as object), ...detailFields, laps: laps.map(({ eventId: _lapEvent, ...lap }) => lap), streams })}`;
     }
     yield `]`;
 
@@ -99,7 +111,7 @@ export function exportStream(db: Db, userId: string): ReadableStream<Uint8Array>
     for (let offset = 0; ; offset += PAGE) {
       const rows = await db.select().from(dailyAggregates).where(eq(dailyAggregates.userId, userId)).orderBy(asc(dailyAggregates.localDate), asc(dailyAggregates.metricId), asc(dailyAggregates.dataSourceId), asc(dailyAggregates.computedBy)).limit(PAGE).offset(offset);
       for (const { userId: _owner, metricId, ...row } of rows) {
-        yield `${first ? "" : ","}${JSON.stringify({ metric: code(metricId), ...row })}`;
+        yield `${first ? "" : ","}${JSON.stringify(attributed({ metric: code(metricId), ...row }))}`;
         first = false;
       }
       if (rows.length < PAGE) break;
@@ -116,7 +128,7 @@ export function exportStream(db: Db, userId: string): ReadableStream<Uint8Array>
       const edge = rows.length === PAGE ? await db.select().from(samples).where(and(eq(samples.userId, userId), eq(samples.recordedAt, last.recordedAt))) : [];
       const page = edge.length ? [...rows.filter((row) => row.recordedAt.getTime() !== last.recordedAt.getTime()), ...edge] : rows;
       for (const { userId: _owner, metricId, ...row } of page) {
-        yield `${first ? "" : ","}${JSON.stringify({ metric: code(metricId), ...row })}`;
+        yield `${first ? "" : ","}${JSON.stringify(attributed({ metric: code(metricId), ...row }))}`;
         first = false;
       }
       if (rows.length < PAGE) break;

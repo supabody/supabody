@@ -9,12 +9,14 @@ import { runMigrations } from "./db/migrate.js";
 import { backfillWorkoutCurves } from "./ingest/curves.js";
 import { backfillWorkoutMetrics } from "./ingest/writer.js";
 import { createJobHandlers, startJobs } from "./jobs/index.js";
+import { initErrorReporting, reportError } from "./errors.js";
 import { createMailer } from "./mail.js";
 import { markMissedPlanned } from "./planning/match.js";
 import { createPlanning } from "./planning/push.js";
 import { createProviders } from "./providers/service.js";
 
 const config = loadConfig();
+initErrorReporting(config.sentry && { dsn: config.sentry.dsn, environment: config.sentry.environment, release: config.source.commit });
 await runMigrations(config.databaseUrl);
 
 const { db, pool } = createDb(config.databaseUrl);
@@ -48,8 +50,14 @@ stops.push(() => jobs.stop());
 if (config.role !== "web") console.log("Background jobs started");
 // Workouts stored before best efforts existed (or computed by an older version) are caught up in the background.
 // Workouts whose load and shape came from an older model are recomputed, then each user's daily load.
-if (config.role !== "web") void backfillWorkoutMetrics(db).then((count) => count && console.log(`Training load recomputed for ${count} stored workouts`), (error: unknown) => console.error("[metrics] backfill failed", error));
-if (config.role !== "web") void backfillWorkoutCurves(db).then((count) => count && console.log(`Best efforts computed for ${count} stored workouts`), (error: unknown) => console.error("[curves] backfill failed", error));
+if (config.role !== "web") void backfillWorkoutMetrics(db).then((count) => count && console.log(`Training load recomputed for ${count} stored workouts`), (error: unknown) => {
+    console.error("[metrics] backfill failed", error);
+    reportError(error, { job: "metrics-backfill" });
+  });
+if (config.role !== "web") void backfillWorkoutCurves(db).then((count) => count && console.log(`Best efforts computed for ${count} stored workouts`), (error: unknown) => {
+    console.error("[curves] backfill failed", error);
+    reportError(error, { job: "curves-backfill" });
+  });
 
 if (config.role !== "worker") {
   // What an export left in the temporary directory when the process was killed.

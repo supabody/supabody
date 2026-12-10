@@ -69,6 +69,8 @@ export interface AppConfig {
   signInMethods: { magicLink: boolean; google: boolean; apple: boolean };
   /** Where this server's source is published (AGPL-3.0), and the commit it runs. */
   source?: { url: string; commit?: string };
+  /** The operator's privacy policy and terms, when set. */
+  legal?: { privacyUrl?: string; termsUrl?: string };
 }
 export interface Account {
   id: string;
@@ -331,6 +333,7 @@ export const api = {
   socialSignInUrl: (input: { provider: "google" | "apple"; callbackURL: string }) =>
     request<{ url: string }>("/api/auth/sign-in/social", json("POST", input)),
 
+  attribution: () => request<{ garmin: string[] | null }>("/api/data/attribution"),
   activities: (filter: { sport?: string; limit: number; offset: number }) =>
     request<{ activities: ActivitySummary[]; total: number }>(`/api/data/activities${query(filter)}`),
   activity: (id: string) => request<ActivityDetail>(`/api/data/activities/${id}`),

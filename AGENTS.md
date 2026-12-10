@@ -181,3 +181,11 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     (`packages/widgets`) do not use shadcn or Tailwind: they must stay small. The logo, colours,
     fonts and their rules are in `docs/design.md`; use the logo files in `apps/web/src/assets/brand/`
     as they are.
+31. **Garmin attribution.** Garmin's API brand guidelines (and the Garmin licence, section 6.4) ask
+    for "Garmin [device model]" wherever Garmin device data is shown, exported or passed on, and a
+    note where figures are derived from it. Name sources with `sourceLabel` (`@supabody/shared`).
+    A web view of health or training data puts `<GarminAttribution>` directly under its heading
+    (`sources` for data shown as recorded, `derived` for figures computed from everything); exports
+    carry `dataSource` beside every `dataSourceId`; MCP read answers carry `garminAttribution`, and
+    widget tools set `garminData` when the figures shown include Garmin data. Garmin asks for 30
+    days' notice of new ways of showing its data (licence section 6.6): tell the maintainer.

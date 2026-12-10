@@ -14,6 +14,7 @@ import { profileRoutes } from "./api/profile.js";
 import { resolveClientIp, withClientIp } from "./auth/client-ip.js";
 import { type Auth, signInMethods } from "./auth/index.js";
 import type { Config } from "./config.js";
+import { reportError } from "./errors.js";
 import type { Db } from "./db/client.js";
 import type { Jobs } from "./jobs/index.js";
 import { dataRoutes } from "./api/data.js";
@@ -46,6 +47,7 @@ export function createApp(deps: { db: Db; auth: Auth; config: Config; jobs: Jobs
 
   app.onError((error, c) => {
     console.error(error);
+    reportError(error, { route: `${c.req.method} ${c.req.routePath}` });
     return c.json({ error: "internal_error" }, 500);
   });
 
@@ -99,7 +101,7 @@ export function createApp(deps: { db: Db; auth: Auth; config: Config; jobs: Jobs
   app.all("/mcp", (c) => mcpEndpoint(c.req.raw));
 
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(withVisitorAddress(c)));
-  app.get("/api/config", (c) => c.json({ signInMethods: signInMethods(config), source: config.source }));
+  app.get("/api/config", (c) => c.json({ signInMethods: signInMethods(config), source: config.source, legal: config.legal }));
 
   const authed = requireUser(auth);
   for (const prefix of ["/api/account", "/api/profile", "/api/consents", "/api/imports", "/api/data", "/api/connections", "/api/plan", "/api/strength"]) {

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { GarminAttribution } from "../components/GarminAttribution.js";
 import { type DailyValue, type MetricTrend, api } from "../api.js";
 import { BandChart } from "../charts-training.js";
 import { SERIES, type Series, Stat, TrendChart } from "../charts.js";
@@ -75,6 +76,7 @@ export function RecoverySection() {
   return (
     <section id="recovery" data-progress-section="Recovery" aria-label="Recovery">
       <h2>Recovery</h2>
+      <GarminAttribution sources={[...Object.values(m).flatMap((values) => values.map((value) => value.source)), ...nights.map((night) => night.source)]} />
       <p className="hint">
         Daily values from the last 90 days ({day(metrics.data.from)} to {day(metrics.data.to)}). This is information for training and everyday wellbeing, not medical advice.
       </p>

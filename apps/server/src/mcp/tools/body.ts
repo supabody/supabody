@@ -2,6 +2,7 @@ import { CLINICAL_METRIC_CODES, type MetricCode, type Profile, TAPE_SITES, WELLB
 import type { McpServer } from "@modelcontextprotocol/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { garminDataIn } from "../../read/attribution.js";
 import { readProfile } from "../../api/profile.js";
 import { activityCredit, type auditLog, profiles, samples } from "../../db/schema/index.js";
 import { localDateInZone } from "../../ingest/time.js";
@@ -189,8 +190,11 @@ export function registerBodyTools(server: McpServer, ctx: ToolContext): void {
       const range = input.range ?? "30d";
       const trend = await getWeightTrend(db, userId, { range, to, targetKg: await targetWeightKg(db, userId, to) });
       const view = presentWeightTrend(trend, range, input.includeSeries ?? false);
+      // Shown in the widget as "Garmin [device model]" when any reading in the window came from Garmin.
+      const garminData = await garminDataIn(db, userId, ["weight"], view.from ?? "1900-01-01", view.to);
       return {
         ...view,
+        ...(garminData ? { garminData } : {}),
         preferredUnit: preferredWeightUnit(ctx.profile),
         ...(view.latest === null
           ? { note: "No weight readings in this window. Try a longer range, or log one with log_measurement." }

@@ -1,5 +1,6 @@
 import { PgBoss } from "pg-boss";
 import type { Db } from "../db/client.js";
+import { reportError } from "../errors.js";
 import { processFilePayload } from "../ingest/import.js";
 import { type HousekeepingSettings, runHousekeeping, runSteps } from "./housekeeping.js";
 
@@ -70,7 +71,10 @@ export async function startJobs(deps: {
   hourly?: Array<[name: string, run: () => Promise<unknown>]>;
 }): Promise<Jobs> {
   const boss = new PgBoss({ connectionString: deps.databaseUrl, schema: "pgboss" });
-  boss.on("error", (error) => console.error("[jobs]", error));
+  boss.on("error", (error) => {
+    console.error("[jobs]", error);
+    reportError(error, { job: "pg-boss" });
+  });
   await boss.start();
   const names = Object.keys(CONCURRENCY) as JobName[];
   for (const name of [...names, HOUSEKEEPING, POLL_PROVIDERS]) await boss.createQueue(name, { retryLimit: 3, retryDelay: 30, retryBackoff: true });
@@ -78,14 +82,20 @@ export async function startJobs(deps: {
   if (deps.runWorkers) {
     for (const name of names) {
       await boss.work<JobData[typeof name]>(name, { localConcurrency: CONCURRENCY[name] }, async ([job]) => {
-        if (job) await (deps.handlers()[name] as (data: unknown) => Promise<void>)(job.data);
+        if (job) await (deps.handlers()[name] as (data: unknown) => Promise<void>)(job.data).catch((error: unknown) => {
+          reportError(error, { job: name });
+          throw error;
+        });
       });
     }
     await boss.schedule(HOUSEKEEPING, "17 * * * *");
     // Connections without push (personal keys, Intervals.icu) are polled.
     await boss.schedule(POLL_PROVIDERS, "*/15 * * * *");
     await boss.work(POLL_PROVIDERS, async () => {
-      await deps.pollProviders?.();
+      await deps.pollProviders?.().catch((error: unknown) => {
+        reportError(error, { job: POLL_PROVIDERS });
+        throw error;
+      });
     });
     await boss.work(HOUSEKEEPING, async () => {
       await runSteps([

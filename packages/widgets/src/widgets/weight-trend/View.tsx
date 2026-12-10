@@ -3,7 +3,7 @@ import { dateSpan, isNumber, isRecord, shortDate, weight, weightValue } from "..
 import type { ViewProps } from "../../lib/host.js";
 import type { WeightPoint, WeightTrendResult } from "../../lib/results.js";
 import { common, fill } from "../../lib/strings.js";
-import { Card, Details, ReloadState, Segmented, Stats } from "../../lib/ui.js";
+import { Card, Details, ReloadState, Segmented, Stats, garminLine } from "../../lib/ui.js";
 import { strings } from "./strings.js";
 
 const accepts = (value: unknown): value is WeightTrendResult => isRecord(value) && typeof value.range === "string" && typeof value.from === "string" && typeof value.to === "string" && "latest" in value;
@@ -30,7 +30,7 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Weig
 
   if (!data.latest) {
     return (
-      <Card title={strings.title} subtitle={subtitle}>
+      <Card title={strings.title} attribution={garminLine(data)} subtitle={subtitle}>
         {controls}
         <p>{strings.noReadings}</p>
       </Card>
@@ -46,7 +46,7 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Weig
   const readingName = seriesBy === "day" ? strings.seriesReading : strings.seriesReadingAverage;
 
   return (
-    <Card title={strings.title} subtitle={subtitle}>
+    <Card title={strings.title} attribution={garminLine(data)} subtitle={subtitle}>
       {controls}
       <p className="hero lead">
         {show(data.latest.kg)} <small>{fill(strings.on, { date: shortDate(data.latest.date) })}</small>

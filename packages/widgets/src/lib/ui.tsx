@@ -4,11 +4,23 @@ import { NUTRIENT_ORDER, common } from "./strings.js";
 
 /** The parts every widget is built from. */
 
-export function Card({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
+/**
+ * "Garmin [device model]" under the title when the result says it shows Garmin device data
+ * (`garminData`), as Garmin's API brand guidelines ask for every view of that data.
+ */
+export function garminLine(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("garminData" in data) || data.garminData !== true || !("garminAttribution" in data)) return null;
+  const attribution = data.garminAttribution as { devices?: unknown } | null;
+  const devices = Array.isArray(attribution?.devices) ? attribution.devices.filter((device): device is string => typeof device === "string") : [];
+  return devices.length ? devices.join(", ") : "Garmin";
+}
+
+export function Card({ title, subtitle, attribution, children }: { title: string; subtitle?: ReactNode; attribution?: string | null; children: ReactNode }) {
   return (
     <main className="card">
       <header className="head">
         <h1>{title}</h1>
+        {attribution ? <p className="sub attribution">{attribution}</p> : null}
         {subtitle ? <p className="sub">{subtitle}</p> : null}
       </header>
       {children}

@@ -59,6 +59,10 @@ Register the **deregistration** and **user permissions change** notices to the s
 
 Not built yet: sending planned workouts to devices.
 
+## Attribution
+
+Garmin requires "Garmin [device model]" (or "Garmin" when the model is not known) wherever its data appears: under the heading of every page and chart that shows it, beside every record in the CSV and JSON exports (`data_source`), in every answer to an assistant (`garminAttribution`, with the request to credit Garmin when the assistant shows the data) and in the in-chat widgets. Pages with figures computed from all data, such as Today and Progress, say "Insights derived in part from Garmin device-sourced data." Garmin names the device on activities; daily summaries, sleep and weight usually come without one and are shown as "Garmin".
+
 ## Cycle tracking
 
 Garmin's menstrual cycle tracking is read in both modes (the Personal API's cycle summary; the partner app's `mct` push, which needs the Women's Health API enabled for the app), but only for users who switch on **Cycle tracking** under **Privacy and data**. Without that, the Personal API is not asked for it and pushed cycle data is dropped on arrival, unstored.

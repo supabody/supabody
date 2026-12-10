@@ -168,3 +168,39 @@ describe("deleting the account", () => {
     expect(deleted.status).toBe(200);
   });
 });
+
+describe("Garmin attribution", () => {
+  it("names the Garmin device on the dashboard, in assistant answers, widget results and exports, and stays away otherwise", async () => {
+    const { api } = await t.createUser("attribution@example.com", ["activity", "health_metrics", "sleep", "body", "assistant_access"]);
+    await signInAtGarmin(api, "g-attr");
+    const body = garminPush("g-attr");
+    body.activities[0] = { ...body.activities[0]!, deviceName: "Forerunner 965" } as (typeof body.activities)[number];
+    await push(body);
+    expect(t.jobs.failures).toEqual([]);
+
+    const attribution = (await (await api("/api/data/attribution")).json()) as any;
+    expect(attribution.garmin).toEqual(["Garmin", "Garmin Forerunner 965"]);
+
+    const { call, client } = await t.connectAssistant(api);
+    const overview = await call<any>("get_overview");
+    expect(overview.garminAttribution.devices).toEqual(["Garmin", "Garmin Forerunner 965"]);
+    expect(overview.garminAttribution.instruction).toMatch(/Garmin \[device model\]/);
+    const trend = await call<any>("get_weight_trend", { range: "30d" });
+    expect(trend.garminData).toBe(true);
+    await client.close();
+
+    const exported = (await (await api("/api/account/export")).json()) as any;
+    expect(exported.workouts[0]).toMatchObject({ dataSource: "Garmin Forerunner 965" });
+    expect(exported.dataSources.map((source: any) => source.label).sort()).toEqual(["Garmin", "Garmin Forerunner 965"]);
+    expect(exported.dailyValues.every((row: any) => row.dataSource === "Garmin")).toBe(true);
+
+    const other = await t.createUser("no-garmin@example.com", ["body", "assistant_access"]);
+    expect(((await (await other.api("/api/data/attribution")).json()) as any).garmin).toBeNull();
+    const assistant = await t.connectAssistant(other.api);
+    await assistant.call("log_measurement", { metric: "weight", value: 70 });
+    const plain = await assistant.call<any>("get_weight_trend", { range: "30d" });
+    expect(plain.garminAttribution).toBeUndefined();
+    expect(plain.garminData).toBeUndefined();
+    await assistant.client.close();
+  });
+});

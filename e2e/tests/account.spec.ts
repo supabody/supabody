@@ -81,6 +81,10 @@ test("the sign-in page fits a desktop window without scrolling", async ({ page }
   await page.goto("/");
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toContainText("open source under AGPL-3.0.");
+  // The minimum age and the operator's terms, before an account exists.
+  await expect(page.getByTestId("sign-in-terms")).toContainText("By continuing, you confirm you are 16 or older and accept the Terms of Service.");
+  await expect(page.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "https://legal.example/terms");
+  await expect(page.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "https://legal.example/privacy");
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
   // The card sits at the very centre of the window.
   const card = await page.locator('[data-slot="card"]').boundingBox();

@@ -40,7 +40,7 @@ const categories: Category[] = [
     off: "This deletes your logged meals and water, planned and saved meals, your own foods, food diary imports and nutrition goals.",
   },
   { id: "reproductive_health", label: "Cycle tracking", detail: "Menstrual cycle data from your devices.", off: "This deletes every menstrual cycle stored in Supabody." },
-  { id: "clinical_readings", label: "Clinical readings", detail: "Blood pressure, glucose, blood oxygen and ECG.", off: "This deletes your blood pressure, glucose and other clinical readings." },
+  { id: "clinical_readings", label: "Clinical readings", detail: "Blood pressure, glucose and ECG readings.", off: "This deletes your blood pressure, glucose and other clinical readings." },
   {
     id: "assistant_access",
     label: "AI assistant access",

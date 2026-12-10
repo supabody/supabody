@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { ApiError, type Streams, api } from "../api.js";
 import { SERIES, Stat, TrendChart, ZoneBars } from "../charts.js";
-import { type Units, clockTime, dateLabel, distance, duration, elevation, elevationUnit, elevationValue, sourceName, speedOrPace, speedUnit, speedValue, sportName, whole } from "../format.js";
+import { type Units, clockTime, dateLabel, distance, duration, elevation, elevationUnit, elevationValue, sourceName, speedOrPace, speedUnit, speedValue, sportName, sourceLabel, whole } from "../format.js";
 import { LABELS } from "../labels.js";
 import { useUnits } from "../hooks.js";
 import { LoadError, Loading } from "./parts.js";
@@ -62,8 +62,7 @@ export function ActivityPage() {
       </p>
       <h1>{a.name ?? sportName(a.sport, a.subSport)}</h1>
       <p className="hint">
-        {sportName(a.sport, a.subSport)} · {dateLabel(a.localDate)} at {clockTime(a.startAt, a.utcOffsetSeconds)} · {sourceName(a.source)}
-        {a.device ? ` (${a.device})` : ""}
+        {sportName(a.sport, a.subSport)} · {dateLabel(a.localDate)} at {clockTime(a.startAt, a.utcOffsetSeconds)} · {sourceLabel(a.source, a.device)}
       </p>
       {a.shape && <p className="hint">{a.shape[0]!.toUpperCase() + a.shape.slice(1)}</p>}
 

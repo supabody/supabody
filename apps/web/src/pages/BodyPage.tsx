@@ -1,6 +1,7 @@
 import { cmTo, kgTo } from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { GarminAttribution } from "../components/GarminAttribution.js";
 import { bodyApi } from "../bodyApi.js";
 import { SERIES, Stat, TrendChart } from "../charts.js";
 import { dateLabel, sourceName } from "../format.js";
@@ -36,6 +37,7 @@ function WeightReadings() {
   return (
     <section className="card" aria-label="Weight readings">
       <h2>Weight readings</h2>
+      <GarminAttribution sources={data.readings.map((reading) => reading.source)} />
       <p className="hint">
         Each reading from the last 90 days, newest first{data.truncated ? " (the newest 500)" : ""}. To add, correct or remove one, ask your assistant; readings from a scale are corrected at their source.
       </p>
@@ -151,6 +153,7 @@ function ActiveEnergy() {
   return (
     <section className="card" aria-label="Active energy">
       <h2>Active energy</h2>
+      <GarminAttribution sources={days.map((entry) => entry.source)} />
       <div className="stats">
         <Stat label="Activity credit" value={`${activityCredit.percent} %`} note={custom ? `since ${day(activityCredit.since!)}` : "the default"} />
         {days.length > 0 && <Stat label="Days with activity data" value={String(days.length)} note="of the last 30" />}

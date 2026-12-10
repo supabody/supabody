@@ -6,6 +6,8 @@ import { readProfile } from "../api/profile.js";
 import type { McpGrant } from "../auth/index.js";
 import type { Db } from "../db/client.js";
 import { auditLog } from "../db/schema/index.js";
+import { reportError } from "../errors.js";
+import { garminAttribution } from "../read/attribution.js";
 import { localDateInZone } from "../ingest/time.js";
 import type { Planning } from "../planning/push.js";
 import { type ToolWidget, type WidgetStore, widgetResultMeta, widgetToolMeta } from "./widgets.js";
@@ -101,11 +103,16 @@ export function defineTool<Shape extends z.ZodRawShape>(server: McpServer, ctx: 
           throw new ToolError(READ_ONLY_CONNECTION);
         }
         const result = (await def.run(input, ctx)) as Record<string, unknown>;
+        if (def.access === "read" && result && typeof result === "object" && !Array.isArray(result)) {
+          const attribution = await garminAttribution(ctx);
+          if (attribution) result.garminAttribution = attribution;
+        }
         const meta = await widgetResultMeta(ctx, def.widget, result);
         return { content: [{ type: "text" as const, text: JSON.stringify(result) }], structuredContent: result, ...(meta ? { _meta: meta } : {}) };
       } catch (error) {
         if (error instanceof ToolError) return { isError: true, content: [{ type: "text" as const, text: error.message }] };
         console.error(`[mcp] ${def.name} failed`, error);
+        reportError(error, { route: `mcp ${def.name}` });
         return { isError: true, content: [{ type: "text" as const, text: "Supabody hit an internal error running this tool. Try again; if it keeps failing, tell the user." }] };
       }
     }) as never,

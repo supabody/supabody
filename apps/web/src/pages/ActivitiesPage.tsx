@@ -1,6 +1,7 @@
 import { SPORTS } from "@supabody/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { GarminAttribution } from "../components/GarminAttribution.js";
 import { api } from "../api.js";
 import { sportName } from "../format.js";
 import { useUnits } from "../hooks.js";
@@ -24,6 +25,7 @@ export function ActivitiesPage() {
   return (
     <>
       <h1>Activities</h1>
+      <GarminAttribution sources={activities.map((activity) => activity.source)} />
       <div className="filters">
         <label>
           Sport

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { GarminAttribution } from "../components/GarminAttribution.js";
 import { type RampStatus, type Readiness, api } from "../api.js";
 import { Stat } from "../charts.js";
 import { dateLabel, distance, hoursMinutes } from "../format.js";
@@ -168,6 +169,7 @@ export function TodayPage() {
     <>
       <h1>Today</h1>
       <p className="hint -mt-2">{dateLabel(today)}</p>
+      <GarminAttribution derived />
       <FirstSteps title="Finish setting up" hasData />
       <ActiveWorkoutCard />
       <HowYouAre readiness={readiness.data.readiness} />
@@ -176,6 +178,7 @@ export function TodayPage() {
       <FitnessNumbers />
       <section className="card" aria-label="Recent activities">
         <h2>Recent activities</h2>
+        <GarminAttribution sources={recent.data.activities.map((activity) => activity.source)} />
         <ActivityTable activities={recent.data.activities} units={units} />
         <p>
           <Link to="/activities">{recent.data.total === 1 ? "See it in the activity list" : `All ${recent.data.total} activities`}</Link>

@@ -2,7 +2,7 @@ import { isNumber, isRecord, kindWord, longDate, shortDate, weight, withUnit } f
 import type { ViewProps } from "../../lib/host.js";
 import type { GoalProgressResult } from "../../lib/results.js";
 import { common, fill } from "../../lib/strings.js";
-import { Card, DataTable, Details, Meters, Stats, meterRows } from "../../lib/ui.js";
+import { Card, DataTable, Details, Meters, Stats, meterRows, garminLine } from "../../lib/ui.js";
 import { strings } from "./strings.js";
 
 const accepts = (value: unknown): value is GoalProgressResult => isRecord(value) && typeof value.date === "string" && (value.progress === null || isRecord(value.progress));
@@ -18,7 +18,7 @@ export function View({ data, prefs }: ViewProps<GoalProgressResult>) {
     { title: strings.limits, rows: rows.filter((row) => row.kind === "limit") },
   ].filter((group) => group.rows.length > 0);
   return (
-    <Card title={strings.title} subtitle={`${longDate(data.date)} · ${meals === 0 ? strings.nothingLogged : meals === 1 ? strings.oneMeal : fill(strings.meals, { n: meals })}`}>
+    <Card title={strings.title} attribution={garminLine(data)} subtitle={`${longDate(data.date)} · ${meals === 0 ? strings.nothingLogged : meals === 1 ? strings.oneMeal : fill(strings.meals, { n: meals })}`}>
       {data.progress === null ? <p>{strings.noGoals}</p> : null}
       {groups.map((group) => (
         <section key={group.title}>

@@ -1,6 +1,8 @@
 import { DIGEST_PERIODS, PERIOD_COUNTS, TREND_GROUPINGS } from "@supabody/shared";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { addDays } from "../../ingest/time.js";
+import { garminDataIn } from "../../read/attribution.js";
 import { digestText, getNutritionDigest } from "../../read/nutrition-digest.js";
 import { getMealPatterns, getNutritionTrends } from "../../read/nutrition-trends.js";
 import { type ToolContext, ToolError, defineTool } from "../context.js";
@@ -97,8 +99,11 @@ export function registerNutritionInsights(server: McpServer, ctx: ToolContext): 
     input: { period: z.enum(DIGEST_PERIODS).optional().describe("yesterday (default), today, last_7_days or last_30_days.") },
     run: async (input) => {
       const digest = await getNutritionDigest(db, userId, { period: input.period ?? "yesterday", now: new Date(), timeZone: ctx.profile.timeZone, alcohol });
+      // Weight and exercise energy may come from a Garmin device; the widget then names it.
+      const garminData = (digest.weight !== null || digest.activeEnergy !== null) && (await garminDataIn(db, userId, ["weight", "active_energy"], addDays(digest.from, -90), digest.to));
       return {
         ...digest,
+        ...(garminData ? { garminData } : {}),
         ...(digest.daysWithMeals === 0 ? { note: `No meal is logged ${digest.mode === "day" ? `on ${digest.from}` : `from ${digest.from} to ${digest.to}`}. Say so; do not treat it as a day without food.` } : {}),
         ...(digest.sparse ? { sparseNote: `Only ${digest.daysWithMeals} of ${digest.calendarDays} days have meals: the averages describe those days, not the whole period.` } : {}),
       };

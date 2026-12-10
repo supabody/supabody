@@ -1,5 +1,6 @@
 import { and, lt, ne } from "drizzle-orm";
 import type { Db } from "../db/client.js";
+import { reportError } from "../errors.js";
 import { rawPayloads, verifications } from "../db/schema/index.js";
 import { purgeOldPlannedMeals } from "../ingest/meal-plan.js";
 
@@ -42,6 +43,7 @@ export async function runSteps(steps: Array<[name: string, run: () => Promise<un
       await run();
     } catch (error) {
       console.error(`[jobs] ${name} failed`, error);
+      reportError(error, { job: name });
       failures.push(error);
     }
   }

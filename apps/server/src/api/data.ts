@@ -5,6 +5,7 @@ import type { Db } from "../db/client.js";
 import { addDays, localDateInZone } from "../ingest/time.js";
 import { countBySport, getActivity, getActivityStreams, listActivities } from "../read/activities.js";
 import { getDailyMetrics, getScores, getSleep, getTrainingLoad } from "../read/health.js";
+import { garminAttribution } from "../read/attribution.js";
 import type { AppEnv } from "./context.js";
 import { readProfile } from "./profile.js";
 
@@ -61,6 +62,8 @@ export function dataRoutes(db: Db) {
       return c.json({ from, to, metrics: await getDailyMetrics(db, userId, codes, from, to) });
     })
     .get("/metric-types", (c) => c.json({ metricTypes: METRIC_TYPES }))
+    // The user's Garmin devices, for the "Garmin [device model]" line on every view of their data.
+    .get("/attribution", async (c) => c.json({ garmin: (await garminAttribution({ db, userId: c.get("user").id }))?.devices ?? null }))
     .get("/sleep", async (c) => {
       const userId = c.get("user").id;
       const { from, to } = await range(c, userId, 30);

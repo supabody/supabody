@@ -19,6 +19,7 @@ export function SignInPage() {
     onSuccess: ({ url }) => window.location.assign(url),
   });
   const methods = config.data?.signInMethods;
+  const legal = config.data?.legal;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -80,6 +81,27 @@ export function SignInPage() {
               </div>
             </>
           )}
+          <p className="text-muted-foreground m-0 text-sm" data-testid="sign-in-terms">
+            {legal?.termsUrl ? (
+              <>
+                By continuing, you confirm you are 16 or older and accept the{" "}
+                <a href={legal.termsUrl} rel="noopener">
+                  Terms of Service
+                </a>
+                .
+              </>
+            ) : (
+              "Supabody is for people aged 16 and over."
+            )}
+            {legal?.privacyUrl ? (
+              <>
+                {" "}
+                <a href={legal.privacyUrl} rel="noopener">
+                  Privacy Policy
+                </a>
+              </>
+            ) : null}
+          </p>
         </CardContent>
       </Card>
     </main>

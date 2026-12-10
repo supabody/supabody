@@ -107,6 +107,8 @@ const COLUMNS: Record<string, string> = {
   date: "The local calendar day (YYYY-MM-DD).",
   time: "The local time of day (HH:MM:SS).",
   data_source_id: "The source of the record: an id in data_sources.csv.",
+  data_source: "The source of the record by name, such as Garmin Forerunner 965; the same as the label of that line in data_sources.csv.",
+  label: "The source by name, as Supabody shows it: Garmin with the device model, or the service, file or assistant it came from.",
   external_id: "The source's own id for the record.",
   category: "What kind of record it is.",
   name: "Its name or title.",

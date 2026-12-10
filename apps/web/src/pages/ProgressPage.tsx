@@ -1,5 +1,6 @@
 import { useIsFetching, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { GarminAttribution } from "../components/GarminAttribution.js";
 import { api } from "../api.js";
 import { SERIES, TrendChart } from "../charts.js";
 import { dateLabel } from "../format.js";
@@ -74,6 +75,7 @@ export function ProgressPage() {
   return (
     <>
       <h1>Progress</h1>
+      <GarminAttribution derived />
       {present.length > 1 && (
         <nav aria-label="Sections" className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {present.map((item) => (

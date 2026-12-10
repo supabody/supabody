@@ -3,7 +3,7 @@ import { ColumnChart } from "../../lib/charts.js";
 import { amount, dateSpan, isNumber, isRecord, labelOf, orNotRecorded, shortDate, statusText, weekday, weight, withUnit } from "../../lib/format.js";
 import type { ViewProps } from "../../lib/host.js";
 import { NUTRIENT_ORDER, common, fill } from "../../lib/strings.js";
-import { Card, DataTable, Details, type MeterRow, Meters, ReloadState, Segmented, Stats } from "../../lib/ui.js";
+import { Card, DataTable, Details, type MeterRow, Meters, ReloadState, Segmented, Stats, garminLine } from "../../lib/ui.js";
 import { strings } from "./strings.js";
 
 const accepts = (value: unknown): value is NutritionDigest =>
@@ -38,7 +38,7 @@ export function View({ data, prefs, reload, busy, reloadFailed }: ViewProps<Nutr
   ].filter(Boolean).join(" · ");
 
   return (
-    <Card title={strings.title} subtitle={subtitle}>
+    <Card title={strings.title} attribution={garminLine(data)} subtitle={subtitle}>
       {reload ? (
         <div className="controls">
           <Segmented label={strings.period} choices={PERIODS} value={data.period} disabled={busy} onChange={(period) => reload("get_nutrition_digest", { period })} />

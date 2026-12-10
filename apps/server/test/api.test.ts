@@ -15,7 +15,18 @@ describe("public endpoints", () => {
     expect(await (await t.app.request("/api/config")).json() as any).toEqual({
       signInMethods: { magicLink: true, google: false, apple: false },
       source: { url: "https://github.com/supabody/supabody" },
+      legal: {},
     });
+  });
+
+  it("names the operator's legal pages and switches error reports on only with a DSN", () => {
+    const base = { DATABASE_URL: "postgres://x", PUBLIC_URL: "https://health.example.org", AUTH_SECRET: "x".repeat(32) };
+    expect(loadConfig(base).legal).toEqual({ privacyUrl: undefined, termsUrl: undefined });
+    expect(loadConfig(base).sentry).toBeUndefined();
+    const set = loadConfig({ ...base, PRIVACY_URL: "https://example.org/privacy", TERMS_URL: "https://example.org/terms", SENTRY_DSN: "https://key@o1.ingest.sentry.io/2", SENTRY_ENVIRONMENT: "production" });
+    expect(set.legal).toEqual({ privacyUrl: "https://example.org/privacy", termsUrl: "https://example.org/terms" });
+    expect(set.sentry).toEqual({ dsn: "https://key@o1.ingest.sentry.io/2", environment: "production" });
+    expect(() => loadConfig({ ...base, TERMS_URL: "not a url" })).toThrow(/TERMS_URL/);
   });
 
   it("names the source of the running version, as the AGPL asks", () => {
