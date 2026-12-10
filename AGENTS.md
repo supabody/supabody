@@ -178,4 +178,5 @@ All five checks (lint, typecheck, test, build, e2e) must pass before work is cal
     the palette in `styles.css`, so light and dark keep working. The older pages still use the
     hand-written classes in `styles.css`; move a page over when you change it, whole, not one
     element at a time. Keep native `<select>` where e2e tests use `selectOption`. Widgets
-    (`packages/widgets`) do not use shadcn or Tailwind: they must stay small.
+    (`packages/widgets`) do not use shadcn or Tailwind: they must stay small. The logo, colours,
+    fonts and their rules are in `docs/design.md`; use the logo files in `docs/brand/` as they are.

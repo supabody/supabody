@@ -25,7 +25,7 @@
   --elevation-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --elevation-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
   --font-text: "Onest Variable", system-ui, sans-serif;
-  --font-heading: "Host Grotesk Variable", system-ui, sans-serif;
+  --font-heading: "Outfit Variable", system-ui, sans-serif;
   font-family: var(--font-text);
   line-height: 1.5;
 }

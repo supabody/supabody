@@ -8,7 +8,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 @import "@fontsource-variable/onest";
-@import "@fontsource-variable/host-grotesk";
+@import "@fontsource-variable/outfit";
 @import "./styles.css" layer(base);
 @import "./history.css" layer(base);
 @import "./plan.css" layer(base);
