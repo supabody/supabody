@@ -22,7 +22,7 @@ import { PrivacyPage } from "./pages/PrivacyPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
 import { ProgressPage } from "./pages/ProgressPage.js";
 import { SettingsLayout } from "./pages/SettingsPage.js";
-import { SignInPage } from "./pages/SignInPage.js";
+import { SignInLegal, SignInPage } from "./pages/SignInPage.js";
 import { SourceFooter } from "./SourceFooter.js";
 import { SignInBackdrop } from "./components/SignInBackdrop.js";
 import { clearSession } from "./session.js";
@@ -45,7 +45,14 @@ function Shell() {
   if (account.isError) return <main className="page">Supabody is not reachable right now. Reload to try again.</main>;
   if (!account.data)
     return (
-      <SignInBackdrop footer={<SourceFooter compact />}>
+      <SignInBackdrop
+        footer={
+          <>
+            <SignInLegal />
+            <SourceFooter compact />
+          </>
+        }
+      >
         <SignInPage />
       </SignInBackdrop>
     );

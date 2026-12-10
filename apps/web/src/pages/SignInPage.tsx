@@ -19,7 +19,6 @@ export function SignInPage() {
     onSuccess: ({ url }) => window.location.assign(url),
   });
   const methods = config.data?.signInMethods;
-  const legal = config.data?.legal;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -81,29 +80,39 @@ export function SignInPage() {
               </div>
             </>
           )}
-          <p className="text-muted-foreground m-0 text-sm" data-testid="sign-in-terms">
-            {legal?.termsUrl ? (
-              <>
-                By continuing, you confirm you are 16 or older and accept the{" "}
-                <a href={legal.termsUrl} rel="noopener">
-                  Terms of Service
-                </a>
-                .
-              </>
-            ) : (
-              "Supabody is for people aged 16 and over."
-            )}
-            {legal?.privacyUrl ? (
-              <>
-                {" "}
-                <a href={legal.privacyUrl} rel="noopener">
-                  Privacy Policy
-                </a>
-              </>
-            ) : null}
-          </p>
         </CardContent>
       </Card>
     </main>
+  );
+}
+
+/**
+ * The minimum age and, when the operator set them, the terms that signing in accepts and the
+ * privacy policy. Shown just under the sign-in card.
+ */
+export function SignInLegal() {
+  const legal = useQuery({ queryKey: ["config"], queryFn: api.config }).data?.legal;
+  return (
+    <p className="m-0 mt-4 max-w-lg text-center text-sm text-white/85 drop-shadow [&_a]:text-white" data-testid="sign-in-terms">
+      {legal?.termsUrl ? (
+        <>
+          By continuing, you confirm you are 16 or older and accept the{" "}
+          <a href={legal.termsUrl} rel="noopener">
+            Terms of Service
+          </a>
+          .
+        </>
+      ) : (
+        "Supabody is for people aged 16 and over."
+      )}
+      {legal?.privacyUrl ? (
+        <>
+          {" "}
+          <a href={legal.privacyUrl} rel="noopener">
+            Privacy Policy
+          </a>
+        </>
+      ) : null}
+    </p>
   );
 }
